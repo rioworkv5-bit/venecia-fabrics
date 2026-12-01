@@ -14,7 +14,8 @@
 <body>
 <style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 .vh{background:#fff;border-bottom:1px solid #D1D1D1;direction:rtl}.vh div{max-width:1120px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:env(safe-area-inset-top,0px)}.vh img{height:24px;width:auto;display:block}.vh a{color:#161619;text-decoration:none;font:400 14px/44px Almarai,Tahoma,sans-serif;display:flex;align-items:center;min-height:44px}
-@media (max-width:860px){.wrap{padding-top:16px!important}}</style><header class="vh"><div><a href="../" aria-label="Venecia"><img src="../img/logo.png" alt="Venecia"></a><a href="../">الرئيسية</a></div></header>
+.vh nav{display:flex;gap:14px;align-items:center}.vh button{font:500 13px/1 Montserrat,Almarai,sans-serif;background:#fff;color:#161619;border:1px solid #D1D1D1;border-radius:2px;min-height:36px;padding:0 12px;cursor:pointer}#lang{display:none!important}
+@media (max-width:860px){.wrap{padding-top:16px!important}}</style><header class="vh"><div><a href="../" aria-label="Venecia"><img src="../img/logo.png" alt="Venecia"></a><nav><a href="../" data-en="Home">الرئيسية</a><button id="vlang" type="button"></button></nav></div></header>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Montserrat:wght@500;600&display=swap">
 <style>
 :root { --ink: #000; --body: #161619; --muted: #666; --line: #D1D1D1; --bg: #fff }
@@ -35,18 +36,24 @@ button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color:
 .h { display: flex; align-items: center; justify-content: space-between; gap: 10px } .h b { font-size: 16px } .plain { border: 0; border-bottom: 1px solid var(--line); min-height: 36px; padding: 0; font-size: 13px; color: var(--muted) } .n { margin: 0; font-size: 13px; color: var(--muted) }
 </style>
 <div class="wrap">
-  <div class="top"><h1>جولة في الفيلا</h1><button id="auto" type="button">شغّل الجولة</button></div>
+  <div class="top"><h1 id="ttl"></h1><button id="auto" type="button"></button></div>
   <div id="stage"><canvas id="gl"></canvas><span id="name"></span><div id="card" aria-label="قماش الأوضة"><div><i></i><i></i></div><span></span></div><div class="nav" id="nav"></div></div>
-  <p class="n" id="hint">اسحب أي ستارة لفوق أو لتحت، واسحب يمين وشمال عشان تشوف بقية الأوضة.</p>
+  <p class="n" id="hint"></p>
   <div class="row" id="moves"></div>
-  <div class="h"><b>قماش الأوضة دي</b><button class="plain" id="all" type="button">طبّقه على الفيلا كلها</button></div>
+  <div class="h"><b id="fabT"></b><button class="plain" id="all" type="button"></button></div>
   <div class="chips" id="chips"></div>
-  <p class="n">الألوان على الشاشة تقريبية. اطلب عيّنة لترى القماش بنفسك.</p>
+  <p class="n" id="noteT"></p>
 </div>
 <script>
 (() => {
   const $ = (i) => document.getElementById(i), rooms = [{"id": "salon", "w": 2720, "h": 1536, "light": {"front": [0.739, 0.717, 0.672], "back": [0.62, 0.66, 0.6], "dim_see": 0.08, "dim_opq": 0.2}, "blinds": [{"quad": [[552, 236], [884, 236], [884, 949], [552, 949]], "size": [1.4, 2.95], "max": 1.0, "vmax": 1.0, "gx": [1, 0.95]}, {"quad": [[1208, 236], [1540, 236], [1540, 949], [1208, 949]], "size": [1.4, 2.95], "max": 1.0, "vmax": 1.0, "gx": [0.95, 1]}, {"quad": [[1866, 236], [2190, 236], [2190, 949], [1866, 949]], "size": [1.4, 2.95], "max": 1.0, "vmax": 1.0, "gx": [1, 0.95]}], "box": [400, 2330, 90, 1120, 1365, 690], "ppm": 237.14285714285717, "drop": 0.62, "styles": ["roman", "roller"], "ar": "صالون كلاسيك", "tube": 0.042, "cx": 0.5}, {"id": "kitchen", "w": 2720, "h": 1536, "light": {"front": [0.717, 0.694, 0.65], "back": [0.66, 0.72, 0.55], "dim_see": 0.08, "dim_opq": 0.2}, "blinds": [{"quad": [[296, 470], [1002, 470], [1002, 916], [296, 916]], "size": [2.1, 1.32], "max": 1.0, "vmax": 1.0, "gx": [1, 0.95]}, {"quad": [[1012, 470], [1730, 470], [1730, 916], [1012, 916]], "size": [2.1, 1.32], "max": 1.0, "vmax": 1.0, "gx": [0.95, 1]}, {"quad": [[1740, 470], [2456, 470], [2456, 916], [1740, 916]], "size": [2.1, 1.32], "max": 1.0, "vmax": 1.0, "gx": [1, 0.95]}], "box": [230, 2530, 165, 1060, 1380, 650], "ppm": 336.1904761904762, "drop": 0.55, "styles": ["roman", "roller"], "ar": "مطبخ", "tube": 0.042, "cx": 0.5}, {"id": "bay", "w": 2720, "h": 1536, "light": {"front": [0.739, 0.739, 0.706], "back": [0.66, 0.7, 0.62], "dim_see": 0.08, "dim_opq": 0.2}, "blinds": [{"quad": [[526, 248], [1360, 248], [1360, 914], [526, 914]], "size": [2.7, 2.15], "max": 1.0, "vmax": 1.0, "gx": [1, 0.95]}, {"quad": [[1355, 248], [2188, 248], [2188, 914], [1355, 914]], "size": [2.7, 2.15], "max": 1.0, "vmax": 1.0, "gx": [0.95, 1]}, {"quad": [[222, 138], [455, 246], [455, 914], [222, 974]], "size": [1.6, 2.15], "max": 1.0, "vmax": 1.0, "gx": [1, 0.95]}, {"quad": [[2255, 246], [2490, 146], [2490, 974], [2255, 914]], "size": [1.6, 2.15], "max": 1.0, "vmax": 1.0, "gx": [0.95, 1]}], "box": [500, 2200, 210, 1230, 1360, 640], "ppm": 308.88888888888886, "drop": 0.5, "styles": ["roman", "roller"], "ar": "ركن على الجنينة", "tube": 0.042, "cx": 0.5}, {"id": "bedroom", "w": 2720, "h": 1536, "light": {"front": [0.627, 0.616, 0.56], "back": [0.72, 0.75, 0.7], "dim_see": 0.08, "dim_opq": 0.2}, "blinds": [{"quad": [[270, 88], [706, 88], [706, 908], [270, 908]], "size": [1.35, 2.5], "max": 1.0, "vmax": 1.0, "gx": [1, 0.95]}, {"quad": [[2038, 88], [2490, 88], [2490, 908], [2038, 908]], "size": [1.4, 2.5], "max": 1.0, "vmax": 1.0, "gx": [0.95, 1]}], "box": [205, 2545, -150, 1200, 1365, 640], "ppm": 322.96296296296293, "drop": 0.6, "styles": ["roman", "roller", "vertical"], "ar": "غرفة نوم", "tube": 0.042, "cx": 0.5}, {"id": "bath", "w": 2720, "h": 1536, "light": {"front": [0.694, 0.65, 0.582], "back": [0.78, 0.8, 0.8], "dim_see": 0.08, "dim_opq": 0.2}, "blinds": [{"quad": [[774, 266], [1954, 266], [1954, 990], [774, 990]], "size": [3.2, 2.0], "max": 1.0, "vmax": 1.0, "gx": [1, 0.95]}], "box": [510, 2215, 155, 1350, 1360, 690], "ppm": 368.75, "drop": 0.55, "styles": ["roller", "roman"], "ar": "حمّام", "tube": 0.042, "cx": 0.5}, {"id": "pano", "w": 2720, "h": 1536, "light": {"front": [0.784, 0.773, 0.739], "back": [0.8, 0.84, 0.88], "dim_see": 0.08, "dim_opq": 0.2}, "blinds": [{"quad": [[62, 296], [696, 296], [696, 1122], [62, 1122]], "size": [2.15, 2.8], "max": 1.0, "vmax": 1.0, "gx": [1, 0.95]}, {"quad": [[722, 296], [1362, 296], [1362, 1122], [722, 1122]], "size": [2.15, 2.8], "max": 1.0, "vmax": 1.0, "gx": [0.95, 1]}, {"quad": [[1382, 296], [2024, 296], [2024, 1122], [1382, 1122]], "size": [2.15, 2.8], "max": 1.0, "vmax": 1.0, "gx": [1, 0.95]}, {"quad": [[2050, 296], [2684, 296], [2684, 1122], [2050, 1122]], "size": [2.15, 2.8], "max": 1.0, "vmax": 1.0, "gx": [0.95, 1]}], "box": [-200, 2920, 115, 1190, 1365, 760], "ppm": 294.8837209302326, "drop": 0.5, "styles": ["roller", "vertical"], "ar": "ليفينج على البحر", "tube": 0.042, "cx": 0.5}], data = [{"code": "35100-01", "open": true, "rgb": [180, 172, 163]}, {"code": "35100-03", "open": true, "rgb": [159, 143, 125]}, {"code": "35100-05", "open": true, "rgb": [142, 135, 115]}, {"code": "35100-06", "open": true, "rgb": [97, 92, 84]}, {"code": "550-03", "open": false, "rgb": [215, 215, 215]}, {"code": "550-06", "open": false, "rgb": [147, 147, 147]}, {"code": "550-07", "open": false, "rgb": [130, 128, 126]}, {"code": "550-08", "open": false, "rgb": [92, 94, 96]}, {"code": "550-09", "open": false, "rgb": [67, 67, 68]}, {"code": "550-12", "open": false, "rgb": [165, 160, 151]}, {"code": "550-13", "open": false, "rgb": [142, 142, 140]}];
-  const cv = $('gl'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true }); if (!gl) { $('hint').textContent = 'الجهاز ده لا يدعم العرض ثلاثي الأبعاد.'; return; }
+  const STR = { ar: { ttl: 'جولة في الفيلا', play: 'شغّل الجولة', stop: 'وقّف الجولة', hint: 'اسحب أي ستارة لفوق أو لتحت، واسحب يمين وشمال عشان تشوف بقية الأوضة.', fab: 'قماش الأوضة دي', all: 'طبّقه على الفيلا كلها', done: 'اتطبّق على كل الأوض', note: 'الألوان على الشاشة تقريبية. اطلب عيّنة لترى القماش بنفسك.', prev: 'السابق', next: 'التالي', open: 'مفتوحة', half: 'نصف', closed: 'مغلقة', no3d: 'الجهاز ده لا يدعم العرض ثلاثي الأبعاد.' },
+    en: { ttl: 'Villa tour', play: 'Play the tour', stop: 'Stop the tour', hint: 'Drag any blind up or down, and drag sideways to see the rest of the room.', fab: 'Fabric of this room', all: 'Use it in the whole villa', done: 'Used in every room', note: 'Colours on screen are approximate. Ask for a sample to see the fabric yourself.', prev: 'Back', next: 'Next', open: 'Open', half: 'Half', closed: 'Closed', no3d: 'This device does not support the 3D view.' } };
+  const EN = { salon: 'Classic salon', kitchen: 'Kitchen', bay: 'Garden corner', bedroom: 'Bedroom', bath: 'Bathroom', pano: 'Sea-view living' };
+  let lang = 'ar'; try { if (localStorage.getItem('venecia-lang') === 'en') lang = 'en'; } catch (e) {} const t = (k) => STR[lang][k], nm = (x) => lang === 'en' ? EN[x.id] || x.id : x.ar;
+  function words() { document.querySelector('.wrap').style.direction = lang === 'ar' ? 'rtl' : 'ltr'; $('ttl').textContent = t('ttl'); $('hint').textContent = t('hint'); $('fabT').textContent = t('fab'); $('all').textContent = t('all'); $('noteT').textContent = t('note'); }
+  window.__setLang = (l) => { lang = l; words(); ui(); }; words();
+  const cv = $('gl'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true }); if (!gl) { $('hint').textContent = t('no3d'); return; }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, SM = Math.min(screen.width, screen.height) < 600, FW = SM ? 2040 : 2720, FH = Math.round(FW * 1536 / 2720), F = 1940, WALL = .34, MOVE = 3100, PUSH = .14, REST = 6500;
   const VS = '#version 300 es\nin vec2 p;out vec2 q;void main(){q=p*.5+.5;q.y=1.-q.y;gl_Position=vec4(p,0.,1.);}';
   const FS_ROOM = `#version 300 es
@@ -217,15 +224,15 @@ void main(){
   /* ---------- controls ---------- */
   const btn = (txt, fn, on) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.onclick = fn; if (on !== undefined) b.setAttribute('aria-pressed', on); return b; };
   function pressed() { const r = rooms[at], vals = r.to || r.d; [...$('moves').children].forEach((b) => b.setAttribute('aria-pressed', vals.every((x) => Math.abs(x - +b.dataset.v) < .02))); }
-  const autoUi = () => { $('auto').textContent = auto ? 'وقّف الجولة' : 'شغّل الجولة'; $('auto').setAttribute('aria-pressed', auto); };
+  const autoUi = () => { $('auto').textContent = t(auto ? 'stop' : 'play'); $('auto').setAttribute('aria-pressed', auto); };
   function ui() {
-    const i = trip ? trip.to : at, r = rooms[i]; $('name').textContent = r.ar; autoUi();
-    const pv = btn('السابق', () => { auto = false; go((at + rooms.length - 1) % rooms.length); }), nx = btn('التالي', () => { auto = false; go((at + 1) % rooms.length); });
-    $('nav').replaceChildren(pv, ...rooms.map((x, k) => { const b = btn('', () => { auto = false; go(k); }); b.className = 'dot'; b.setAttribute('aria-label', x.ar); b.setAttribute('aria-current', k === i); b.append(document.createElement('i')); return b; }), nx);
-    $('moves').replaceChildren(...[['مفتوحة', .04], ['نصف', .5], ['مغلقة', 1]].map(([t, v]) => { const b = btn(t, () => { if (trip) return; auto = false; moveAll(v); pressed(); autoUi(); }, false); b.dataset.v = v; return b; })); pressed();
+    const i = trip ? trip.to : at, r = rooms[i]; $('name').textContent = nm(r); autoUi();
+    const pv = btn(t('prev'), () => { auto = false; go((at + rooms.length - 1) % rooms.length); }), nx = btn(t('next'), () => { auto = false; go((at + 1) % rooms.length); });
+    $('nav').replaceChildren(pv, ...rooms.map((x, k) => { const b = btn('', () => { auto = false; go(k); }); b.className = 'dot'; b.setAttribute('aria-label', nm(x)); b.setAttribute('aria-current', k === i); b.append(document.createElement('i')); return b; }), nx);
+    $('moves').replaceChildren(...[[t('open'), .04], [t('half'), .5], [t('closed'), 1]].map(([t, v]) => { const b = btn(t, () => { if (trip) return; auto = false; moveAll(v); pressed(); autoUi(); }, false); b.dataset.v = v; return b; })); pressed();
     const x = $('chips').scrollLeft; $('chips').replaceChildren(...data.map((f) => { const b = btn('', () => { if (trip) return; rooms[at].fab = f; fab(f); rooms[at].old = dirty = true; ui(); }, f === r.fab), e = document.createElement('i'); b.className = 'chip'; e.style.backgroundImage = `url(tex/${f.code}-chip.jpg)`; b.append(e, f.code); return b; })); $('chips').scrollLeft = x;
   }
-  $('all').onclick = () => { const f = rooms[at].fab; rooms.forEach((r) => { r.fab = f; }); redo(); $('all').textContent = 'اتطبّق على كل الأوض'; setTimeout(() => { $('all').textContent = 'طبّقه على الفيلا كلها'; }, 1800); };
+  $('all').onclick = () => { const f = rooms[at].fab; rooms.forEach((r) => { r.fab = f; }); redo(); $('all').textContent = t('done'); setTimeout(() => { $('all').textContent = t('all'); }, 1800); };
   $('auto').onclick = () => { auto = !auto; if (auto) { next = performance.now() + 500; } autoUi(); };
   let grab = null; const st = $('stage');
   const spot = (e) => { const b = cv.getBoundingClientRect(), v = view(), r = rooms[at]; return [(1360 + look + (e.clientX - b.left - v.w / 2) * v.s) / r.w, (768 + (e.clientY - b.top - v.h / 2) * v.s) / r.h]; };
@@ -252,5 +259,10 @@ void main(){
 })();
 </script>
 
+<script>(() => { // one language for every page, kept on this device
+  let l = 'ar'; try { if (localStorage.getItem('venecia-lang') === 'en') l = 'en'; } catch (e) {}
+  const b = document.getElementById('vlang'), put = () => { document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; document.querySelector('.vh').style.direction = l === 'ar' ? 'rtl' : 'ltr'; b.textContent = l === 'ar' ? 'English' : 'العربية'; document.querySelectorAll('[data-en]').forEach((e) => { e.dataset.ar ??= e.textContent; e.textContent = l === 'en' ? e.dataset.en : e.dataset.ar; }); };
+  b.onclick = () => { l = l === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('venecia-lang', l); } catch (e) {} put(); if (window.__setLang) window.__setLang(l); }; put();
+})();</script>
 </body>
 </html>

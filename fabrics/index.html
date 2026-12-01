@@ -14,7 +14,8 @@
 <body>
 <style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 .vh{background:#fff;border-bottom:1px solid #D1D1D1;direction:rtl}.vh div{max-width:1120px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:env(safe-area-inset-top,0px)}.vh img{height:24px;width:auto;display:block}.vh a{color:#161619;text-decoration:none;font:400 14px/44px Almarai,Tahoma,sans-serif;display:flex;align-items:center;min-height:44px}
-@media (max-width:860px){.wrap{padding-top:16px!important}}</style><header class="vh"><div><a href="../" aria-label="Venecia"><img src="../img/logo.png" alt="Venecia"></a><a href="../">الرئيسية</a></div></header>
+.vh nav{display:flex;gap:14px;align-items:center}.vh button{font:500 13px/1 Montserrat,Almarai,sans-serif;background:#fff;color:#161619;border:1px solid #D1D1D1;border-radius:2px;min-height:36px;padding:0 12px;cursor:pointer}#lang{display:none!important}
+@media (max-width:860px){.wrap{padding-top:16px!important}}</style><header class="vh"><div><a href="../" aria-label="Venecia"><img src="../img/logo.png" alt="Venecia"></a><nav><a href="../" data-en="Home">الرئيسية</a><button id="vlang" type="button"></button></nav></div></header>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: one column, three numbered steps in the order a customer takes them: choose the cloth, see it, ask for a sample. */
@@ -174,7 +175,7 @@ html[lang="en"] .btn { text-transform: uppercase; font-size: 14px }
     }
   };
   const $ = (id) => document.getElementById(id);
-  let lang = 'ar', data = [], cur, second = null, comparing = false, view = 'wall';
+  let lang = 'ar'; try { if (localStorage.getItem('venecia-lang') === 'en') lang = 'en'; } catch (e) {} let data = [], cur, second = null, comparing = false, view = 'wall';
   let zoom = 1.45, pan = [0, 0], light = [.28, .7], drop = .72, splitX = .5, dirty = true, touched = false;
   const t = (k) => STR[lang][k];
 
@@ -524,7 +525,7 @@ void main(){
     if (comparing) { if (view === 'film' || view === 'book') goView('wall'); second = data.find((f) => f.collection !== cur.collection && f.tone === cur.tone) || data.find((f) => f !== cur); splitX = .5; } else second = null;
     render();
   };
-  $('lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; render(); };
+  const setLang = (l) => { lang = l; try { localStorage.setItem('venecia-lang', l); } catch (e) {} render(); }; window.__setLang = setLang; $('lang').onclick = () => setLang(lang === 'ar' ? 'en' : 'ar');
   function goView(v) { view = v; touched = false; dropTo = null; if (v === 'room') room = sel; if (v === 'wall') { room = pickWall(); if (style === 'vertical') style = 'roller'; } if (isRoom()) enterRoom(); }
   document.querySelectorAll('#views button').forEach((b) => { b.onclick = () => { $('stage').classList.toggle('room', b.dataset.v === 'room' || b.dataset.v === 'wall'); $('stage').classList.toggle('wall', b.dataset.v === 'wall'); goView(b.dataset.v); render(); }; });
   const setZoom = (z) => { zoom = Math.min(6, Math.max(.85, z)); $('zoom').value = Math.round(Math.log(zoom / .85) / Math.log(6 / .85) * 100); dirty = true; };
@@ -595,5 +596,10 @@ void main(){
 })();
 </script>
 
+<script>(() => { // one language for every page, kept on this device
+  let l = 'ar'; try { if (localStorage.getItem('venecia-lang') === 'en') l = 'en'; } catch (e) {}
+  const b = document.getElementById('vlang'), put = () => { document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; document.querySelector('.vh').style.direction = l === 'ar' ? 'rtl' : 'ltr'; b.textContent = l === 'ar' ? 'English' : 'العربية'; document.querySelectorAll('[data-en]').forEach((e) => { e.dataset.ar ??= e.textContent; e.textContent = l === 'en' ? e.dataset.en : e.dataset.ar; }); };
+  b.onclick = () => { l = l === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('venecia-lang', l); } catch (e) {} put(); if (window.__setLang) window.__setLang(l); }; put();
+})();</script>
 </body>
 </html>
