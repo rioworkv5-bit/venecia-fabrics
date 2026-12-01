@@ -54,7 +54,8 @@ h1 { font-size: clamp(20px, 2.4vw, 28px); line-height: 1.25; margin: 0; font-wei
 .split::before { content: ""; position: absolute; left: 21px; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25) }
 .split::after { content: "\2194"; position: absolute; left: 4px; top: 50%; width: 36px; height: 36px; margin-top: -18px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; font: 600 18px/1 var(--en); border: 1px solid var(--line) }
 #moves { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(255, 255, 255, .94); border-color: transparent; z-index: 1 } .seg button + button { border-inline-start: 1px solid var(--line) } .seg.big button { min-height: 44px; padding-inline: 18px }
-.stage.room { height: auto; aspect-ratio: 16 / 9; min-height: 0; max-width: 100% }
+.stage.full { position: fixed !important; inset: 0; z-index: 2000; width: 100vw; height: 100dvh !important; max-width: none !important; min-height: 0 !important; aspect-ratio: auto !important; background: #000 } .stage.full #pick { bottom: max(10px, env(safe-area-inset-bottom, 0px)) } .stage.full .hint { top: max(10px, env(safe-area-inset-top, 0px)) } #liveX { position: absolute; top: max(10px, env(safe-area-inset-top, 0px)); inset-inline-end: max(10px, env(safe-area-inset-right, 0px)); z-index: 4; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.94); font: 400 26px/1 Arial, sans-serif; color: #000; padding: 0 }
+.stage.room { height: auto; min-height: 0; max-width: 100% }
 #book { position: absolute; inset: 0; background: #6d5d4c } #book .bw { position: absolute; inset: 0; display: grid; place-items: center; color: #f3ece2; font-size: 14px; pointer-events: none }
 .rooms { display: flex; gap: 10px; overflow-x: auto; padding-block: 2px 6px; scrollbar-width: thin }
 .rooms button { flex: 1 0 100px; max-width: 150px; background: none; border: 1px solid var(--line); border-radius: var(--r); padding: 4px 4px 6px; font-size: 13px; line-height: 1.35; color: var(--body) }
@@ -155,7 +156,7 @@ html[lang="en"] .btn { text-transform: uppercase; font-size: 14px }
       <div class="tag a" id="tagA"></div>
       <div class="tag b" id="tagB" hidden></div>
       <div class="seg big" id="moves" hidden></div><div class="chips onpic" id="pick" hidden></div><div class="zoomb" id="zoomb" hidden><button type="button" data-z="1.4">+</button><button type="button" data-z="0.714">&minus;</button></div>
-      <button class="split" id="split" type="button" hidden></button>
+      <button class="split" id="split" type="button" hidden></button><button id="liveX" type="button" aria-label="close" hidden>&times;</button>
     </div>
     <div class="tools" id="tools">
       <div class="seg" id="styles" hidden></div>
@@ -369,36 +370,40 @@ void main(){
   let tints = {}, wallCol = null, furnCol = null, wallMat = null; const mats = {}, MATS = ['plaster', 'marble', 'stone', 'wood'], WALLS = ['#F2F0EA', '#E6DCCB', '#D2CBBF', '#BFC6B4', '#B8C5CE', '#E3CBC0', '#D9C4A1', '#8C8A86', '#5B5C5E'], FURNS = ['#EEE8DB', '#CDBBA1', '#A3A29E', '#55565A', '#7D8363', '#44536A', '#B8745B', '#6C4F3B', '#8E3B46'];
   let segm = null, fitJob = 0, cam = null; const canLive = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext);
   const seg = () => { segm ||= import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2').then((m) => m.pipeline('image-segmentation', 'Xenova/segformer-b0-finetuned-ade-512-512')); segm.catch(() => { segm = null; }); return segm; };
-  function stopLive() { if (cam) { cam.s.getTracks().forEach((x) => x.stop()); cam.v.remove(); cam = null; } }
+  let segW = null, segN = 0; const segWait = new Map();
+  function segWorker() { if (segW !== null) return segW; try { const src = "let p; const get = () => p || (p = import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2').then(async (m) => ({ m, run: await m.pipeline('image-segmentation', 'Xenova/segformer-b0-finetuned-ade-512-512') }))); onmessage = async (e) => { const { id, data, w, h } = e.data; try { const { m, run } = await get(), a = new Uint8ClampedArray(data), b = new Uint8ClampedArray(w * h * 3); for (let i = 0, j = 0; i < a.length; i += 4, j += 3) { b[j] = a[i]; b[j + 1] = a[i + 1]; b[j + 2] = a[i + 2]; } const out = await run(new m.RawImage(b, w, h, 3)); postMessage({ id, res: out.map((o) => ({ label: o.label, mask: { width: o.mask.width, height: o.mask.height, channels: o.mask.channels || 1, data: o.mask.data } })) }); } catch (err) { postMessage({ id, err: String(err) }); } };";
+      segW = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), { type: 'module' }); segW.onmessage = (e) => { const f = segWait.get(e.data.id); if (f) { segWait.delete(e.data.id); f(e.data); } }; segW.onerror = () => { segW = false; for (const f of segWait.values()) f({ err: 'worker' }); segWait.clear(); }; } catch (e) { segW = false; } return segW; }
+  async function segRun(cv) { const w = segWorker(); if (w) { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height), id = ++segN, res = await new Promise((ok) => { segWait.set(id, ok); w.postMessage({ id, data: d.data.buffer, w: cv.width, h: cv.height }, [d.data.buffer]); setTimeout(() => { if (segWait.delete(id)) ok({ err: 'slow' }); }, 60000); }); if (!res.err) return res.res; segW = false; window.__segErr = res.err; } const run = await seg(); return run(cv.toDataURL('image/jpeg', .85)); }
+  function stopLive() { if (cam) { cam.s.getTracks().forEach((x) => x.stop()); cam.v.remove(); cam = null; $('stage').classList.remove('full'); $('liveX').hidden = true; document.documentElement.style.overflow = ''; dirty = true; } }
   async function startLive() {
     if (!gl) return; let st; if (!canLive) { $('dropzone').firstElementChild.textContent = t('noLive'); return; }
     const say = (m) => { $('dropzone').firstElementChild.textContent = m; };
-    try { st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); } catch (e) { say(t('noCam') + ' (' + (e && e.name || e) + ')'); return; }
+    try { st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 960 }, height: { ideal: 540 } }, audio: false }); } catch (e) { say(t('noCam') + ' (' + (e && e.name || e) + ')'); return; }
     const v = document.createElement('video'); v.muted = true; v.autoplay = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none'; document.body.append(v); v.srcObject = st;
     try { await v.play(); } catch (e) {} for (let n = 0; n < 50 && !v.videoWidth; n++) await new Promise((ok) => setTimeout(ok, 100));
     if (!v.videoWidth) { st.getTracks().forEach((x) => x.stop()); v.remove(); say(t('noCam') + ' (no picture)'); return; }
     stopLive(); fitJob++; cam = { v, s: st, busy: false, goal: null, hold: false };
     const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
-    own.w = c.width; own.h = c.height; if (own.tx) gl.deleteTexture(own.tx.tx); own.tx = textureFrom(c); own.front = [1, 1, 1]; own.back = [.9, .9, .9]; own.gain = .62; $('bright').value = 62;
+    own.w = c.width; own.h = c.height; if (own.tx) gl.deleteTexture(own.tx.tx); own.tx = textureFrom(c); gl.bindTexture(gl.TEXTURE_2D, own.tx.tx); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); $('stage').classList.add('full'); $('liveX').hidden = false; document.documentElement.style.overflow = 'hidden'; own.front = [1, 1, 1]; own.back = [.9, .9, .9]; own.gain = .62; $('bright').value = 62;
     own.quad = [[.28, .18], [.72, .18], [.72, .74], [.28, .74]]; own.auto = 'busy'; rv = { z: 1, x: .5, y: .5 }; touched = false; render(); setDrop(.55);
   }
   async function liveFit() { // look for the window again on the newest camera picture
     const c0 = cam; c0.busy = true;
-    try { const run = await seg(), v = c0.v, k = 640 / Math.max(v.videoWidth, v.videoHeight), sc = document.createElement('canvas'); sc.width = Math.round(v.videoWidth * k); sc.height = Math.round(v.videoHeight * k); sc.getContext('2d').drawImage(v, 0, 0, sc.width, sc.height);
-      const q = quadOf(await run(sc.toDataURL('image/jpeg', .8))); if (cam === c0) { if (q) c0.goal = q; const a = q ? 'ok' : c0.goal ? 'ok' : 'no'; if (a !== own.auto) { own.auto = a; render(); } }
+    try { const v = c0.v, k = 384 / Math.max(v.videoWidth, v.videoHeight), sc = document.createElement('canvas'); sc.width = Math.round(v.videoWidth * k); sc.height = Math.round(v.videoHeight * k); sc.getContext('2d').drawImage(v, 0, 0, sc.width, sc.height);
+      const q = quadOf(await segRun(sc)); if (cam === c0) { if (q && !(c0.goal && q.every((c, i) => Math.hypot(c[0] - c0.goal[i][0], c[1] - c0.goal[i][1]) < .012))) c0.goal = q; const a = q ? 'ok' : c0.goal ? 'ok' : 'no'; if (a !== own.auto) { own.auto = a; render(); } }
     } catch (e) { if (cam === c0 && own.auto === 'busy') { own.auto = 'no'; render(); } await new Promise((ok) => setTimeout(ok, 1500)); }
-    c0.busy = false;
+    await new Promise((ok) => setTimeout(ok, 450)); c0.busy = false;
   }
   function liveFrame() {
-    const v = cam.v; if (v.readyState < 2 || !v.videoWidth) return; if (own.w !== v.videoWidth || own.h !== v.videoHeight) { own.w = v.videoWidth; own.h = v.videoHeight; }
-    gl.bindTexture(gl.TEXTURE_2D, own.tx.tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); gl.generateMipmap(gl.TEXTURE_2D); } catch (e) { return; }
+    const v = cam.v; if (v.readyState < 2 || !v.videoWidth) return; if (v.currentTime === cam.t && own.w === v.videoWidth) { if (cam.goal && !cam.hold) { own.quad = own.quad.map((c, i) => [c[0] + (cam.goal[i][0] - c[0]) * .22, c[1] + (cam.goal[i][1] - c[1]) * .22]); dirty = true; } if (!cam.busy) liveFit(); return; } cam.t = v.currentTime; if (own.w !== v.videoWidth || own.h !== v.videoHeight) { own.w = v.videoWidth; own.h = v.videoHeight; }
+    gl.bindTexture(gl.TEXTURE_2D, own.tx.tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); } catch (e) { return; }
     if (cam.goal && !cam.hold) own.quad = own.quad.map((c, i) => [c[0] + (cam.goal[i][0] - c[0]) * .22, c[1] + (cam.goal[i][1] - c[1]) * .22]); if (!cam.busy) liveFit(); dirty = true;
   }
   async function autoFit(c) {
     const n = ++fitJob; own.auto = 'busy'; render();
     try {
-      const run = await seg(), k = 640 / Math.max(c.width, c.height), sc = document.createElement('canvas'); sc.width = Math.round(c.width * k); sc.height = Math.round(c.height * k); sc.getContext('2d').drawImage(c, 0, 0, sc.width, sc.height);
-      const out = await run(sc.toDataURL('image/jpeg', .9)); if (n !== fitJob) return;
+      const k = 512 / Math.max(c.width, c.height), sc = document.createElement('canvas'); sc.width = Math.round(c.width * k); sc.height = Math.round(c.height * k); sc.getContext('2d').drawImage(c, 0, 0, sc.width, sc.height);
+      const out = await segRun(sc); if (n !== fitJob) return;
       const q = quadOf(out); own.auto = q ? 'ok' : 'no'; if (q && !touched) own.quad = q;
     } catch (e) { if (n !== fitJob) return; own.auto = 'no'; }
     render();
@@ -428,7 +433,8 @@ void main(){
       let [A, B] = fit(P); const res = P.map(([t, v]) => sg * (v - A * t - B)).sort((x, y) => x - y), mid = res[res.length >> 1], Q = P.filter(([t, v]) => sg * (v - A * t - B) >= mid); if (Q.length >= 6) [A] = fit(Q);
       const off = P.map(([t, v]) => sg * (v - A * t)).sort((x, y) => x - y); return [A, sg * off[Math.floor(off.length * .85)]];
     };
-    const L = line(lo[1], row, rm, y0, y1, -1, .15, x0), R = line(hi[1], row, rm, y0, y1, 1, .15, x1), T = line(lo[0], col, cm, x0, x1, -1, .2, y0), Bo = line(hi[0], col, cm, x0, x1, 1, Math.max(.03, Math.abs(T[0]) * 1.2), y1); // furniture hides the sill, so the bottom may not lean more than the top does
+    let Bo; const L = line(lo[1], row, rm, y0, y1, -1, .15, x0), R = line(hi[1], row, rm, y0, y1, 1, .15, x1), T = line(lo[0], col, cm, x0, x1, -1, .2, y0); Bo = line(hi[0], col, cm, x0, x1, 1, Math.max(.03, Math.abs(T[0]) * 1.2), y1); // furniture hides the sill, so the bottom may not lean more than the top does
+    { const xc = (x0 + x1) / 2, yt = T[0] * xc + T[1], yb = Bo[0] * xc + Bo[1], den = H / 2 - yt, k = Math.max(-2.5, Math.min(2.5, Math.abs(den) > H * .06 ? (H / 2 - yb) / den : 1)), A = T[0] * k; Bo = [A, yb - A * xc]; } // a rectangle seen in perspective: the bottom edge runs to the same vanishing point as the top one, on the horizon
     const meet = (S, U) => { const x = (S[0] * U[1] + S[1]) / (1 - S[0] * U[0]); return [(x + .5) / W, (U[0] * x + U[1] + .5) / H]; }, box = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => [(x + .5) / W, (y + .5) / H]); let q = [meet(L, T), meet(R, T), meet(R, Bo), meet(L, Bo)];
     if (q.some((c, i) => !isFinite(c[0] + c[1]) || Math.hypot(c[0] - box[i][0], c[1] - box[i][1]) > .22)) q = box; // a fit that wanders far from the plain box is not trusted
     return (q[1][0] - q[0][0]) > .06 && (q[3][1] - q[0][1]) > .06 ? q : null;
@@ -485,7 +491,7 @@ void main(){
     rec.after = put; far.onload = put; far.src = 'tex/' + f.code + '-far.webp'; return rec;
   };
   function draw() {
-    const cv = $('gl'), dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+    const cv = $('gl'), dpr = Math.min(devicePixelRatio || 1, cam ? 1.25 : 2), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
     if (!w || !h) return;
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     gl.viewport(0, 0, w, h);
@@ -577,7 +583,7 @@ void main(){
   $('zoom').oninput = (e) => { zoom = .85 * Math.pow(6 / .85, e.target.value / 100); dirty = true; };
   $('width').oninput = (e) => { own.cm = +e.target.value; showSize(); dirty = true; };
   $('bright').oninput = (e) => { own.gain = e.target.value / 100; dirty = true; };
-  $('live').onclick = $('live2').onclick = startLive;
+  $('live').onclick = $('live2').onclick = startLive; $('liveX').onclick = () => { stopLive(); render(); };
   window.__live = () => cam && { w: cam.v.videoWidth, t: cam.v.currentTime, goal: cam.goal, auto: own.auto, quad: own.quad };
   $('pick').addEventListener('pointerdown', (e) => e.stopPropagation());
   fetch('tint.json').then((x) => x.json()).then((j) => { for (const k in j) if (j[k].furn_share < .06) j[k].furn = null; tints = j; if (cur) render(); }).catch(() => {});
