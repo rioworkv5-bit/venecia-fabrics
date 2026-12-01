@@ -132,7 +132,7 @@ html[lang="en"] .btn { text-transform: uppercase; font-size: 14px }
       <div class="hint" id="hint"><span></span></div>
       <div class="wait" id="wait" hidden><span data-t="loading"></span></div>
       <div id="corners" hidden></div>
-      <div class="drop" id="dropzone" hidden><p data-t="yoursHow"></p><label class="filebtn"><span data-t="choose"></span><input id="file1" type="file" accept="image/*"></label><p data-t="yoursPrivate"></p></div>
+      <div class="drop" id="dropzone" hidden><p data-t="yoursHow"></p><label class="filebtn"><span data-t="choose"></span><input id="file1" type="file" accept="image/*"></label><button class="filebtn" id="live" type="button" data-t="live" style="border:0" hidden></button><p data-t="yoursPrivate"></p></div>
       <div class="tag a" id="tagA"></div>
       <div class="tag b" id="tagB" hidden></div>
       <div class="seg big" id="moves" hidden></div>
@@ -144,7 +144,7 @@ html[lang="en"] .btn { text-transform: uppercase; font-size: 14px }
       <label id="lZoom"><span data-t="zoom"></span><input id="zoom" type="range" min="0" max="100" value="30"></label>
       <label id="lWidth" hidden><span data-t="width"></span><input id="width" type="range" min="60" max="400" step="10" value="160"><output id="widthOut" style="font-variant-numeric:tabular-nums"></output></label>
       <label id="lBright" hidden><span data-t="bright"></span><input id="bright" type="range" min="20" max="100" value="62"></label>
-      <label class="filebtn line" id="again" hidden><span data-t="another"></span><input id="file2" type="file" accept="image/*"></label>
+      <label class="filebtn line" id="again" hidden><span data-t="another"></span><input id="file2" type="file" accept="image/*"></label><button class="filebtn line" id="live2" type="button" data-t="live" hidden></button>
     </div>
     <div class="rooms" id="rooms" hidden></div>
   </section>
@@ -161,14 +161,14 @@ html[lang="en"] .btn { text-transform: uppercase; font-size: 14px }
     ar: {
       title: 'أقمشة Venecia', s1: 'اختر القماش', s2: 'شوفه بالطريقة اللي تحبها', s3: 'عجبك؟ اطلب عيّنة', wall: 'على الحائط', book: 'كتالوج 3D', hBook: 'اسحب بإصبعك لتلف حول الغرفة', bookWait: 'جارٍ فتح الكتالوج…', bookFail: 'تعذّر تشغيل الكتالوج على هذا الجهاز.', bRoom: 'الغرفة كلها', bNear: 'قرّب', bTop: 'من فوق', zoom: 'التقريب', drop: 'إنزال الستارة', turn: 'لفّ الشرائح', mOpen: 'مفتوحة', mHalf: 'نصف', mClosed: 'مغلقة', loading: 'جارٍ تحميل الغرفة…', roller: 'رول', roman: 'رومان', vertical: 'رأسية', hVert: 'اسحب لأعلى أو لأسفل لتلف الشرائح', day: 'نهار', night: 'ليل', collection: 'المجموعة', weave: 'نوع النسيج', tone: 'درجة اللون',
       filter: 'اختر النوع', none: 'لا توجد أقمشة بهذه المواصفات. غيّر الاختيار لتظهر أقمشة أخرى.', sample: 'اطلب عيّنة من', note: 'الألوان على الشاشة تقريبية. اطلب عيّنة لترى القماش بنفسك.',
-      macro: 'عن قرب', window: 'الشباك', room: 'في غرفة', yours: 'في بيتك', film: 'فيديو', choose: 'اختر صورة الشباك', another: 'صورة أخرى', width: 'عرض الشباك', bright: 'إضاءة الغرفة', cm: 'سم', hRoom: 'اسحب الستارة لأعلى أو لأسفل', hYours: 'حرّك النقاط الأربع إلى أركان الشباك', hFind: 'بندوّر على الشباك…', hAuto: 'ظبطناها على الشباك. لو محتاجة، حرّك النقاط', yoursHow: 'صوّر شباكك وشاهد القماش عليه. اختر الصورة والستارة تتظبط على الشباك لوحدها.', yoursPrivate: 'الصورة تبقى على جهازك ولا تُرسل إلى أي مكان.', corner: 'ركن الشباك', badPhoto: 'تعذّر فتح الصورة. جرّب صورة JPG أو PNG.', cmpOn: 'إنهاء المقارنة', cmpOff: 'قارن قماشين', colours: 'الأقمشة', pick: 'اختر القماش الثاني',
+      macro: 'عن قرب', window: 'الشباك', room: 'في غرفة', yours: 'في بيتك', film: 'فيديو', choose: 'اختر صورة الشباك', another: 'صورة أخرى', live: 'كاميرا مباشرة', noCam: 'الكاميرا لم تفتح. اسمح بها من المتصفح أو اختر صورة.', width: 'عرض الشباك', bright: 'إضاءة الغرفة', cm: 'سم', hRoom: 'اسحب الستارة لأعلى أو لأسفل', hYours: 'حرّك النقاط الأربع إلى أركان الشباك', hFind: 'بندوّر على الشباك…', hAuto: 'ظبطناها على الشباك. لو محتاجة، حرّك النقاط', yoursHow: 'صوّر شباكك وشاهد القماش عليه. اختر الصورة والستارة تتظبط على الشباك لوحدها.', yoursPrivate: 'الصورة تبقى على جهازك ولا تُرسل إلى أي مكان.', corner: 'ركن الشباك', badPhoto: 'تعذّر فتح الصورة. جرّب صورة JPG أو PNG.', cmpOn: 'إنهاء المقارنة', cmpOff: 'قارن قماشين', colours: 'الأقمشة', pick: 'اختر القماش الثاني',
       all: 'الكل', open: 'شبكي', closed: 'مغلق', light: 'فاتح', mid: 'متوسط', dark: 'غامق', openL: 'شبكي، يظهر ما وراءه', closedL: 'مغلق',
       hMacro: 'حرّك لتغيير الضوء، واسحب لترى القماش كله', hWindow: 'اسحب الستارة لأعلى أو لأسفل', filmNone: 'فيديو هذا القماش قيد التجهيز', msg: 'مرحبًا، أود طلب عيّنة من القماش', lang: 'English', split: 'حرّك خط المقارنة'
     },
     en: {
       title: 'Venecia fabrics', s1: 'Choose a fabric', s2: 'See it your way', s3: 'Like it? Request a sample', wall: 'On the wall', book: '3D catalogue', hBook: 'Drag to move around the room', bookWait: 'Opening the catalogue…', bookFail: 'The catalogue could not start on this device.', bRoom: 'Whole room', bNear: 'Closer', bTop: 'From above', zoom: 'Zoom', drop: 'Lower the blind', turn: 'Turn the vanes', mOpen: 'Open', mHalf: 'Half', mClosed: 'Closed', loading: 'Loading the room…', roller: 'Roller', roman: 'Roman', vertical: 'Vertical', hVert: 'Drag up or down to turn the vanes', day: 'Day', night: 'Night', collection: 'Collection', weave: 'Weave', tone: 'Shade',
       filter: 'Choose a type', none: 'No fabrics match. Change the choice to see others.', sample: 'Request a sample of', note: 'Colours on screen are approximate. Request a sample to see the fabric itself.',
-      macro: 'Close up', window: 'On window', room: 'In a room', yours: 'Your home', film: 'Film', choose: 'Choose a window photo', another: 'Another photo', width: 'Window width', bright: 'Room light', cm: 'cm', hRoom: 'Drag the blind up or down', hYours: 'Move the four points to the window corners', hFind: 'Finding the window…', hAuto: 'Fitted to the window. Move the points if needed', yoursHow: 'Photograph your window and see the fabric on it. Choose the photo and the blind fits the window by itself.', yoursPrivate: 'The photo stays on your device and is not sent anywhere.', corner: 'Window corner', badPhoto: 'The photo could not be opened. Try a JPG or PNG.', cmpOn: 'End comparison', cmpOff: 'Compare two', colours: 'Fabrics', pick: 'Choose the second fabric',
+      macro: 'Close up', window: 'On window', room: 'In a room', yours: 'Your home', film: 'Film', choose: 'Choose a window photo', another: 'Another photo', live: 'Live camera', noCam: 'The camera did not open. Allow it in the browser or choose a photo.', width: 'Window width', bright: 'Room light', cm: 'cm', hRoom: 'Drag the blind up or down', hYours: 'Move the four points to the window corners', hFind: 'Finding the window…', hAuto: 'Fitted to the window. Move the points if needed', yoursHow: 'Photograph your window and see the fabric on it. Choose the photo and the blind fits the window by itself.', yoursPrivate: 'The photo stays on your device and is not sent anywhere.', corner: 'Window corner', badPhoto: 'The photo could not be opened. Try a JPG or PNG.', cmpOn: 'End comparison', cmpOff: 'Compare two', colours: 'Fabrics', pick: 'Choose the second fabric',
       all: 'All', open: 'Open', closed: 'Closed', light: 'Light', mid: 'Medium', dark: 'Dark', openL: 'Open, see-through', closedL: 'Closed',
       hMacro: 'Move to change the light, drag to explore', hWindow: 'Drag the blind up or down', filmNone: 'The film of this fabric is being made', msg: 'Hello, I would like a sample of fabric', lang: 'العربية', split: 'Move the comparison line'
     }
@@ -320,7 +320,7 @@ void main(){
   const moveTo = (v) => { if (still) { setDrop(v); return; } dropFrom = drop; dropTo = v; dropAt = performance.now(); dirty = true; };
   let dropAt = 0, dropFrom = 0;
   async function openPhoto(file) {
-    if (!file || !gl) return;
+    if (!file || !gl) return; stopLive();
     let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { $('dropzone').firstElementChild.textContent = t('badPhoto'); return; }
     const k = Math.min(1, 2600 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
     const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0, c.width, c.height); own.w = c.width; own.h = c.height;
@@ -332,12 +332,32 @@ void main(){
     own.quad = [[.28, .18], [.72, .18], [.72, .74], [.28, .74]]; rv = { z: 1, x: .5, y: .5 }; touched = false; render(); setDrop(.62); autoFit(c);
   }
   /* Finds the window (glass + any blind already on it) in the photo and puts the four points on its corners. The model runs on the device; the photo is not sent anywhere. */
-  let segm = null, fitJob = 0;
+  let segm = null, fitJob = 0, cam = null; const canLive = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext);
+  const seg = () => { segm ||= import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2').then((m) => m.pipeline('image-segmentation', 'Xenova/segformer-b0-finetuned-ade-512-512')); segm.catch(() => { segm = null; }); return segm; };
+  function stopLive() { if (cam) { cam.s.getTracks().forEach((x) => x.stop()); cam = null; } }
+  async function startLive() {
+    if (!gl) return; let st;
+    try { st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); } catch (e) { $('dropzone').firstElementChild.textContent = t('noCam'); return; }
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.srcObject = st; try { await v.play(); } catch (e) {} stopLive(); fitJob++; cam = { v, s: st, busy: false, goal: null, hold: false };
+    own.w = v.videoWidth || 1280; own.h = v.videoHeight || 720; if (own.tx) gl.deleteTexture(own.tx.tx); own.tx = textureFrom(v); own.front = [1, 1, 1]; own.back = [.9, .9, .9]; own.gain = .62; $('bright').value = 62;
+    own.quad = [[.28, .18], [.72, .18], [.72, .74], [.28, .74]]; own.auto = 'busy'; rv = { z: 1, x: .5, y: .5 }; touched = false; render(); setDrop(.55);
+  }
+  async function liveFit() { // look for the window again on the newest camera picture
+    const c0 = cam; c0.busy = true;
+    try { const run = await seg(), v = c0.v, k = 640 / Math.max(v.videoWidth, v.videoHeight), sc = document.createElement('canvas'); sc.width = Math.round(v.videoWidth * k); sc.height = Math.round(v.videoHeight * k); sc.getContext('2d').drawImage(v, 0, 0, sc.width, sc.height);
+      const q = quadOf(await run(sc.toDataURL('image/jpeg', .8))); if (cam === c0) { if (q) c0.goal = q; const a = q ? 'ok' : c0.goal ? 'ok' : 'no'; if (a !== own.auto) { own.auto = a; render(); } }
+    } catch (e) { if (cam === c0 && own.auto === 'busy') { own.auto = 'no'; render(); } await new Promise((ok) => setTimeout(ok, 1500)); }
+    c0.busy = false;
+  }
+  function liveFrame() {
+    const v = cam.v; if (v.readyState < 2 || !v.videoWidth) return; if (own.w !== v.videoWidth || own.h !== v.videoHeight) { own.w = v.videoWidth; own.h = v.videoHeight; }
+    gl.bindTexture(gl.TEXTURE_2D, own.tx.tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); gl.generateMipmap(gl.TEXTURE_2D);
+    if (cam.goal && !cam.hold) own.quad = own.quad.map((c, i) => [c[0] + (cam.goal[i][0] - c[0]) * .22, c[1] + (cam.goal[i][1] - c[1]) * .22]); if (!cam.busy) liveFit(); dirty = true;
+  }
   async function autoFit(c) {
     const n = ++fitJob; own.auto = 'busy'; render();
     try {
-      segm ||= import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2').then((m) => m.pipeline('image-segmentation', 'Xenova/segformer-b0-finetuned-ade-512-512'));
-      segm.catch(() => { segm = null; }); const run = await segm, k = 640 / Math.max(c.width, c.height), sc = document.createElement('canvas'); sc.width = Math.round(c.width * k); sc.height = Math.round(c.height * k); sc.getContext('2d').drawImage(c, 0, 0, sc.width, sc.height);
+      const run = await seg(), k = 640 / Math.max(c.width, c.height), sc = document.createElement('canvas'); sc.width = Math.round(c.width * k); sc.height = Math.round(c.height * k); sc.getContext('2d').drawImage(c, 0, 0, sc.width, sc.height);
       const out = await run(sc.toDataURL('image/jpeg', .9)); if (n !== fitJob) return;
       const q = quadOf(out); own.auto = q ? 'ok' : 'no'; if (q && !touched) own.quad = q;
     } catch (e) { if (n !== fitJob) return; own.auto = 'no'; }
@@ -443,6 +463,7 @@ void main(){
   function loop(ms) {
     if (view === 'macro' && !touched && !still) { light = [.5 + .34 * Math.sin(ms / 2600), .34 + .16 * Math.cos(ms / 3400)]; dirty = true; }
     if (dropTo !== null && ms > dropAt) { const k = Math.min(1, (ms - dropAt) / 2200), e = k * k * k * (k * (6 * k - 15) + 10); if (view !== 'yours' && isRoom() && !(room.img && (room.img.ready || room.pre && room.pre.ready))) { dropAt = ms + 250; dirty = true; } else { setDrop(dropFrom + (dropTo - dropFrom) * e); if (k >= 1) dropTo = null; } }
+    if (cam) { if (view !== 'yours') stopLive(); else liveFrame(); }
     if (dirty && view !== 'film' && view !== 'book' && cur && PM && !document.hidden) { dirty = false; draw(); }
     requestAnimationFrame(loop);
   }
@@ -474,7 +495,7 @@ void main(){
     $('tagA').textContent = cur.code; $('tagB').hidden = $('split').hidden = !c2; if (c2) $('tagB').textContent = second.code;
     $('split').style.left = splitX * 100 + '%'; $('split').setAttribute('aria-label', t('split'));
     $('lZoom').hidden = view !== 'macro'; const noPhoto = view === 'yours' && !own.tx; 
-    $('lWidth').hidden = $('lBright').hidden = $('again').hidden = $('corners').hidden = view !== 'yours' || noPhoto; $('dropzone').hidden = !noPhoto; $('widthOut').textContent = own.cm + ' ' + t('cm'); $('stage').classList.toggle('room', view === 'room' || view === 'wall'); $('stage').classList.toggle('wall', view === 'wall');
+    $('lWidth').hidden = $('lBright').hidden = $('again').hidden = $('corners').hidden = view !== 'yours' || noPhoto; $('live').hidden = !canLive; $('live2').hidden = view !== 'yours' || noPhoto || !canLive || !!cam; $('dropzone').hidden = !noPhoto; $('widthOut').textContent = own.cm + ' ' + t('cm'); $('stage').classList.toggle('room', view === 'room' || view === 'wall'); $('stage').classList.toggle('wall', view === 'wall');
     $('styles').hidden = !isRoom() || noPhoto;
     $('moves').hidden = !(isRoom() || view === 'book') || noPhoto; $('looks').hidden = view !== 'book'; $('looks').replaceChildren(...[['bRoom', [.30, .36, 1]], ['bNear', [.10, .16, .44]], ['bTop', [0, 1.1, 1]]].map(([k, v]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t(k); b.onclick = () => book && book.view(...v); return b; }));
     $('moves').replaceChildren(...[['mOpen', 0], ['mHalf', .5], ['mClosed', 1]].map(([k, f]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t(k); b.onclick = () => { if (view === 'book') { if (book) book.move([.02, .5, 1][f * 2]); return; } const [a, c] = limits(); firstTouch(); moveTo(a + (c - a) * f); }; return b; }));
@@ -505,6 +526,7 @@ void main(){
   $('zoom').oninput = (e) => { zoom = .85 * Math.pow(6 / .85, e.target.value / 100); dirty = true; };
   $('width').oninput = (e) => { own.cm = +e.target.value; $('widthOut').textContent = own.cm + ' ' + t('cm'); dirty = true; };
   $('bright').oninput = (e) => { own.gain = e.target.value / 100; dirty = true; };
+  $('live').onclick = $('live2').onclick = startLive;
   window.__photo = (u) => fetch(u).then((x) => x.blob()).then(openPhoto).then(() => new Promise((ok) => { const w = () => own.auto === 'busy' ? setTimeout(w, 200) : ok([own.auto, own.quad]); w(); }));
   for (const i of ['file1', 'file2']) $(i).onchange = (e) => { openPhoto(e.target.files[0]); e.target.value = ''; };
   const stg = $('stage');
@@ -512,7 +534,7 @@ void main(){
   stg.addEventListener('drop', (e) => { if (view === 'yours') { e.preventDefault(); openPhoto(e.dataTransfer.files[0]); } });
   for (let i = 0; i < 4; i++) {
     const c = document.createElement('button'); c.type = 'button'; c.className = 'corner'; $('corners').append(c); let on = false;
-    const put = (x, y) => { own.quad[i] = [Math.max(-.2, Math.min(1.2, x)), Math.max(-.2, Math.min(1.2, y))]; firstTouch(); dirty = true; };
+    const put = (x, y) => { own.quad[i] = [Math.max(-.2, Math.min(1.2, x)), Math.max(-.2, Math.min(1.2, y))]; firstTouch(); if (cam) cam.hold = true; dirty = true; };
     c.addEventListener('pointerdown', (e) => { on = true; c.setPointerCapture(e.pointerId); e.stopPropagation(); });
     c.addEventListener('pointermove', (e) => { if (!on) return; e.stopPropagation(); const r = stg.getBoundingClientRect(); put(crop[0] + (e.clientX - r.left) / r.width * crop[2], crop[1] + (e.clientY - r.top) / r.height * crop[3]); });
     c.addEventListener('pointerup', () => { on = false; }); c.addEventListener('pointercancel', () => { on = false; });
