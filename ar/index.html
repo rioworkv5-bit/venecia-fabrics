@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Venecia Fabrics">
+<link rel="icon" href="../img/icon.png">
+<link rel="apple-touch-icon" href="../img/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap">
+<title>Venecia AR</title>
+</head>
+<body>
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}
+.vh{background:#fff;border-bottom:1px solid #D1D1D1;direction:rtl}.vh div{max-width:1120px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:env(safe-area-inset-top,0px)}.vh img{height:24px;width:auto;display:block}.vh a{color:#161619;text-decoration:none;font:400 14px/44px Almarai,Tahoma,sans-serif;display:flex;align-items:center;min-height:44px}
+@media (max-width:860px){.wrap{padding-top:16px!important}}</style><header class="vh"><div><a href="../" aria-label="Venecia"><img src="../img/logo.png" alt="Venecia"></a><a href="../">الرئيسية</a></div></header>
+<style>
+:root { --ink: #000; --body: #161619; --muted: #666; --line: #d1d1d1 }
+* { box-sizing: border-box } [hidden] { display: none !important }
+body { margin: 0; background: #fff; color: var(--body); font: 400 15px/1.6 Almarai, Tahoma, sans-serif }
+main { max-width: 620px; margin: 0 auto; padding: 14px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); display: grid; gap: 14px } main > * { min-width: 0 }
+h1 { font-size: 20px; margin: 0 } h2 { font-size: 16px; margin: 0 }
+.sh { display: flex; align-items: center; gap: 10px } .sh b { width: 28px; height: 28px; border-radius: 50%; background: #000; color: #fff; display: grid; place-items: center; font: 600 14px/1 Montserrat, sans-serif } .sh span { font: 600 17px/1 Montserrat, sans-serif; direction: ltr }
+#stage { position: relative; height: 46vh; min-height: 300px; background: linear-gradient(#e6e3de, #cfcac3); touch-action: none } #stage canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.row { display: flex; gap: 6px } .row button { flex: 1; font-size: 14px; line-height: 1.35 }
+button { font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 2px; min-height: 44px; padding: 4px 8px } button[aria-pressed="true"] { background: #000; color: #fff; border-color: #000 }
+.chips { display: flex; gap: 8px; overflow-x: auto; direction: ltr; padding-bottom: 4px } .chip { flex: 0 0 72px; padding: 4px; font: 500 11.5px/1.5 Montserrat, sans-serif } .chip i { display: block; height: 58px; background-size: cover } .chip[aria-pressed="true"] { background: #fff; color: #000; box-shadow: inset 0 0 0 1px #000 }
+.sz { display: grid; grid-template-columns: 1fr 1fr; gap: 10px } .sz div { display: flex; align-items: center; border: 1px solid var(--line) } .sz button { border: 0; width: 46px; font-size: 20px } .sz label { flex: 1; text-align: center; font-size: 12px; color: var(--muted) } .sz output { display: block; font: 600 17px/1.2 Montserrat, sans-serif; color: #000; direction: ltr }
+#arb { display: grid; place-items: center; min-height: 58px; background: #000; color: #fff; font-weight: 700; font-size: 17px; border-radius: 2px; position: relative } #ar { position: absolute; inset: 0 } #ar img { display: block; width: 100%; height: 100%; opacity: 0 }
+.n { margin: 0; font-size: 13px; color: var(--muted) } ol { margin: 0; padding-inline-start: 20px; font-size: 14px } .warn { background: #f3f3f3; padding: 10px 12px; margin: 0; font-size: 14px }
+</style>
+<main>
+  <h1>ستارة Venecia في أوضتك</h1>
+  <p class="warn" id="noar" hidden>الواقع المعزز بيشتغل من Safari على الآيفون. افتح نفس الرابط في Safari.</p>
+  <div class="sh"><b>1</b><h2>اختر القماش</h2><span id="code"></span></div>
+  <div class="chips" id="chips"></div>
+  <div class="sh"><b>2</b><h2>مقاس الستارة وحالتها</h2></div>
+  <div class="sz" id="sz"></div>
+  <div class="row" id="modes"></div>
+  <div id="stage"></div>
+  <div class="row" id="spots"></div>
+  <p class="n">لف الموديل بإصبعك، وقرّب بإصبعين عشان تشوف التفاصيل.</p>
+  <div class="sh"><b>3</b><h2>شوفها على شباكك</h2></div>
+  <div id="arb"><span>افتح الكاميرا وشوفها عندك</span><a id="ar" rel="ar" aria-label="افتح الكاميرا وشوفها عندك"><img alt="" src="tex/logo.png"></a></div>
+  <ol><li>وجّه الموبايل على الحائط حوالين الشباك وحرّكه ببطء.</li><li>لما الستارة تظهر اسحبها بإصبعك لحد ما تيجي فوق الشباك.</li><li>المقاس بالحجم الحقيقي اللي اخترته.</li></ol>
+  <div class="row" id="place"></div>
+  <p class="n">لو الستارة ما لزقتش على الحائط، اختر "على الأرض" وجرّب تاني. الألوان تقريبية.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="blind3d.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id), MODES = [['open', 'مفتوحة'], ['half', 'نصف'], ['closed', 'مغلقة']], DROPS = { open: .06, half: .5, closed: 1, moving: 1 };
+  let data = [], cur, w = 160, h = 200, mode = 'half', anchor = 'vertical';
+  if (!$('ar').relList.supports('ar')) $('noar').hidden = false;
+  const btn = (txt, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.setAttribute('aria-pressed', on); b.onclick = fn; return b; };
+  function ui() {
+    $('code').textContent = cur.code; const x = $('chips').scrollLeft;
+    $('chips').replaceChildren(...data.map((f) => { const b = btn('', f === cur, () => { cur = f; ui(); scene(); }), i = document.createElement('i'); b.className = 'chip'; i.style.backgroundImage = `url(tex/${f.code}.${f.open ? 'png' : 'jpg'})`; b.append(i, f.code); return b; })); $('chips').scrollLeft = x;
+    const st = (lab, get, set) => { const d = document.createElement('div'), l = document.createElement('label'), o = document.createElement('output'); o.textContent = get() + ' cm'; l.append(lab, o); const mk = (t, k) => btn(t, false, () => { set(Math.min(400, Math.max(40, get() + k))); ui(); scene(); }); d.append(mk('+', 10), l, mk('−', -10)); return d; };
+    $('sz').replaceChildren(st('العرض', () => w, (v) => { w = v; }), st('الارتفاع', () => h, (v) => { h = v; }));
+    $('modes').replaceChildren(...MODES.map(([k, t]) => btn(t, k === mode, () => { mode = k; ui(); scene(); })));
+    $('spots').replaceChildren(...[['all', 'الستارة كلها', .5, .12, 1], ['hang', 'الحامل', -.55, .22, .3], ['chain', 'السلسلة', .45, .1, .25], ['rail', 'الشريط السفلي', -.6, .2, .3]].map(([k, t, a, e, s]) => btn(t, k === spot, () => { spot = k; az = a; el = e; zo = k === 'all' ? 1 : s / Math.max(h / 100 * 1.15, w / 100 * 1.25 * $('stage').clientHeight / $('stage').clientWidth); ui(); draw(); })));
+    $('place').replaceChildren(btn('على الحائط', anchor === 'vertical', () => { anchor = 'vertical'; ui(); }), btn('على الأرض', anchor === 'horizontal', () => { anchor = 'horizontal'; ui(); }));
+    prep();
+  }
+  /* the model file is made on the phone itself, so the page works from any ordinary web host */
+  const files = {}, file = (u) => files[u] ||= fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.arrayBuffer(); }).then((b) => new Uint8Array(b)).catch((e) => { delete files[u]; throw e; });
+  let job = 0, old = [], wait = 0;
+  function prep() {
+    const n = ++job, t = $('arb').querySelector('span'), f = cur, o = { w, h, mode, anchor }, map = `tex/${f.code}.${f.open ? 'png' : 'jpg'}`; $('arb').onclick = null; $('ar').removeAttribute('href'); t.textContent = 'بنجهّز الستارة…'; clearTimeout(wait);
+    wait = setTimeout(async () => {
+      try {
+        const names = [map, 'tex/shade.png', 'tex/logo.png'], bytes = await Promise.all(names.map(file)); if (n !== job) return;
+        const mv = o.mode === 'moving', m = Blind3D.build({ w: o.w / 100, h: o.h / 100, drop: DROPS[o.mode], moving: mv }), z = Blind3D.usdz([['model.usda', new TextEncoder().encode(Blind3D.usda(m, { map, alpha: f.open, anchor: o.anchor, moving: mv }))], ...names.map((x, i) => [x, bytes[i]])]);
+        const u = URL.createObjectURL(new Blob([z], { type: 'model/vnd.usdz+zip' })); old.push(u); if (old.length > 3) URL.revokeObjectURL(old.shift());
+        $('ar').href = u + '#allowsContentScaling=0'; $('ar').setAttribute('download', 'venecia.usdz'); t.textContent = 'افتح الكاميرا وشوفها عندك'; window.__usdz = z;
+      } catch (e) { if (n === job) { t.textContent = 'النت ضعيف. اضغط وجرّب تاني'; $('arb').onclick = prep; } }
+    }, 250);
+  }
+  /* the same model on the page */
+  const T = window.THREE; let R, S, C, G, az = .5, el = .12, zo = 1, spot = 'all', MD; const tl = T && new T.TextureLoader(), tc = {};
+  const tex = (u) => tc[u] ||= (() => { const t = tl.load(u, draw); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; })();
+  function init() {
+    R = new T.WebGLRenderer({ antialias: true, alpha: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; $('stage').append(R.domElement); S = new T.Scene(); C = new T.PerspectiveCamera(28, 1, .02, 30);
+    S.add(new T.HemisphereLight('#fff', '#b8b2aa', 2.0)); const d = new T.DirectionalLight('#fff4e6', 1.9); d.position.set(1.6, 2.2, 2.6); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); Object.assign(d.shadow.camera, { left: -2.2, right: 2.2, top: 2.2, bottom: -2.2, near: .1, far: 9 }); d.shadow.bias = -.0004; d.shadow.normalBias = .004; d.shadow.radius = 4; S.add(d); const e = new T.DirectionalLight('#eaf0ff', .7); e.position.set(-2, .5, 1.5); S.add(e);
+    new ResizeObserver(draw).observe($('stage'));
+  }
+  function scene() {
+    if (!T) return; if (!R) init(); if (G) S.remove(G); G = new T.Group(); const m = Blind3D.build({ w: w / 100, h: h / 100, drop: DROPS[mode] }), map = `tex/${cur.code}.${cur.open ? 'png' : 'jpg'}`;
+    for (const p of m.parts) {
+      if (!p.mesh.idx.length) continue; const g = new T.BufferGeometry(); for (const [k, n, s] of [['position', 'pos', 3], ['normal', 'nor', 3], ['uv', 'uv', 2]]) g.setAttribute(k, new T.Float32BufferAttribute(p.mesh[n], s)); g.setIndex(p.mesh.idx);
+      const c = p.mat === 'cloth' ? { map, alpha: cur.open, rough: .92 } : Blind3D.MATS[p.mat], mt = new T.MeshStandardMaterial({ roughness: c.rough, metalness: c.metal || 0, side: c.map ? T.DoubleSide : T.FrontSide, transparent: !!c.alpha, depthWrite: p.mat !== 'shade' && p.mat !== 'logo', alphaTest: p.mat === 'cloth' && c.alpha ? .02 : 0 }); if (c.map) mt.map = tex(c.map); else mt.color.setRGB(...c.col, T.LinearSRGBColorSpace);
+      const me = new T.Mesh(g, mt); if (p.at) me.position.set(...p.at); me.castShadow = me.receiveShadow = !c.map || p.mat === 'cloth'; if (p.mat === 'shade' || p.mat === 'logo') me.renderOrder = 2; G.add(me);
+    }
+    MD = m; G.position.y = m.h / 2; S.add(G); draw();
+  }
+  function draw() { if (!G) return; const e = $('stage'), a = e.clientWidth / e.clientHeight; R.setSize(e.clientWidth, e.clientHeight, false); C.aspect = a; C.updateProjectionMatrix(); const H = Math.max(h / 100 * 1.15, w / 100 * 1.25 / a), d = H / 2 / Math.tan(14 * Math.PI / 180) * zo, p = MD.spots[spot] || [0, -MD.h / 2, 0], x = p[0], y = p[1] + MD.h / 2, z = p[2]; C.position.set(x + Math.sin(az) * Math.cos(el) * d, y + Math.sin(el) * d, z + Math.cos(az) * Math.cos(el) * d); C.lookAt(x, y, z); R.render(S, C); }
+  const pts = new Map(); let dist = 0; const st = $('stage');
+  st.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, [e.clientX, e.clientY]); try { st.setPointerCapture(e.pointerId); } catch (x) {} });
+  st.addEventListener('pointermove', (e) => { const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const a = [...pts.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (dist) zo = Math.min(1.3, Math.max(.04, zo * dist / d)); dist = d; } else { az -= dx * .008; el = Math.min(1.2, Math.max(-.9, el + dy * .006)); } draw(); });
+  const up = (e) => { pts.delete(e.pointerId); dist = 0; }; st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up); st.addEventListener('wheel', (e) => { e.preventDefault(); zo = Math.min(1.3, Math.max(.04, zo * Math.exp(e.deltaY * .001))); draw(); }, { passive: false });
+  fetch('data.json').then((r) => r.json()).then((d) => { data = d; cur = data.find((f) => f.code === '35100-03') || d[0]; ui(); scene(); });
+  window.__go = (a, e, z) => { az = a; el = e; zo = z; draw(); };
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,134 @@
+[
+{
+"code": "35100-01",
+"collection": "35100",
+"open": true,
+"rgb": [
+180,
+172,
+163
+],
+"tone": "light",
+"video": true
+},
+{
+"code": "35100-03",
+"collection": "35100",
+"open": true,
+"rgb": [
+159,
+143,
+125
+],
+"tone": "mid",
+"video": true
+},
+{
+"code": "35100-05",
+"collection": "35100",
+"open": true,
+"rgb": [
+142,
+135,
+115
+],
+"tone": "mid",
+"video": true
+},
+{
+"code": "35100-06",
+"collection": "35100",
+"open": true,
+"rgb": [
+97,
+92,
+84
+],
+"tone": "dark",
+"video": true
+},
+{
+"code": "550-03",
+"collection": "550",
+"open": false,
+"rgb": [
+215,
+215,
+215
+],
+"tone": "light",
+"video": true
+},
+{
+"code": "550-06",
+"collection": "550",
+"open": false,
+"rgb": [
+147,
+147,
+147
+],
+"tone": "mid",
+"video": true
+},
+{
+"code": "550-07",
+"collection": "550",
+"open": false,
+"rgb": [
+130,
+128,
+126
+],
+"tone": "mid",
+"video": true
+},
+{
+"code": "550-08",
+"collection": "550",
+"open": false,
+"rgb": [
+92,
+94,
+96
+],
+"tone": "dark",
+"video": true
+},
+{
+"code": "550-09",
+"collection": "550",
+"open": false,
+"rgb": [
+67,
+67,
+68
+],
+"tone": "dark",
+"video": true
+},
+{
+"code": "550-12",
+"collection": "550",
+"open": false,
+"rgb": [
+165,
+160,
+151
+],
+"tone": "light",
+"video": true
+},
+{
+"code": "550-13",
+"collection": "550",
+"open": false,
+"rgb": [
+142,
+142,
+140
+],
+"tone": "mid",
+"video": true
+}
+]
