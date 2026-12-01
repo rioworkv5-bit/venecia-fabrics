@@ -94,25 +94,31 @@
       if (s > 5.2 && s < END && !tw) setDrop(lerp(.02, want, ease((s - 5.4) / 1.8)));
     }
     const size = () => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }; new ResizeObserver(size).observe(stage); size();
-    function look() { const d = 8.6 * Math.max(1, 1.28 / cam.aspect) * zo, ty = lerp(.46, .95, Math.min(1, (1 - zo) * 2.2 + .25)), tz = lerp(-.05, -1.2, Math.min(1, Math.max(0, (1 - zo) * 1.8))); cam.position.set(Math.sin(az) * Math.cos(el) * d, ty + Math.sin(el) * d, tz + Math.cos(az) * Math.cos(el) * d); cam.lookAt(0, ty, tz); }
+    const ray = new T.Raycaster(), fpt = new T.Vector3(); let fw = 0, tfw = 0, tap = null;
+    function focusAt(v) { fpt.copy(v); tfw = 1; const n = ((az + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; az = n; taz = Math.max(-.75, Math.min(.75, n)); tel = Math.min(tel, .42); touch(); }
+    function look() { const d0 = 8.6 * Math.max(1, 1.28 / cam.aspect) * zo, ty = lerp(.46, .95, Math.min(1, (1 - zo) * 2.2 + .25)), tz = lerp(-.05, -1.2, Math.min(1, Math.max(0, (1 - zo) * 1.8))); const d = lerp(d0, 1.25 * Math.max(1, 1 / cam.aspect), fw), x = fpt.x * fw, y = lerp(ty, fpt.y, fw), z = lerp(tz, fpt.z, fw); cam.position.set(x + Math.sin(az) * Math.cos(el) * d, y + Math.sin(el) * d, z + Math.cos(az) * Math.cos(el) * d); cam.lookAt(x, y, z); }
     function frame(ms) {
       if (!on) return; requestAnimationFrame(frame); if (document.hidden || !ready) return;
       if (!done) { if (t0 === null) t0 = ms + 350; const s = still ? 99 : Math.max(0, (ms - t0) / 1000); pose(s); if (s > END) { done = true; setDrop(want); } }
       if (tw) { const k = Math.min(1, (performance.now() - tw.t) / tw.n); setDrop(lerp(tw.from, tw.to, ease(k))); if (k >= 1) { const th = tw.then; tw = null; if (th) th(); } }
-      const idle = touched || still ? 0 : Math.sin(ms / 4200) * .16; az += (taz + idle - az) * .08; el += (tel - el) * .08; zo += (tzo - zo) * .1; look(); renderer.render(scene, cam);
+      const idle = touched || still ? 0 : Math.sin(ms / 4200) * .16; az += (taz + idle - az) * .08; el += (tel - el) * .08; zo += (tzo - zo) * .1; fw += (tfw - fw) * .07; look(); renderer.render(scene, cam);
     }
     /* hands */
-    const pts = new Map(); let dist = 0; const touch = () => { if (!touched && o.onTouch) o.onTouch(); touched = true; }, zoom = (k) => { tzo = Math.min(1.25, Math.max(.36, k)); };
-    cv.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch (x) {} touch(); });
+    const pts = new Map(); let dist = 0; const touch = () => { if (!touched && o.onTouch) o.onTouch(); touched = true; }, zoom = (k) => { if (k > tzo * 1.01) tfw = 0; tzo = Math.min(1.25, Math.max(.36, k)); };
+    cv.addEventListener('pointerdown', (e) => { tap = pts.size ? null : [e.clientX, e.clientY]; pts.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch (x) {} touch(); });
     cv.addEventListener('pointermove', (e) => { const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const a = [...pts.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (dist) zoom(tzo * dist / d); dist = d; return; } taz -= dx * .0075; tel = Math.min(1.30, Math.max(.14, tel + dy * .005)); });
-    const up = (e) => { pts.delete(e.pointerId); dist = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('wheel', (e) => { e.preventDefault(); touch(); zoom(tzo * Math.exp(e.deltaY * .001)); }, { passive: false });
+    const up = (e) => { if (tap && done && e.type === 'pointerup' && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 7) { const b = cv.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); const h = ray.intersectObjects(blind.children, false)[0]; if (h) focusAt(h.point); else tfw = 0; } tap = null; pts.delete(e.pointerId); dist = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('wheel', (e) => { e.preventDefault(); touch(); zoom(tzo * Math.exp(e.deltaY * .001)); }, { passive: false });
 
     const api = {
       async choose(code) { const f = data.find((x) => x.code === code); if (!f || f === cur) return; const first = !cur; cur = f; const tx = await cloth(f); if (cur !== f) return; print(f); if (first || !done || still) { setMats(f, tx); return; } const to = want; tw = { from: drop, to: 0, t: performance.now(), n: 700, then: () => { setMats(f, tx); tw = { from: 0, to, t: performance.now(), n: 1300 }; } }; },
+      drop(d) { want = d; tw = null; if (done) setDrop(d); }, zoomBy(f) { touch(); zoom(tzo * f); },
+      wall(hex) { for (const n of ['back', 'left']) { const m = G[n] && G[n].children[0].material; if (m) { m.color.set(hex || '#ffffff'); m.emissive.set(hex || '#ffffff'); } } },
+      focus(name) { if (!done) return; if (!name) { tfw = 0; return; } const P = { bracket: [BW / 2 + .014, TOP, .06], roll: [-BW / 4, TOP, .062], rail: [0, rail.position.y, rail.position.z], cloth: [0, TOP - (TOP - rail.position.y) / 2, .08] }[name]; if (!P) return; scene.updateMatrixWorld(); focusAt(blind.localToWorld(new T.Vector3(...P))); },
       move(d) { want = d; tw = { from: drop, to: d, t: performance.now(), n: 1500 }; },
       view(a, e, z) { touch(); taz += ((a - taz + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; tel = e; tzo = z || 1; },
       replay() { t0 = null; done = false; tw = null; setDrop(.02); }, pause() { on = false; }, resume() { if (!on) { on = true; size(); requestAnimationFrame(frame); } },
-      _: { go: (a, e, z) => { touched = true; taz = az = a; tel = el = e; tzo = zo = z || 1; }, pose: (s) => { done = true; pose(s); if (s >= END) setDrop(want); }, set: setDrop, draw: () => { look(); renderer.render(scene, cam); }, sun, scene, renderer, G }
+      _: { settle: () => { az = taz; el = tel; zo = tzo; fw = tfw; },
+        go: (a, e, z) => { touched = true; taz = az = a; tel = el = e; tzo = zo = z || 1; }, pose: (s) => { done = true; pose(s); if (s >= END) setDrop(want); }, set: setDrop, draw: () => { look(); renderer.render(scene, cam); }, sun, scene, renderer, G }
     };
     api.ready = (async () => {
       try { await Promise.race([Promise.all(['500 25px Montserrat', '600 104px Montserrat'].map((q) => document.fonts.load(q))), new Promise((ok) => setTimeout(ok, 2500))]); } catch (e) {}
