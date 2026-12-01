@@ -14,8 +14,8 @@
 <body>
 <style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 .vh{background:#fff;border-bottom:1px solid #D1D1D1;direction:rtl}.vh div{max-width:1120px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:env(safe-area-inset-top,0px)}.vh img{height:24px;width:auto;display:block}.vh a{color:#161619;text-decoration:none;font:400 14px/44px Almarai,Tahoma,sans-serif;display:flex;align-items:center;min-height:44px}
-.vh nav{display:flex;gap:14px;align-items:center}.vh button{font:500 13px/1 Montserrat,Almarai,sans-serif;background:#fff;color:#161619;border:1px solid #D1D1D1;border-radius:2px;min-height:36px;padding:0 12px;cursor:pointer}#lang{display:none!important}
-@media (max-width:860px){.wrap{padding-top:16px!important}}</style><header class="vh"><div><a href="../" aria-label="Venecia"><img src="../img/logo.png" alt="Venecia"></a><nav><a href="../" data-en="Home">الرئيسية</a><button id="vlang" type="button"></button></nav></div></header>
+.vh nav{display:flex;gap:clamp(8px,2.6vw,18px);align-items:center}.vh nav a{font-size:14px}.vh nav a[aria-current]{font-weight:700;box-shadow:inset 0 -2px #000}@media (max-width:420px){.vh img{height:19px}.vh nav a{font-size:13px}.vh button{padding:0 8px}}.vh button{font:500 13px/1 Montserrat,Almarai,sans-serif;background:#fff;color:#161619;border:1px solid #D1D1D1;border-radius:2px;min-height:36px;padding:0 12px;cursor:pointer}#lang{display:none!important}
+@media (max-width:860px){.wrap{padding-top:16px!important}}</style><header class="vh"><div><a href="../" aria-label="Venecia"><img src="../img/logo.png" alt="Venecia"></a><nav><a href="../" data-en="Home">الرئيسية</a><a href="../fabrics/" data-en="Gallery" aria-current="page">المعرض</a><a href="../tour/" data-en="Tour">الجولة</a><button id="vlang" type="button"></button></nav></div></header>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: one column, three numbered steps in the order a customer takes them: choose the cloth, see it, ask for a sample. */
@@ -653,7 +653,7 @@ void main(){
       gl.bindTexture(gl.TEXTURE_2D, plates.zero.tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     } catch (e) { console.error(e); PM = null; }
   }
-  const fromHash = () => { const f = data.find((x) => '#' + x.code === location.hash); if (f) { cur = f; render(); } else if (location.hash === '#room') $('v-room').click(); else if (location.hash === '#your-home') $('v-yours').click(); else if (location.hash === '#catalogue') $('v-book').click(); else if (location.hash === '#wall') $('v-wall').click(); };
+  const fromHash = () => { const f = data.find((x) => '#' + x.code === location.hash); if (f) { cur = f; render(); } else if (location.hash === '#room') $('v-room').click(); else if (location.hash === '#your-home') $('v-yours').click(); else if (location.hash === '#catalogue') $('v-book').click(); else if (location.hash === '#wall') $('v-wall').click(); else if (location.hash === '#film') $('v-film').click(); else if (!location.hash && !fromHash.done && !new URLSearchParams(location.search).get('s')) $('v-room').click(); fromHash.done = 1; };
   addEventListener('hashchange', fromHash);
   render();
   Promise.all(['data.json', 'rooms.json'].map((u) => fetch(u).then((r) => r.json()))).then(([d, rj]) => { data = d; rooms = rj.rooms; walls = rj.walls; sel = rooms[0]; room = pickWall(); cur = data.find((f) => f.code === '35100-03') || data[0]; $('stage').classList.add('room', 'wall'); if (gl && PR) { room = pickWall(); enterRoom(); } fromHash(); render(); requestAnimationFrame(loop); });
