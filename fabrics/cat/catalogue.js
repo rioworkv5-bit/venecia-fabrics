@@ -93,14 +93,16 @@
     function printCover() { const g = cover.g; g.fillStyle = '#161514'; g.fillRect(0, 0, 1400, 880); if (logos.w) { const w = 560, h = w * logos.w.height / logos.w.width; g.drawImage(logos.w, 700 - w / 2, 400 - h / 2, w, h); } g.fillStyle = '#b9b4ab'; g.font = `500 26px ${fam}`; const s = 'FABRIC COLLECTION', w = [...s].reduce((a, c) => a + g.measureText(c).width + 8, -8); spaced(g, s, 700 - w / 2, 700, 8); cover.tx.needsUpdate = true; }
 
     /* 0-1.9 cover, 1.2-3.2 sheets, 3.1-5 walls, 4.6-5.8 furniture, 5.4-7.2 blind */
-    const END = 6.1; let fold = null, cur = null, t0 = null, done = false, want = .55, tw = null, az = .30, el = .36, zo = 1, taz = az, tel = el, tzo = 1, touched = false, on = true, ready = false;
+    const END = 4.8; let fold = null, cur = null, t0 = null, done = false, want = .55, tw = null, az = .30, el = .36, zo = 1, taz = az, tel = el, tzo = 1, touched = false, on = true, ready = false;
+    const rise = (x) => { x = Math.min(1, Math.max(0, x)); const q = 1 - x; return 1 - q * q * q * q + .9 * x * q * q * q; }; // fast out of the page, long soft settle, a breath of overshoot
+    function stand(R) { if (!G.back) return; const u = lerp(.6, 1, R); room.scale.set(u, u * Math.max(.012, R), u); G.back.visible = G.left.visible = G.furn.visible = true; G.back.rotation.x = 0; G.back.scale.y = 1; G.left.rotation.z = 0; G.left.scale.y = 1; G.floor.scale.set(1, 1, 1); G.floor.position.z = 0; G.furn.scale.set(1, 1, 1); G.furn.position.z = 0; (G.furn.userData.items || []).forEach((q) => { q.visible = true; q.scale.setScalar(1); q.rotation.y = 0; }); }
     function pose(s) {
       const op = ease(s / 1.3), k = ease((s - .55) / .8); hinge.rotation.z = (1 - op) * Math.PI; front.userData.shape(k); back.userData.shape(k);
       book.position.z = lerp(-D / 2, 0, op); contact.scale.set((W + .12) * 1.5, lerp(D, D * 2, op) * 1.5 + .06, 1); const h = lerp(TH * 2 + .022, .022, op); spine.scale.y = h; spine.position.set(-.012 * (1 - op), h / 2 - .022, 0);
-      sheets.forEach((q, i) => { const f = ease((s - 1.3) / .85); q.m.visible = i === 0 && s > 1.3 && s < 2.15 && k > .3; if (q.m.visible) bend(q, 1 - f, .006); });
-      const w = spring((s - 1.75) / .6, 7, 9), b = spring((s - 2.55) / 1.1, 7, 10), l = spring((s - 2.8) / 1.1, 7, 10), r = ease((s - 3.3) / 1); { const k = spring((s - 2.15) / .7); sw.visible = k > .001; sw.scale.setScalar(Math.max(.001, k)); sw.position.set(1.02, .022 + TH + .012 + (1 - Math.min(1, k)) * .3, 1.42); } room.visible = s > 1.75; if (!G.back) return;
-      G.floor.scale.set(lerp(.6, 1, w), Math.max(.02, w), lerp(.6, 1, w)); G.floor.position.z = -.8 * (1 - G.floor.scale.z); G.back.visible = true; G.back.rotation.x = (1 - b) * Math.PI / 2 * .985; G.back.scale.y = 1; G.left.visible = l > .01; G.left.rotation.z = -(1 - l) * Math.PI / 2; G.left.scale.y = Math.max(.02, lerp(.25, 1, l)); const it = G.furn.userData.items; if (it) { G.furn.visible = s > 3.25; const gap = Math.min(.17, 1.5 / it.length); it.forEach((q, i) => { const k = spring((s - 3.3 - i * gap) / .9); q.visible = k > .001; q.scale.setScalar(Math.max(.001, k)); q.rotation.y = (1 - Math.min(1, k)) * .5; }); } else { G.furn.visible = r > .01; G.furn.scale.set(lerp(.9, 1, r), Math.max(.01, r), lerp(.9, 1, r)); G.furn.position.z = -.8 * (1 - G.furn.scale.z); }
-      if (s > 4.4 && s < END && !tw) setDrop(Math.min(1, lerp(.02, want, spring((s - 4.6) / 1.4, 6, 8))));
+      sheets.forEach((q, i) => { const f = ease((s - 1.3) / .6); q.m.visible = i === 0 && s > 1.3 && s < 1.9 && k > .3; if (q.m.visible) bend(q, 1 - f, .006); });
+      { const k2 = rise((s - 1.95) / .8); sw.visible = k2 > .001; sw.scale.setScalar(Math.max(.001, k2)); sw.position.set(1.02, .022 + TH + .012, 1.42); } room.visible = s > 1.75; if (!G.back) return;
+      const R = rise((s - 2.05) / 1.25); stand(R); if (!touched && !still) { const c = ease((s - 1.9) / 2.4); tzo = lerp(1, .78, c); tel = lerp(.36, .27, c); taz = lerp(.30, .36, c); }
+      if (s > 3.0 && s < END && !tw) setDrop(lerp(.02, want, ease((s - 3.1) / 1.5)));
     }
     const size = () => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }; new ResizeObserver(size).observe(stage); size();
     const ray = new T.Raycaster(), fpt = new T.Vector3(); let fw = 0, tfw = 0, tap = null;
@@ -108,10 +110,10 @@
     function look() { const d0 = 8.6 * Math.max(1, 1.28 / cam.aspect) * zo, ty = lerp(.46, .95, Math.min(1, (1 - zo) * 2.2 + .25)), tz = lerp(-.05, -1.2, Math.min(1, Math.max(0, (1 - zo) * 1.8))); const d = lerp(d0, 1.25 * Math.max(1, 1 / cam.aspect), fw), x = fpt.x * fw, y = lerp(ty, fpt.y, fw), z = lerp(tz, fpt.z, fw); cam.position.set(x + Math.sin(az) * Math.cos(el) * d, y + Math.sin(el) * d, z + Math.cos(az) * Math.cos(el) * d); cam.lookAt(x, y, z); }
     function frame(ms) {
       if (!on) return; requestAnimationFrame(frame); if (document.hidden || !ready) return;
-      if (!done) { if (t0 === null) t0 = ms + 350; const s = still ? 99 : Math.max(0, (ms - t0) / 1000); pose(s); if (s > END) { done = true; setDrop(want); if (!touched) { tzo = .8; tel = .27; taz = .36; } } }
+      if (!done) { if (t0 === null) t0 = ms + 350; const s = still ? 99 : Math.max(0, (ms - t0) / 1000); pose(s); if (s > END) { done = true; setDrop(want); } }
       if (tw) { const k = Math.min(1, (performance.now() - tw.t) / tw.n); setDrop(lerp(tw.from, tw.to, ease(k))); if (k >= 1) { const th = tw.then; tw = null; if (th) th(); } }
-      if (fold && G.back) { const e = ease((performance.now() - fold.t) / 420); G.back.rotation.x = e * Math.PI / 2 * .985; G.left.rotation.z = -e * Math.PI / 2; G.left.scale.y = Math.max(.02, lerp(1, .25, e)); (G.furn.userData.items || []).forEach((q) => q.scale.setScalar(Math.max(.001, 1 - e))); setDrop(lerp(fold.d, .02, e)); if (e >= 1) { setMats(fold.f, fold.tx); fold = null; done = false; t0 = ms - 1300; } }
-      const idle = touched || still ? 0 : Math.sin(ms / 4200) * .16; az += (taz + idle - az) * .08; el += (tel - el) * .08; zo += (tzo - zo) * .1; fw += (tfw - fw) * .07; look(); renderer.render(scene, cam);
+      if (fold && G.back) { const e = ease((performance.now() - fold.t) / 380); stand(1 - e); setDrop(lerp(fold.d, .02, e)); if (!touched) { tzo = lerp(.78, 1, e); tel = lerp(.27, .36, e); } if (e >= 1) { setMats(fold.f, fold.tx); fold = null; done = false; t0 = ms - 1300; } }
+      const idle = touched || still ? 0 : Math.sin(ms / 4200) * .16; az += (taz + idle - az) * .07; el += (tel - el) * .07; zo += (tzo - zo) * .07; fw += (tfw - fw) * .07; look(); renderer.render(scene, cam);
     }
     /* hands */
     const pts = new Map(); let dist = 0; const touch = () => { if (!touched && o.onTouch) o.onTouch(); touched = true; }, zoom = (k) => { if (k > tzo * 1.01) tfw = 0; tzo = Math.min(1.25, Math.max(.36, k)); };
