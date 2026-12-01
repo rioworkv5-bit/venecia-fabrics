@@ -58,13 +58,13 @@ button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color:
   const VS = '#version 300 es\nin vec2 p;out vec2 q;void main(){q=p*.5+.5;q.y=1.-q.y;gl_Position=vec4(p,0.,1.);}';
   const FS_ROOM = `#version 300 es
 precision highp float;in vec2 q;out vec4 o;uniform sampler2D A,B,D,N;uniform vec4 crop;uniform vec2 lod,pxs;uniform float split,cmp,openA,openB,dropA,tube,yours,gain,cx;
-uniform int nb,style;uniform float DR[4];uniform mat3 H[4];uniform vec4 S[4],Z[4];uniform float VM[4];uniform vec3 front,back;uniform vec2 dims;
+uniform int nb,style;uniform float DR[4];uniform mat3 H[4];uniform vec4 S[4],Z[4];uniform float VM[4];uniform vec3 front,back;uniform vec2 dims;uniform sampler2D M;uniform float tint;uniform vec3 tw,tf;
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}vec3 srgb(vec3 c){return pow(max(c,0.),vec3(1./2.2));}
 float aa(float e,float p){return clamp(e/p+.5,0.,1.);}
 bool sec;float lo;vec4 cloth(vec2 m){vec2 t=m/.8;vec4 a=textureLod(A,t,max(0.,lo+log2(float(textureSize(A,0).x)/1400.))),b=textureLod(B,t,max(0.,lo+log2(float(textureSize(B,0).x)/1400.)));return sec?b:a;}
 void main(){
   vec2 p=crop.xy+q*crop.zw; sec=cmp>.5&&q.x>split; float op=sec?openB:openA;
-  vec3 plate=lin(textureGrad(D,p,vec2(pxs.x,0.),vec2(0.,pxs.y)).rgb); vec3 c=plate; float dim=1.-(op>.5?dims.x:dims.y)*dropA; dim=1.-(1.-dim)*2.5; float anyG=0.; float dd[4];
+  vec3 plate=lin(textureGrad(D,p,vec2(pxs.x,0.),vec2(0.,pxs.y)).rgb); if(tint>.5){vec4 mk=texture(M,p);plate*=mix(vec3(1.),tw,mk.r)*mix(vec3(1.),tf,mk.g);} vec3 c=plate; float dim=1.-(op>.5?dims.x:dims.y)*dropA; dim=1.-(1.-dim)*2.5; float anyG=0.; float dd[4];
   vec3 over=vec3(0.); float cov=0.,shd=0.;
   float bl=dot(lin(textureLod(D,p,5.).rgb),vec3(.3333)); vec3 bk=back*(.55+.45*clamp(bl,0.,1.));
   for(int i=0;i<4;i++){ if(i>=nb)break; float drop=DR[i];

@@ -88,6 +88,11 @@ h2 { font-size: 14px; margin: 0 0 8px; color: var(--ink); font-weight: 700 }
 .chip[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 700; color: var(--ink) }
 .chip.second { border-style: dashed; border-color: var(--ink) }
 .none { color: var(--muted); margin: 0 }
+.types { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px } .types button { min-height: 46px; border: 1px solid var(--line); background: var(--bg); border-radius: var(--r); font-weight: 500; padding: 4px 6px; color: var(--body) } .types button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 700 }
+.tinfo summary { cursor: pointer; font-size: 14px; color: var(--muted); min-height: 40px; display: flex; align-items: center; gap: 6px } .tinfo summary::before { content: "+"; font: 600 16px/1 var(--en) } .tinfo[open] summary::before { content: "\2212" } .tinfo summary::-webkit-details-marker { display: none } #tsecs div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding: 11px 0; font-size: 14px } #tsecs i { font-style: normal; color: var(--muted) }
+.onpic { position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 1; background: rgba(255, 255, 255, .94); padding: 6px; gap: 6px; touch-action: pan-x } .onpic .chip { flex: 0 0 48px; max-width: 48px; font-size: 8px; white-space: nowrap; overflow: hidden; padding: 2px 2px 3px; background: #fff } .onpic .chip img { margin-bottom: 2px }
+.pal { display: grid; gap: 8px } .pal div { display: flex; align-items: center; gap: 9px; overflow-x: auto; padding: 4px 2px } .pal span { flex: 0 0 auto; min-width: 92px; font-size: 14px; color: var(--ink); font-weight: 700 }
+.pal button { flex: 0 0 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); padding: 0 } .pal button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px } .pal button.orig { background: linear-gradient(135deg, #fff 45%, #b33 46%, #b33 54%, #fff 55%) }
 .acts { display: flex; flex-wrap: wrap; gap: 10px }
 .btn { flex: 1 1 160px; min-height: 48px; border-radius: var(--r); border: 1px solid var(--ink); background: var(--bg); color: var(--ink); font-weight: 500; padding: 8px 16px; text-align: center; text-decoration: none; display: grid; place-items: center }
 html[lang="en"] .btn { text-transform: uppercase; font-size: 14px }
@@ -112,11 +117,18 @@ html[lang="en"] .btn { text-transform: uppercase; font-size: 14px }
     <button class="lang" id="lang" type="button"></button>
   </div>
   <section class="step">
-    <div class="sh"><b>1</b><h2 data-t="s1"></h2><span class="code" id="code"></span><button class="plain" id="cmp" type="button" aria-pressed="false"></button></div>
-    <div class="chips" id="chips"></div>
+    <div class="sh"><b>1</b><h2 data-t="s0"></h2><span class="code" id="typeName"></span></div>
+    <div class="types" id="types"></div>
+    <p class="note" id="shapeNote" hidden></p>
+    <details class="tinfo"><summary data-t="tMore"></summary><div id="tsecs"></div></details>
   </section>
   <section class="step">
-    <div class="sh"><b>2</b><h2 data-t="s2"></h2></div>
+    <div class="sh"><b>2</b><h2 data-t="s1"></h2><span class="code" id="code"></span><button class="plain" id="cmp" type="button" aria-pressed="false"></button></div>
+    <div class="chips" id="chips"></div>
+    <p class="note" data-t="tmpFab"></p>
+  </section>
+  <section class="step">
+    <div class="sh"><b>3</b><h2 data-t="s2"></h2></div>
     <div class="views" role="tablist" id="views">
       <button role="tab" data-v="wall" type="button" id="v-wall"></button>
       <button role="tab" data-v="room" type="button" id="v-room"></button>
@@ -136,7 +148,7 @@ html[lang="en"] .btn { text-transform: uppercase; font-size: 14px }
       <div class="drop" id="dropzone" hidden><p data-t="yoursHow"></p><label class="filebtn"><span data-t="choose"></span><input id="file1" type="file" accept="image/*"></label><button class="filebtn" id="live" type="button" data-t="live" style="border:0" hidden></button><p data-t="yoursPrivate"></p></div>
       <div class="tag a" id="tagA"></div>
       <div class="tag b" id="tagB" hidden></div>
-      <div class="seg big" id="moves" hidden></div>
+      <div class="seg big" id="moves" hidden></div><div class="chips onpic" id="pick" hidden></div>
       <button class="split" id="split" type="button" hidden></button>
     </div>
     <div class="tools" id="tools">
@@ -148,9 +160,10 @@ html[lang="en"] .btn { text-transform: uppercase; font-size: 14px }
       <label class="filebtn line" id="again" hidden><span data-t="another"></span><input id="file2" type="file" accept="image/*"></label><button class="filebtn line" id="live2" type="button" data-t="live" hidden></button>
     </div>
     <div class="rooms" id="rooms" hidden></div>
+    <div class="pal" id="pal" hidden></div>
   </section>
   <section class="step">
-    <div class="sh"><b>3</b><h2 data-t="s3"></h2></div>
+    <div class="sh"><b>4</b><h2 data-t="s3"></h2></div>
     <div class="acts"><a class="btn solid" id="ask" target="_blank" rel="noopener"></a></div>
     <p class="note" data-t="note"></p>
   </section>
@@ -162,14 +175,14 @@ html[lang="en"] .btn { text-transform: uppercase; font-size: 14px }
     ar: {
       title: 'أقمشة Venecia', s1: 'اختر القماش', s2: 'شوفه بالطريقة اللي تحبها', s3: 'عجبك؟ اطلب عيّنة', wall: 'على الحائط', book: 'كتالوج 3D', hBook: 'اسحب بإصبعك لتلف حول الغرفة', bookWait: 'جارٍ فتح الكتالوج…', bookFail: 'تعذّر تشغيل الكتالوج على هذا الجهاز.', bRoom: 'الغرفة كلها', bNear: 'قرّب', bTop: 'من فوق', zoom: 'التقريب', drop: 'إنزال الستارة', turn: 'لفّ الشرائح', mOpen: 'مفتوحة', mHalf: 'نصف', mClosed: 'مغلقة', loading: 'جارٍ تحميل الغرفة…', roller: 'رول', roman: 'رومان', vertical: 'رأسية', hVert: 'اسحب لأعلى أو لأسفل لتلف الشرائح', day: 'نهار', night: 'ليل', collection: 'المجموعة', weave: 'نوع النسيج', tone: 'درجة اللون',
       filter: 'اختر النوع', none: 'لا توجد أقمشة بهذه المواصفات. غيّر الاختيار لتظهر أقمشة أخرى.', sample: 'اطلب عيّنة من', note: 'الألوان على الشاشة تقريبية. اطلب عيّنة لترى القماش بنفسك.',
-      macro: 'عن قرب', window: 'الشباك', room: 'في غرفة', yours: 'في بيتك', film: 'فيديو', choose: 'اختر صورة الشباك', another: 'صورة أخرى', live: 'كاميرا مباشرة', noLive: 'الكاميرا المباشرة تعمل من Safari أو Chrome على الرابط الآمن (https). افتح الرابط من المتصفح نفسه.', noCam: 'الكاميرا لم تفتح. اسمح بها من المتصفح أو اختر صورة.', width: 'عرض الشباك', bright: 'إضاءة الغرفة', cm: 'سم', hRoom: 'اسحب الستارة لأعلى أو لأسفل', hYours: 'حرّك النقاط الأربع إلى أركان الشباك', hFind: 'بندوّر على الشباك…', hAuto: 'ظبطناها على الشباك. لو محتاجة، حرّك النقاط', yoursHow: 'صوّر شباكك وشاهد القماش عليه. اختر الصورة والستارة تتظبط على الشباك لوحدها.', yoursPrivate: 'الصورة تبقى على جهازك ولا تُرسل إلى أي مكان.', corner: 'ركن الشباك', badPhoto: 'تعذّر فتح الصورة. جرّب صورة JPG أو PNG.', cmpOn: 'إنهاء المقارنة', cmpOff: 'قارن قماشين', colours: 'الأقمشة', pick: 'اختر القماش الثاني',
+      macro: 'عن قرب', window: 'الشباك', room: 'في غرفة', yours: 'في بيتك', film: 'فيديو', choose: 'اختر صورة الشباك', another: 'صورة أخرى', s0: 'اختر نوع الستارة', tMore: 'مواتير ومواسير وإمكانيات هذا النوع', secMotor: 'المواتير', secTube: 'المواسير والإكسسوارات', secOpt: 'الإمكانيات والمقاسات', soon: 'قريبًا', tmpFab: 'أقمشة تجريبية مؤقتة: نفس الأقمشة معروضة تحت كل الأنواع إلى أن تُضاف أقمشة كل نوع.', shape: 'شكل هذا النوع في التجربة ما زال يُعرض كستارة رول.', wallC: 'لون الحائط', furnC: 'لون الفرش', orig: 'اللون الأصلي', live: 'كاميرا مباشرة', noLive: 'الكاميرا المباشرة تعمل من Safari أو Chrome على الرابط الآمن (https). افتح الرابط من المتصفح نفسه.', noCam: 'الكاميرا لم تفتح. اسمح بها من المتصفح أو اختر صورة.', width: 'عرض الشباك', bright: 'إضاءة الغرفة', cm: 'سم', hRoom: 'اسحب الستارة لأعلى أو لأسفل', hYours: 'حرّك النقاط الأربع إلى أركان الشباك', hFind: 'بندوّر على الشباك…', hAuto: 'ظبطناها على الشباك. لو محتاجة، حرّك النقاط', yoursHow: 'صوّر شباكك وشاهد القماش عليه. اختر الصورة والستارة تتظبط على الشباك لوحدها.', yoursPrivate: 'الصورة تبقى على جهازك ولا تُرسل إلى أي مكان.', corner: 'ركن الشباك', badPhoto: 'تعذّر فتح الصورة. جرّب صورة JPG أو PNG.', cmpOn: 'إنهاء المقارنة', cmpOff: 'قارن قماشين', colours: 'الأقمشة', pick: 'اختر القماش الثاني',
       all: 'الكل', open: 'شبكي', closed: 'مغلق', light: 'فاتح', mid: 'متوسط', dark: 'غامق', openL: 'شبكي، يظهر ما وراءه', closedL: 'مغلق',
       hMacro: 'حرّك لتغيير الضوء، واسحب لترى القماش كله', hWindow: 'اسحب الستارة لأعلى أو لأسفل', filmNone: 'فيديو هذا القماش قيد التجهيز', msg: 'مرحبًا، أود طلب عيّنة من القماش', lang: 'English', split: 'حرّك خط المقارنة'
     },
     en: {
       title: 'Venecia fabrics', s1: 'Choose a fabric', s2: 'See it your way', s3: 'Like it? Request a sample', wall: 'On the wall', book: '3D catalogue', hBook: 'Drag to move around the room', bookWait: 'Opening the catalogue…', bookFail: 'The catalogue could not start on this device.', bRoom: 'Whole room', bNear: 'Closer', bTop: 'From above', zoom: 'Zoom', drop: 'Lower the blind', turn: 'Turn the vanes', mOpen: 'Open', mHalf: 'Half', mClosed: 'Closed', loading: 'Loading the room…', roller: 'Roller', roman: 'Roman', vertical: 'Vertical', hVert: 'Drag up or down to turn the vanes', day: 'Day', night: 'Night', collection: 'Collection', weave: 'Weave', tone: 'Shade',
       filter: 'Choose a type', none: 'No fabrics match. Change the choice to see others.', sample: 'Request a sample of', note: 'Colours on screen are approximate. Request a sample to see the fabric itself.',
-      macro: 'Close up', window: 'On window', room: 'In a room', yours: 'Your home', film: 'Film', choose: 'Choose a window photo', another: 'Another photo', live: 'Live camera', noLive: 'Live camera works in Safari or Chrome on the secure (https) link. Open the link in the browser itself.', noCam: 'The camera did not open. Allow it in the browser or choose a photo.', width: 'Window width', bright: 'Room light', cm: 'cm', hRoom: 'Drag the blind up or down', hYours: 'Move the four points to the window corners', hFind: 'Finding the window…', hAuto: 'Fitted to the window. Move the points if needed', yoursHow: 'Photograph your window and see the fabric on it. Choose the photo and the blind fits the window by itself.', yoursPrivate: 'The photo stays on your device and is not sent anywhere.', corner: 'Window corner', badPhoto: 'The photo could not be opened. Try a JPG or PNG.', cmpOn: 'End comparison', cmpOff: 'Compare two', colours: 'Fabrics', pick: 'Choose the second fabric',
+      macro: 'Close up', window: 'On window', room: 'In a room', yours: 'Your home', film: 'Film', choose: 'Choose a window photo', another: 'Another photo', s0: 'Choose the blind type', tMore: 'Motors, tubes and options of this type', secMotor: 'Motors', secTube: 'Tubes and accessories', secOpt: 'Options and sizes', soon: 'Coming soon', tmpFab: 'Trial fabrics: the same fabrics are listed under every type until each type gets its own.', shape: 'In the preview this type is still drawn as a roller blind.', wallC: 'Wall colour', furnC: 'Furniture colour', orig: 'Original colour', live: 'Live camera', noLive: 'Live camera works in Safari or Chrome on the secure (https) link. Open the link in the browser itself.', noCam: 'The camera did not open. Allow it in the browser or choose a photo.', width: 'Window width', bright: 'Room light', cm: 'cm', hRoom: 'Drag the blind up or down', hYours: 'Move the four points to the window corners', hFind: 'Finding the window…', hAuto: 'Fitted to the window. Move the points if needed', yoursHow: 'Photograph your window and see the fabric on it. Choose the photo and the blind fits the window by itself.', yoursPrivate: 'The photo stays on your device and is not sent anywhere.', corner: 'Window corner', badPhoto: 'The photo could not be opened. Try a JPG or PNG.', cmpOn: 'End comparison', cmpOff: 'Compare two', colours: 'Fabrics', pick: 'Choose the second fabric',
       all: 'All', open: 'Open', closed: 'Closed', light: 'Light', mid: 'Medium', dark: 'Dark', openL: 'Open, see-through', closedL: 'Closed',
       hMacro: 'Move to change the light, drag to explore', hWindow: 'Drag the blind up or down', filmNone: 'The film of this fabric is being made', msg: 'Hello, I would like a sample of fabric', lang: 'العربية', split: 'Move the comparison line'
     }
@@ -206,13 +219,13 @@ void main(){
 }`;
   const FS_ROOM = `#version 300 es
 precision highp float;in vec2 q;out vec4 o;uniform sampler2D A,B,D,N;uniform vec4 crop;uniform vec2 lod,pxs;uniform float split,cmp,openA,openB,drop,tube,yours,gain,cx;
-uniform int nb,style;uniform mat3 H[4];uniform vec4 S[4],Z[4];uniform float VM[4];uniform vec3 front,back;uniform vec2 dims;
+uniform int nb,style;uniform mat3 H[4];uniform vec4 S[4],Z[4];uniform float VM[4];uniform vec3 front,back;uniform vec2 dims;uniform sampler2D M;uniform float tint;uniform vec3 tw,tf;
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}vec3 srgb(vec3 c){return pow(max(c,0.),vec3(1./2.2));}
 float aa(float e,float p){return clamp(e/p+.5,0.,1.);}
 bool sec;float lo;vec4 cloth(vec2 m){vec2 t=m/.8;vec4 a=textureLod(A,t,max(0.,lo+log2(float(textureSize(A,0).x)/1400.))),b=textureLod(B,t,max(0.,lo+log2(float(textureSize(B,0).x)/1400.)));return sec?b:a;}
 void main(){
   vec2 p=crop.xy+q*crop.zw; sec=cmp>.5&&q.x>split; float op=sec?openB:openA;
-  vec3 plate=lin(textureGrad(D,p,vec2(pxs.x,0.),vec2(0.,pxs.y)).rgb); vec3 c=plate; float dim=1.-(op>.5?dims.x:dims.y)*drop; dim=1.-(1.-dim)*2.5; float anyG=0.; float dd[4];
+  vec3 plate=lin(textureGrad(D,p,vec2(pxs.x,0.),vec2(0.,pxs.y)).rgb); if(tint>.5){vec4 mk=texture(M,p);plate*=mix(vec3(1.),tw,mk.r)*mix(vec3(1.),tf,mk.g);} vec3 c=plate; float dim=1.-(op>.5?dims.x:dims.y)*drop; dim=1.-(1.-dim)*2.5; float anyG=0.; float dd[4];
   vec3 over=vec3(0.); float cov=0.,shd=0.;
   float bl=dot(lin(textureLod(D,p,5.).rgb),vec3(.3333)); vec3 bk=back*(.55+.45*clamp(bl,0.,1.));
   for(int i=0;i<4;i++){ if(i>=nb)break;
@@ -297,6 +310,9 @@ void main(){
     if (!y) { loadRoom(r); const pic = r.img.ready ? r.img : r.pre && r.pre.ready ? r.pre : null; $('wait').hidden = !!pic; if (!pic) { gl.clearColor(.925, .925, .92, 1); gl.clear(gl.COLOR_BUFFER_BIT); return; } if ((w > 1500 || rv.z > 1.4) && !r.big) { r.big = texture('rooms/' + r.id + '.webp'); r.big.after = () => { r.img = r.big; }; } r.msk ||= r.occ ? texture('rooms/' + r.id + '_occ.png') : plates.zero; }
     gl.useProgram(P.p);
     [[getTex(cur, 'room'), 'A'], [getTex(b, 'room'), 'B'], [y ? own.tx : r.img.ready ? r.img : r.pre, 'D'], [y ? plates.zero : r.msk, 'N']].forEach(([x, n], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x.tx); gl.uniform1i(u[n], i); });
+    { const tn = !y && tints[r.id], wc = tn && wallCol && tn.wall, fc = tn && furnCol && tn.furn; if ((wc || fc) && !r.mk) { r.mk = texture('rooms/' + r.id + '_m.png'); r.mk.after = () => { dirty = true; }; } const on = !!((wc || fc) && r.mk.ready);
+      const gain = (hex, ref) => [1, 3, 5].map((i, n) => Math.max(.05, Math.min(3, Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 2.2) / Math.max(ref[n], .01))));
+      gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, (on ? r.mk : plates.zero).tx); gl.uniform1i(u.M, 4); gl.uniform1f(u.tint, on ? 1 : 0); gl.uniform3fv(u.tw, on && wc ? gain(wallCol, tn.wall) : [1, 1, 1]); gl.uniform3fv(u.tf, on && fc ? gain(furnCol, tn.furn) : [1, 1, 1]); }
     const bl = y ? [{ q: own.quad, size: null }] : r.blinds.map((x) => ({ ...x, q: x.quad.map(([a, c]) => [a / r.w, c / r.h]) }));
     const Hs = [], Ss = [], Zs = [], Vs = [];
     bl.forEach((x) => {
@@ -333,6 +349,8 @@ void main(){
     own.quad = [[.28, .18], [.72, .18], [.72, .74], [.28, .74]]; rv = { z: 1, x: .5, y: .5 }; touched = false; render(); setDrop(.62); autoFit(c);
   }
   /* Finds the window (glass + any blind already on it) in the photo and puts the four points on its corners. The model runs on the device; the photo is not sent anywhere. */
+  const TYPES = [['roller', 'رول', 'Roller', 'roller'], ['roman', 'رومان', 'Roman', 'roman'], ['zebra', 'زيبرا', 'Zebra'], ['sunscreen', 'صن سكرين', 'Sunscreen'], ['sunlight', 'صن لايت', 'Sunlight'], ['blackout', 'بلاك أوت', 'Blackout'], ['wooden', 'خشب', 'Wooden'], ['dream', 'دريم', 'Dream'], ['bamboo', 'بامبو', 'Bamboo'], ['vertical', 'رأسية', 'Vertical', 'vertical'], ['zip', 'زيب سكرين', 'Zipscreen']]; let btype = TYPES[0];
+  let tints = {}, wallCol = null, furnCol = null; const WALLS = ['#F2F0EA', '#E6DCCB', '#D2CBBF', '#BFC6B4', '#B8C5CE', '#E3CBC0', '#D9C4A1', '#8C8A86', '#5B5C5E'], FURNS = ['#EEE8DB', '#CDBBA1', '#A3A29E', '#55565A', '#7D8363', '#44536A', '#B8745B', '#6C4F3B', '#8E3B46'];
   let segm = null, fitJob = 0, cam = null; const canLive = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext);
   const seg = () => { segm ||= import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2').then((m) => m.pipeline('image-segmentation', 'Xenova/segformer-b0-finetuned-ade-512-512')); segm.catch(() => { segm = null; }); return segm; };
   function stopLive() { if (cam) { cam.s.getTracks().forEach((x) => x.stop()); cam.v.remove(); cam = null; } }
@@ -503,14 +521,19 @@ void main(){
     $('lZoom').hidden = view !== 'macro'; const noPhoto = view === 'yours' && !own.tx; 
     $('lWidth').hidden = $('lBright').hidden = $('again').hidden = $('corners').hidden = view !== 'yours' || noPhoto; $('live').hidden = false; $('live2').hidden = view !== 'yours' || noPhoto || !!cam; $('dropzone').hidden = !noPhoto; $('widthOut').textContent = own.cm + ' ' + t('cm'); $('stage').classList.toggle('room', view === 'room' || view === 'wall'); $('stage').classList.toggle('wall', view === 'wall');
     $('styles').hidden = !isRoom() || noPhoto;
-    $('moves').hidden = !(isRoom() || view === 'book') || noPhoto; $('looks').hidden = view !== 'book'; $('looks').replaceChildren(...[['bRoom', [.30, .36, 1]], ['bNear', [.10, .16, .44]], ['bTop', [0, 1.1, 1]]].map(([k, v]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t(k); b.onclick = () => book && book.view(...v); return b; }));
+    $('moves').hidden = view !== 'book'; $('pick').hidden = !isRoom() || noPhoto;
+    { const tn = (x) => x[lang === 'ar' ? 1 : 2]; $('typeName').textContent = tn(btype); $('shapeNote').hidden = !!btype[3]; $('shapeNote').textContent = t('shape');
+      $('types').replaceChildren(...TYPES.map((x) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = tn(x); b.setAttribute('aria-pressed', x === btype); b.onclick = () => { btype = x; style = x[3] || 'roller'; if (style === 'vertical' && view === 'wall') { view = 'room'; room = sel; } touched = false; if (isRoom()) enterRoom(); render(); }; return b; }));
+      $('tsecs').replaceChildren(...['secMotor', 'secTube', 'secOpt'].map((k) => { const d = document.createElement('div'), a = document.createElement('span'), i = document.createElement('i'); a.textContent = t(k); i.textContent = t('soon'); d.append(a, i); return d; })); }
+    { const x1 = $('pick').scrollLeft; $('pick').replaceChildren(...data.map((f) => { const b = document.createElement('button'), im = document.createElement('img'); b.type = 'button'; b.className = 'chip'; b.dir = 'ltr'; b.setAttribute('aria-pressed', f === cur); im.src = 'tex/' + f.code + '-chip.jpg'; im.alt = ''; b.append(im, f.code); b.onclick = () => pick(f); return b; })); $('pick').scrollLeft = x1; }
+    { const tn = (view === 'wall' || view === 'room') && room && tints[room.id]; $('pal').hidden = !tn; if (tn) $('pal').replaceChildren(...[['wallC', WALLS, wallCol, (c) => { wallCol = c; }, tn.wall], ['furnC', FURNS, furnCol, (c) => { furnCol = c; }, tn.furn]].filter((x) => x[4]).map(([k, list, now, set]) => { const d = document.createElement('div'), sp = document.createElement('span'); sp.textContent = t(k); d.append(sp, ...[null, ...list].map((c) => { const b = document.createElement('button'); b.type = 'button'; if (c) b.style.background = c; else b.className = 'orig'; b.setAttribute('aria-pressed', c === now); b.setAttribute('aria-label', c || t('orig')); b.onclick = () => { set(c); dirty = true; render(); }; return b; })); return d; })); } $('looks').hidden = view !== 'book'; $('looks').replaceChildren(...[['bRoom', [.30, .36, 1]], ['bNear', [.10, .16, .44]], ['bTop', [0, 1.1, 1]]].map(([k, v]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t(k); b.onclick = () => book && book.view(...v); return b; }));
     $('moves').replaceChildren(...[['mOpen', 0], ['mHalf', .5], ['mClosed', 1]].map(([k, f]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t(k); b.onclick = () => { if (view === 'book') { if (book) book.move([.02, .5, 1][f * 2]); return; } const [a, c] = limits(); firstTouch(); moveTo(a + (c - a) * f); }; return b; }));
     $('styles').replaceChildren(...STY.map((x) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t(x); b.hidden = view !== 'yours' && !(room.styles || ['roller']).includes(x); b.setAttribute('aria-pressed', x === style); b.onclick = () => { style = x; touched = false; enterRoom(); render(); }; return b; }));
     $('book').hidden = view !== 'book'; if (view === 'book') openBook(); else if (book) book.pause();
     $('wait').hidden = true; $('rooms').hidden = view !== 'room'; $('rooms').replaceChildren(...rooms.map((r) => { const b = document.createElement('button'), i = document.createElement('img'); b.type = 'button'; i.src = 'rooms/' + r.id + '_t.jpg'; i.alt = ''; b.append(i, r[lang]); b.setAttribute('aria-pressed', r === room); b.onclick = () => { room = sel = r; enterRoom(); render(); }; return b; }));
     [...$('corners').children].forEach((e, i) => e.setAttribute('aria-label', t('corner') + ' ' + (i + 1)));
     $('hint').hidden = touched || c2 || view === 'film' || noPhoto; $('hint').firstElementChild.textContent = t({ book: 'hBook', wall: style === 'vertical' ? 'hVert' : 'hRoom', room: style === 'vertical' ? 'hVert' : 'hRoom', yours: own.auto === 'busy' ? 'hFind' : own.auto === 'ok' ? 'hAuto' : 'hYours' }[view] || 'hMacro'); $('tagA').hidden = !c2;
-    $('ask').href = 'https://wa.me/201061946666?text=' + encodeURIComponent(t('msg') + ' ' + cur.code);
+    $('ask').href = 'https://wa.me/201061946666?text=' + encodeURIComponent(t('msg') + ' ' + cur.code + ' (' + btype[2] + ')');
     const film = $('film'); film.hidden = view !== 'film'; $('gl').hidden = view === 'film' || view === 'book' || !gl;
     if (view === 'film') { const s = 'video/' + cur.code + '.mp4'; if (film.getAttribute('src') !== s) { film.poster = 'video/' + cur.code + '.jpg'; film.src = s; } film.play().catch(() => {}); } else film.pause();
     if (!gl || !PM) { const i = $('fallback'); i.hidden = view === 'film' || view === 'book'; i.src = 'tex/' + cur.code + '-macro.webp'; i.alt = cur.code; }
@@ -534,6 +557,9 @@ void main(){
   $('bright').oninput = (e) => { own.gain = e.target.value / 100; dirty = true; };
   $('live').onclick = $('live2').onclick = startLive;
   window.__live = () => cam && { w: cam.v.videoWidth, t: cam.v.currentTime, goal: cam.goal, auto: own.auto, quad: own.quad };
+  $('pick').addEventListener('pointerdown', (e) => e.stopPropagation());
+  fetch('tint.json').then((x) => x.json()).then((j) => { for (const k in j) if (j[k].furn_share < .06) j[k].furn = null; tints = j; if (cur) render(); }).catch(() => {});
+  window.__tint = (w, f) => { wallCol = w; furnCol = f; dirty = true; render(); };
   window.__photo = (u) => fetch(u).then((x) => x.blob()).then(openPhoto).then(() => new Promise((ok) => { const w = () => own.auto === 'busy' ? setTimeout(w, 200) : ok([own.auto, own.quad]); w(); }));
   for (const i of ['file1', 'file2']) $(i).onchange = (e) => { openPhoto(e.target.files[0]); e.target.value = ''; };
   const stg = $('stage');
