@@ -231,7 +231,7 @@ void main(){
 }`;
   const FS_ROOM = `#version 300 es
 precision highp float;in vec2 q;out vec4 o;uniform sampler2D A,B,D,N;uniform vec4 crop;uniform vec2 lod,pxs;uniform float split,cmp,openA,openB,drop,tube,yours,gain,cx;
-uniform int nb,style;uniform mat3 H[4];uniform vec4 S[4],Z[4];uniform float VM[4];uniform vec3 front,back;uniform vec2 dims;uniform sampler2D M,WM;uniform float tint,ba,night,wm;uniform vec3 wref;uniform vec3 tw,tf;uniform int sub;
+uniform int nb,style;uniform mat3 H[4];uniform vec4 S[4],Z[4];uniform float VM[4];uniform vec3 front,back;uniform vec2 dims;uniform vec3 LT[6];uniform int nl;uniform sampler2D M,WM;uniform float tint,ba,night,wm;uniform vec3 wref;uniform vec3 tw,tf;uniform int sub;
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}vec3 srgb(vec3 c){return pow(max(c,0.),vec3(1./2.2));}
 float aa(float e,float p){return clamp(e/p+.5,0.,1.);}
 bool sec;float lo;vec4 cloth(vec2 m){vec2 t=m/.8;vec4 a=textureLod(A,t,max(0.,lo+log2(float(textureSize(A,0).x)/1400.))),b=textureLod(B,t,max(0.,lo+log2(float(textureSize(B,0).x)/1400.)));return sec?b:a;}
@@ -279,7 +279,7 @@ void main(){
     if(style!=2){vec2 f=vec2(max(max(-u,u-1.),0.)*wm,max(max(-tr-v,v-d),0.)*hm);shd=max(shd,exp(-dot(f,f)/.0012)*fr);}
     over=mix(over,k,m); cov=max(cov,m);
   }
-  vec3 nt=vec3(.46,.42,.40),ng=vec3(.012,.018,.04); if(night>.5){float L=dot(plate,vec3(.3,.6,.1));vec3 ins=c*vec3(.50,.42,.34)+plate*L*vec3(.34,.23,.10);vec2 gc=p*vec2(190.,107.),gf=fract(gc)-.5;float hs=fract(sin(dot(floor(gc),vec2(127.1,311.7)))*43758.5453),lt=step(.978,hs)*smoothstep(.42,.08,length(gf))*smoothstep(.40,.16,L)*smoothstep(.02,.10,L);vec3 outs=mix(vec3(.002,.003,.004),vec3(.009,.012,.020),pow(L,1.2))+lt*mix(vec3(1.,.70,.36),vec3(.8,.88,1.),step(.993,hs))*.6;c=mix(ins,outs,anyG);}else c*=mix(dim,1.,anyG);
+  vec3 nt=vec3(.46,.42,.40),ng=vec3(.012,.018,.04); vec3 nlit=vec3(1.); if(night>.5){float L=dot(plate,vec3(.3,.6,.1)),gl=0.,core=0.;for(int i=0;i<6;i++){if(i>=nl)break;vec2 dl=(p-LT[i].xy)*vec2(1.77,1.);float rr=LT[i].z*LT[i].z,d2=dot(dl,dl);gl+=1.5*exp(-d2/(rr*26.))+.80*exp(-d2/(rr*240.));core+=exp(-d2/(rr*1.6));}gl=min(gl,2.1);vec3 warm=vec3(1.,.76,.48);nlit=vec3(.19,.172,.165)+warm*gl*.62;vec3 ins=c*nlit+plate*warm*(L*1.3*min(core,1.)+L*.10*min(gl,1.));vec2 gc=p*vec2(190.,107.),gf=fract(gc)-.5;float hs=fract(sin(dot(floor(gc),vec2(127.1,311.7)))*43758.5453),lt=step(.978,hs)*smoothstep(.42,.08,length(gf))*smoothstep(.40,.16,L)*smoothstep(.02,.10,L);vec3 outs=mix(vec3(.002,.003,.004),vec3(.009,.012,.020),pow(L,1.2))+lt*mix(vec3(1.,.70,.36),vec3(.8,.88,1.),step(.993,hs))*.6;c=mix(ins,outs,anyG);}else c*=mix(dim,1.,anyG);
   if(yours<.5&&night<.5){ // sun shafts: walk back from this point against the light and count how much open window it passes
     vec2 sv=vec2(.026,.066); float jt=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453),sh=0.,tf=op>.5?.20:.02;
     for(int j=0;j<4;j++){ if(j>=nb){break;}
@@ -287,7 +287,7 @@ void main(){
         float inx=smoothstep(0.,.03,e.x)*smoothstep(1.,.97,e.x)*step(0.,e.y)*step(e.y,1.); sh+=inx*mix(tf,1.,smoothstep(dd[j]-.01,dd[j]+.01,e.y))*pow(1.-float(n)/10.,1.4); } }
     float pc=dot(p,vec2(sv.y,-sv.x))*17.; float ray=.42+.58*sin(pc*61.)*sin(pc*23.+1.7); sh=min(sh*.55,1.)*ray*(1.-anyG);
     vec3 sun=vec3(1.,.93,.80); c=c*(1.+1.55*sh*sun)+.20*sh*sun; }
-  c*=1.-.20*shd*(1.-.55*anyG); c=mix(c,over*(night>.5?vec3(.52,.47,.43):vec3(1.)),cov); c=mix(c,plate*(night>.5?nt:vec3(dim)),texture(N,p).r*(1.-yours)); if(ba>.5&&q.x<split)c=night>.5?mix(plate*vec3(.50,.42,.34),ng*.5,anyG):plate; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)c=vec3(.896);
+  c*=1.-.20*shd*(1.-.55*anyG); c=mix(c,over*(night>.5?mix(nlit,vec3(dot(nlit,vec3(.3333))),.55)*1.25:vec3(1.)),cov); c=mix(c,plate*(night>.5?nt:vec3(dim)),texture(N,p).r*(1.-yours)); if(ba>.5&&q.x<split)c=night>.5?mix(plate*vec3(.50,.42,.34),ng*.5,anyG):plate; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)c=vec3(.896);
   o=vec4(srgb(c),1.);
 }`;
   let PM, PR, tex = {}, plates = {};
@@ -339,7 +339,7 @@ void main(){
     gl.uniform4f(u.crop, ...crop); gl.uniform2f(u.pxs, crop[2] / w, crop[3] / h); gl.uniform3fv(u.front, y ? own.front : r.light.front); gl.uniform3fv(u.back, y ? own.back : r.light.back);
     gl.uniform2f(u.dims, y ? .06 : r.light.dim_see, y ? .14 : r.light.dim_opq);
     const f1 = (n, v) => u[n] && gl.uniform1f(u[n], v);
-    f1('ba', ba && !y && !(comparing && second) ? 1 : 0); f1('night', night && !y ? 1 : 0); if (u.sub) gl.uniform1i(u.sub, btype[4] || 0);
+    f1('ba', ba && !y && !(comparing && second) ? 1 : 0); f1('night', night && !y ? 1 : 0); if (u['LT[0]']) { const L = (!y && r.lights) || [[.5, .06, .08]]; gl.uniform3fv(u['LT[0]'], new Float32Array(18).map((_, i) => (i % 3 === 2 ? Math.max(.058, (L[Math.floor(i / 3)] || [0, 0, 1])[2]) : (L[Math.floor(i / 3)] || [0, 0, 1])[i % 3]))); gl.uniform1i(u.nl, Math.min(6, L.length)); } if (u.sub) gl.uniform1i(u.sub, btype[4] || 0);
     f1('split', splitX); f1('cmp', comparing && second ? 1 : 0); f1('openA', cur.open ? 1 : 0); f1('openB', b.open ? 1 : 0); f1('drop', drop); f1('tube', y ? .035 : r.tube ?? .035); f1('yours', y ? 1 : 0); f1('gain', y ? own.gain : 1);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (y) placeCorners();
