@@ -334,12 +334,17 @@ void main(){
   /* Finds the window (glass + any blind already on it) in the photo and puts the four points on its corners. The model runs on the device; the photo is not sent anywhere. */
   let segm = null, fitJob = 0, cam = null; const canLive = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext);
   const seg = () => { segm ||= import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2').then((m) => m.pipeline('image-segmentation', 'Xenova/segformer-b0-finetuned-ade-512-512')); segm.catch(() => { segm = null; }); return segm; };
-  function stopLive() { if (cam) { cam.s.getTracks().forEach((x) => x.stop()); cam = null; } }
+  function stopLive() { if (cam) { cam.s.getTracks().forEach((x) => x.stop()); cam.v.remove(); cam = null; } }
   async function startLive() {
     if (!gl) return; let st; if (!canLive) { $('dropzone').firstElementChild.textContent = t('noLive'); return; }
-    try { st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); } catch (e) { $('dropzone').firstElementChild.textContent = t('noCam'); return; }
-    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.srcObject = st; try { await v.play(); } catch (e) {} stopLive(); fitJob++; cam = { v, s: st, busy: false, goal: null, hold: false };
-    own.w = v.videoWidth || 1280; own.h = v.videoHeight || 720; if (own.tx) gl.deleteTexture(own.tx.tx); own.tx = textureFrom(v); own.front = [1, 1, 1]; own.back = [.9, .9, .9]; own.gain = .62; $('bright').value = 62;
+    const say = (m) => { $('dropzone').firstElementChild.textContent = m; };
+    try { st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); } catch (e) { say(t('noCam') + ' (' + (e && e.name || e) + ')'); return; }
+    const v = document.createElement('video'); v.muted = true; v.autoplay = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none'; document.body.append(v); v.srcObject = st;
+    try { await v.play(); } catch (e) {} for (let n = 0; n < 50 && !v.videoWidth; n++) await new Promise((ok) => setTimeout(ok, 100));
+    if (!v.videoWidth) { st.getTracks().forEach((x) => x.stop()); v.remove(); say(t('noCam') + ' (no picture)'); return; }
+    stopLive(); fitJob++; cam = { v, s: st, busy: false, goal: null, hold: false };
+    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+    own.w = c.width; own.h = c.height; if (own.tx) gl.deleteTexture(own.tx.tx); own.tx = textureFrom(c); own.front = [1, 1, 1]; own.back = [.9, .9, .9]; own.gain = .62; $('bright').value = 62;
     own.quad = [[.28, .18], [.72, .18], [.72, .74], [.28, .74]]; own.auto = 'busy'; rv = { z: 1, x: .5, y: .5 }; touched = false; render(); setDrop(.55);
   }
   async function liveFit() { // look for the window again on the newest camera picture
@@ -351,7 +356,7 @@ void main(){
   }
   function liveFrame() {
     const v = cam.v; if (v.readyState < 2 || !v.videoWidth) return; if (own.w !== v.videoWidth || own.h !== v.videoHeight) { own.w = v.videoWidth; own.h = v.videoHeight; }
-    gl.bindTexture(gl.TEXTURE_2D, own.tx.tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.bindTexture(gl.TEXTURE_2D, own.tx.tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); gl.generateMipmap(gl.TEXTURE_2D); } catch (e) { return; }
     if (cam.goal && !cam.hold) own.quad = own.quad.map((c, i) => [c[0] + (cam.goal[i][0] - c[0]) * .22, c[1] + (cam.goal[i][1] - c[1]) * .22]); if (!cam.busy) liveFit(); dirty = true;
   }
   async function autoFit(c) {
@@ -527,6 +532,7 @@ void main(){
   $('width').oninput = (e) => { own.cm = +e.target.value; $('widthOut').textContent = own.cm + ' ' + t('cm'); dirty = true; };
   $('bright').oninput = (e) => { own.gain = e.target.value / 100; dirty = true; };
   $('live').onclick = $('live2').onclick = startLive;
+  window.__live = () => cam && { w: cam.v.videoWidth, t: cam.v.currentTime, goal: cam.goal, auto: own.auto, quad: own.quad };
   window.__photo = (u) => fetch(u).then((x) => x.blob()).then(openPhoto).then(() => new Promise((ok) => { const w = () => own.auto === 'busy' ? setTimeout(w, 200) : ok([own.auto, own.quad]); w(); }));
   for (const i of ['file1', 'file2']) $(i).onchange = (e) => { openPhoto(e.target.files[0]); e.target.value = ''; };
   const stg = $('stage');
