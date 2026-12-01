@@ -34,11 +34,12 @@ button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color:
 .row { display: flex; gap: 8px } .row button { flex: 1; font-size: 14px }
 .chips { display: flex; gap: 8px; overflow-x: auto; direction: ltr; padding: 2px 2px 8px } .chip { flex: 0 0 76px; padding: 4px; font: 500 11.5px/1.6 Montserrat, sans-serif } .chip i { display: block; height: 58px; background-size: cover } .chip[aria-pressed="true"] { background: #fff; color: #000; box-shadow: inset 0 0 0 1px #000 }
 .pal { display: grid; gap: 6px } .pal div { display: flex; align-items: center; gap: 9px; overflow-x: auto; padding: 4px 2px; direction: inherit } .pal span { flex: 0 0 auto; min-width: 92px; font-size: 14px; font-weight: 700 } .pal button { flex: 0 0 34px; min-height: 34px; height: 34px; border-radius: 50%; padding: 0 } .pal button[aria-pressed="true"] { outline: 2px solid #000; outline-offset: 2px; border-color: var(--line) } .pal button.orig { background: linear-gradient(135deg, #fff 45%, #b33 46%, #b33 54%, #fff 55%) }
+#z3 { position: absolute; top: 60px; right: 12px; display: grid; gap: 6px } #z3 button { width: 40px; min-height: 40px; height: 40px; border: 0; background: rgba(255,255,255,.92); font: 500 21px/1 Montserrat, sans-serif; padding: 0 }
 .h { display: flex; align-items: center; justify-content: space-between; gap: 10px } .h b { font-size: 16px } .plain { border: 0; border-bottom: 1px solid var(--line); min-height: 36px; padding: 0; font-size: 13px; color: var(--muted) } .n { margin: 0; font-size: 13px; color: var(--muted) }
 </style>
 <div class="wrap">
   <div class="top"><h1 id="ttl"></h1><button id="auto" type="button"></button></div>
-  <div id="stage"><canvas id="gl"></canvas><span id="name"></span><div id="card" aria-label="قماش الأوضة"><div><i></i><i></i></div><span></span></div><div class="nav" id="nav"></div></div>
+  <div id="stage"><canvas id="gl"></canvas><span id="name"></span><div id="card" aria-label="قماش الأوضة"><div><i></i><i></i></div><span></span></div><div class="nav" id="nav"></div><div id="z3"><button type="button" data-z=".34" aria-label="+">+</button><button type="button" data-z="-.34" aria-label="-">&minus;</button><button type="button" data-z="0" aria-label="reset">&#8634;</button></div></div>
   <p class="n" id="hint"></p>
   <div class="row" id="moves"></div>
   <div class="pal" id="pal"></div>
@@ -49,8 +50,8 @@ button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color:
 <script>
 (() => {
   const $ = (i) => document.getElementById(i), rooms = [{"id": "salon3", "w": 2720, "h": 1536, "light": {"front": [0.538, 0.517, 0.481], "back": [0.9, 0.86, 0.78], "dim_see": 0.08, "dim_opq": 0.2}, "blinds": [{"quad": [[655.7, 367.4], [2056.3, 367.4], [2056.3, 1086.2], [655.7, 1086.2]], "size": [3.3, 1.69], "max": 1.0, "vmax": 1.0, "gx": [1, 0.97]}], "box": [133, 2587, 283, 1217, 1360, 790], "ppm": 424.4242424242425, "drop": 0.55, "styles": ["roller", "roman", "vertical"], "ar": "صالون", "en": "Salon", "tube": 0.042, "cx": 0.499, "tint": {"wall": [0.0582, 0.0184, 0.0068], "wall_share": 0.258, "furn": [0.2267, 0.152, 0.1149], "furn_share": 0.173}, "plas": [0.0582, 0.0184, 0.0068]}, {"id": "dining4", "w": 2720, "h": 1536, "light": {"front": [0.531, 0.51, 0.475], "back": [0.9, 0.86, 0.78], "dim_see": 0.08, "dim_opq": 0.2}, "blinds": [{"quad": [[663.7, 374.3], [2062.3, 374.3], [2062.3, 1025.4], [663.7, 1025.4]], "size": [3.29, 1.53], "max": 1.0, "vmax": 1.0, "gx": [1, 0.97]}], "box": [70, 2650, 293, 1267, 1360, 790], "ppm": 425.10638297872345, "drop": 0.55, "styles": ["roller", "roman", "vertical"], "ar": "غرفة سفرة", "en": "Dining room", "tube": 0.042, "cx": 0.501, "tint": {"wall": [0.0667, 0.0267, 0.0131], "wall_share": 0.262, "furn": [0.1023, 0.068, 0.05], "furn_share": 0.088}, "plas": [0.0667, 0.0267, 0.0131]}, {"id": "living2", "w": 2720, "h": 1536, "light": {"front": [0.527, 0.506, 0.471], "back": [0.9, 0.86, 0.78], "dim_see": 0.08, "dim_opq": 0.2}, "blinds": [{"quad": [[773.8, 395.6], [1934.2, 395.6], [1934.2, 1156.6], [773.8, 1156.6]], "size": [2.73, 1.79], "max": 1.0, "vmax": 1.0, "gx": [1, 0.97]}], "box": [267, 2467, 333, 1313, 1360, 797], "ppm": 425.0549450549451, "drop": 0.55, "styles": ["roller", "roman", "vertical"], "ar": "ليفينج على النيل", "en": "Nile-view living", "tube": 0.042, "cx": 0.498, "tint": {"wall": [0.0421, 0.0153, 0.0086], "wall_share": 0.293, "furn": [0.2327, 0.1602, 0.1228], "furn_share": 0.116}, "plas": [0.0421, 0.0153, 0.0086]}, {"id": "majlis", "w": 2720, "h": 1536, "light": {"front": [0.581, 0.558, 0.519], "back": [0.9, 0.86, 0.78], "dim_see": 0.08, "dim_opq": 0.2}, "blinds": [{"quad": [[941.3, 241.0], [1786.7, 241.0], [1786.7, 1063.3], [941.3, 1063.3]], "size": [1.99, 1.93], "max": 1.0, "vmax": 1.0, "gx": [1, 0.97]}], "box": [397, 2380, -60, 1330, 1360, 797], "ppm": 424.8241206030151, "drop": 0.55, "styles": ["roller", "roman", "vertical"], "ar": "مجلس", "en": "Majlis", "tube": 0.042, "cx": 0.501, "tint": {"wall": [0.2306, 0.1406, 0.0858], "wall_share": 0.382, "furn": [0.2505, 0.2089, 0.1801], "furn_share": 0.113}, "plas": [0.2306, 0.1406, 0.0858]}, {"id": "master3", "w": 2720, "h": 1536, "light": {"front": [0.557, 0.536, 0.498], "back": [0.9, 0.86, 0.78], "dim_see": 0.08, "dim_opq": 0.2}, "blinds": [{"quad": [[727.7, 367.1], [2010.3, 367.1], [2010.3, 1092.2], [727.7, 1092.2]], "size": [3.02, 1.71], "max": 1.0, "vmax": 1.0, "gx": [1, 0.97]}], "box": [283, 2467, 293, 1210, 1360, 800], "ppm": 424.70198675496687, "drop": 0.55, "styles": ["roller", "roman", "vertical"], "ar": "غرفة نوم رئيسية", "en": "Master bedroom", "tube": 0.042, "cx": 0.503, "tint": {"wall": [0.1068, 0.0549, 0.0303], "wall_share": 0.282, "furn": [0.2669, 0.1946, 0.1539], "furn_share": 0.166}, "plas": [0.1068, 0.0549, 0.0303]}, {"id": "bed4", "w": 2720, "h": 1536, "light": {"front": [0.615, 0.591, 0.55], "back": [0.9, 0.86, 0.78], "dim_see": 0.08, "dim_opq": 0.2}, "blinds": [{"quad": [[642.0, 347.0], [2024.0, 347.0], [2024.0, 1076.3], [642.0, 1076.3]], "size": [3.25, 1.72], "max": 1.0, "vmax": 1.0, "gx": [1, 0.97]}], "box": [213, 2480, 300, 1260, 1360, 800], "ppm": 425.2307692307692, "drop": 0.55, "styles": ["roller", "roman", "vertical"], "ar": "غرفة نوم على البحر", "en": "Sea-view bedroom", "tube": 0.042, "cx": 0.49, "tint": {"wall": [0.1052, 0.0528, 0.0252], "wall_share": 0.309, "furn": [0.3635, 0.2887, 0.2461], "furn_share": 0.113}, "plas": [0.1052, 0.0528, 0.0252]}], data = [{"code": "35100-01", "open": true, "rgb": [180, 172, 163]}, {"code": "35100-03", "open": true, "rgb": [159, 143, 125]}, {"code": "35100-05", "open": true, "rgb": [142, 135, 115]}, {"code": "35100-06", "open": true, "rgb": [97, 92, 84]}, {"code": "550-03", "open": false, "rgb": [215, 215, 215]}, {"code": "550-06", "open": false, "rgb": [147, 147, 147]}, {"code": "550-07", "open": false, "rgb": [130, 128, 126]}, {"code": "550-08", "open": false, "rgb": [92, 94, 96]}, {"code": "550-09", "open": false, "rgb": [67, 67, 68]}, {"code": "550-12", "open": false, "rgb": [165, 160, 151]}, {"code": "550-13", "open": false, "rgb": [142, 142, 140]}];
-  const STR = { ar: { ttl: 'جولة في الفيلا', play: 'شغّل الجولة', stop: 'وقّف الجولة', hint: 'اسحب أي ستارة لفوق أو لتحت، واسحب يمين وشمال عشان تشوف بقية الأوضة.', fab: 'قماش الأوضة دي', all: 'طبّقه على الفيلا كلها', done: 'اتطبّق على كل الأوض', note: 'الألوان على الشاشة تقريبية. اطلب عيّنة لترى القماش بنفسك.', wallC: 'لون الحائط', furnC: 'لون الفرش', prev: 'السابق', next: 'التالي', open: 'مفتوحة', half: 'نصف', closed: 'مغلقة', no3d: 'الجهاز ده لا يدعم العرض ثلاثي الأبعاد.' },
-    en: { ttl: 'Villa tour', play: 'Play the tour', stop: 'Stop the tour', hint: 'Drag any blind up or down, and drag sideways to see the rest of the room.', fab: 'Fabric of this room', all: 'Use it in the whole villa', done: 'Used in every room', note: 'Colours on screen are approximate. Ask for a sample to see the fabric yourself.', wallC: 'Wall colour', furnC: 'Furniture colour', prev: 'Back', next: 'Next', open: 'Open', half: 'Half', closed: 'Closed', no3d: 'This device does not support the 3D view.' } };
+  const STR = { ar: { ttl: 'جولة في الفيلا', play: 'شغّل الجولة', stop: 'وقّف الجولة', hint: 'الغرفة ثلاثية الأبعاد: اسحب يمين وشمال لتلف حول الستارة، وقرّب بإصبعين أو بزر +، واسحب الستارة لفوق أو لتحت.', fab: 'قماش الأوضة دي', all: 'طبّقه على الفيلا كلها', done: 'اتطبّق على كل الأوض', note: 'الألوان على الشاشة تقريبية. اطلب عيّنة لترى القماش بنفسك.', wallC: 'لون الحائط', furnC: 'لون الفرش', prev: 'السابق', next: 'التالي', open: 'مفتوحة', half: 'نصف', closed: 'مغلقة', no3d: 'الجهاز ده لا يدعم العرض ثلاثي الأبعاد.' },
+    en: { ttl: 'Villa tour', play: 'Play the tour', stop: 'Stop the tour', hint: 'The room is 3D: drag sideways to walk around the blind, pinch or press + to come closer, and drag the blind up or down.', fab: 'Fabric of this room', all: 'Use it in the whole villa', done: 'Used in every room', note: 'Colours on screen are approximate. Ask for a sample to see the fabric yourself.', wallC: 'Wall colour', furnC: 'Furniture colour', prev: 'Back', next: 'Next', open: 'Open', half: 'Half', closed: 'Closed', no3d: 'This device does not support the 3D view.' } };
   const EN = { salon: 'Classic salon', kitchen: 'Kitchen', bay: 'Garden corner', bedroom: 'Bedroom', bath: 'Bathroom', pano: 'Sea-view living' };
   let wallCol = null, furnCol = null; const WALLS = ['#F2F0EA', '#E6DCCB', '#D2CBBF', '#BFC6B4', '#B8C5CE', '#E3CBC0', '#D9C4A1', '#8C8A86', '#5B5C5E'], FURNS = ['#EEE8DB', '#CDBBA1', '#A3A29E', '#55565A', '#7D8363', '#44536A', '#B8745B', '#6C4F3B', '#8E3B46'];
   let lang = 'ar'; try { if (localStorage.getItem('venecia-lang') === 'en') lang = 'en'; } catch (e) {} const t = (k) => STR[lang][k], nm = (x) => lang === 'en' ? x.en || EN[x.id] || x.id : x.ar;
@@ -122,7 +123,7 @@ void main(){
 }`;
   /* The camera walks between rooms that are boxes rebuilt from their pictures. L = room on the left, R = room on the right, a wall between them, some rooms have a door wall in front. */
   const FS_TOUR = `#version 300 es
-precision highp float;in vec2 q;out vec4 o;uniform sampler2D L,R;uniform vec3 bl[2],bh[2],plas[2];uniform vec2 vp[2],shift,asp;uniform float gap,wall,zs,lodb;uniform vec4 c0,c1,door[2];uniform int N;
+precision highp float;in vec2 q;out vec4 o;uniform sampler2D L,R;uniform vec3 bl[2],bh[2],plas[2];uniform vec2 vp[2],shift,asp;uniform float gap,wall,zs,lodb;uniform vec4 c0,c1,door[2];uniform int N;uniform vec2 rot;
 const float F=1940.;const vec2 SZ=vec2(2720.,1536.);
 vec3 pic(int k,vec3 p,float lod){vec2 s=vp[k]+F*p.xy/p.z;vec2 u=vec2(s.x,SZ.y-s.y)/SZ;vec3 c=k==0?(lod>0.?textureLod(L,u,lod).rgb:texture(L,u).rgb):(lod>0.?textureLod(R,u,lod).rgb:texture(R,u).rgb);return c*c;}
 vec3 room(int k,vec3 e,vec3 d){
@@ -140,7 +141,7 @@ vec3 room(int k,vec3 e,vec3 d){
   p.z=z*1.002; return pic(k,p,ext>.01?min(4.5,ext*1.8):lodb)*(1.-.20*smoothstep(0.,4.,ext));
 }
 vec3 shade(vec4 c,vec2 s){
-  vec3 e=c.xyz,d=vec3(s,1.); float x=e.z>zs?e.x:e.x+d.x*(zs-e.z);
+  vec3 e=c.xyz,d=vec3(s,1.); { float cy=cos(rot.x),sy=sin(rot.x),cp=cos(rot.y),sp=sin(rot.y); d=vec3(d.x,d.y*cp-d.z*sp,d.y*sp+d.z*cp); d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy); d/=max(d.z,.05); } float x=e.z>zs?e.x:e.x+d.x*(zs-e.z);
   if(x<bh[0].x)return room(0,e,d);
   if(x-gap>bl[1].x)return room(1,e-vec3(gap,0.,0.),d);
   float g=clamp((x-bh[0].x)/wall,0.,1.),y=e.y+d.y*(zs-e.z); return mix(plas[0],plas[1],g)*(.66+.10*sin(3.1416*g))*(1.-.05*smoothstep(-1.,1.5,y));
@@ -184,6 +185,7 @@ void main(){
   }
   const q5 = (x) => x * x * x * (x * (6 * x - 15) + 10), clamp = (a, x, b) => Math.min(b, Math.max(a, x));
   let at = 0, trip = null, look = 0, lookTo = 0, auto = false, next = 0, landAt = -1e9, rz = 0;
+  let yaw = 0, yawTo = 0, pit = 0, pitTo = 0, dol = 0, dolTo = 0; const turned = () => Math.abs(yaw) + Math.abs(pit) + dol > .012, straight = () => { yawTo = pitTo = dolTo = 0; };
   const tail = (k) => 1 - Math.pow(1 - k, 1.22); // leaves fast, arrives slowly
   const gapOf = (a, b) => rooms[a].hi[0] + WALL - rooms[b].lo[0];
   function pose(k) { // where the camera is on the way, in the left room's metres
@@ -199,17 +201,20 @@ void main(){
   }
   function draw(ms) {
     const dpr = Math.min(devicePixelRatio || 1, 2), v = view(), W = Math.round(v.w * dpr), H = Math.round(v.h * dpr); if (!W || !H) return; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const l = trip ? trip.l : at, r = trip ? trip.r : at; for (const i of new Set([l, r])) if (rooms[i].old || !rooms[i].fb) paint(rooms[i]);
+    const tr = trip && (trip.t !== null || !turned()) ? trip : null, l = tr ? tr.l : at, r = tr ? tr.r : at; for (const i of new Set([l, r])) if (rooms[i].old || !rooms[i].fb) paint(rooms[i]);
     gl.viewport(0, 0, W, H); const u = PT.u, A = rooms[l], B = rooms[r]; gl.useProgram(PT.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A.tx); gl.uniform1i(u.L, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, B.tx); gl.uniform1i(u.R, 1);
     gl.uniform3fv(u['bl[0]'], [...A.lo, ...B.lo]); gl.uniform3fv(u['bh[0]'], [...A.hi, ...B.hi]); gl.uniform2fv(u['vp[0]'], [...A.vp, ...B.vp]); gl.uniform3fv(u['plas[0]'], [...(A.plas || A.light.front), ...(B.plas || B.light.front)]); gl.uniform1f(u.wall, WALL);
-    card(rooms[!trip ? at : trip.t !== null && ms - trip.t > trip.T * .5 ? trip.to : trip.from].fab); const dA = [...A.door], dB = [...B.door]; let n = 1, c0, c1, sx, sy, gap = 60, zs = -20;
-    if (trip) {
+    card(rooms[!tr ? at : tr.t !== null && ms - tr.t > tr.T * .5 ? tr.to : tr.from].fab); const dA = [...A.door], dB = [...B.door]; let n = 1, c0, c1, sx, sy, gap = 60, zs = -20, rx = 0, ry = 0;
+    if (tr) { const trip = tr;
       const k = tail(trip.t === null ? 0 : clamp(0, (ms - trip.t) / trip.T, 1)), dk = Math.min(.5 * 30 / trip.T, .01), ps = (x) => { const c = pose(x), e = q5(x); c[2] += trip.z0 * (1 - e) - PUSH * e; return c; }; c0 = ps(Math.max(0, k - dk)); c1 = ps(Math.min(1, k + dk)); const mv = Math.hypot(c1[0] - c0[0], (c1[2] - c0[2]) * .4); n = mv < .004 ? 1 : mv < .05 ? 5 : SM ? 8 : 12;
       const e = q5(k), va = rooms[trip.from].vp, vb = rooms[trip.to].vp; const lead = trip.enter ? 0 : (trip.to === trip.r ? 1 : -1) * 170 * Math.pow(Math.sin(Math.PI * Math.pow(k, .7)), 2) * (1 - k); // the eye goes towards the way before the body does
       sx = trip.s0 + (trip.s1 - trip.s0) * e + lead + 1360 - va[0] - (vb[0] - va[0]) * e; sy = 768 - va[1] - (vb[1] - va[1]) * e;
       if (trip.enter) dA[3] = 1; else { gap = gapOf(l, r); zs = trip.dr ? -1.05 : .7; dA[3] = trip.dr && trip.dir < 0 && A.door[3] && !B.door[3] ? 1 : 0; dB[3] = trip.dr && B.door[3] ? 1 : 0; }
-    } else { const u = clamp(0, (ms - landAt) / REST, 1); rz = -PUSH * Math.pow(1 - u, 3); c0 = c1 = [0, 0, rz, 1]; sx = look + 1360 - A.vp[0]; sy = 768 - A.vp[1]; dA[3] = dB[3] = 0; }
-    gl.uniform1f(u.gap, gap); gl.uniform1f(u.zs, zs); gl.uniform1f(u.lodb, 0); gl.uniform4fv(u['door[0]'], [...dA, ...dB]); gl.uniform4fv(u.c0, c0); gl.uniform4fv(u.c1, c1); gl.uniform1i(u.N, n); gl.uniform2f(u.shift, sx, sy); gl.uniform2f(u.asp, v.w * v.s, v.h * v.s); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    } else { const u = clamp(0, (ms - landAt) / REST, 1); rz = -PUSH * Math.pow(1 - u, 3); sx = look + 1360 - A.vp[0]; sy = 768 - A.vp[1]; dA[3] = dB[3] = 0;
+      // walk around the point of the back wall that is in the middle of the screen, and come closer to it
+      const D = A.hi[2], vx = sx / F * D, vy = sy / F * D, cy = Math.cos(yaw), sn = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit), y1 = vy * cp - D * sp, z1 = vy * sp + D * cp, k = 1 - dol * .62;
+      const e = [vx - (vx * cy + z1 * sn) * k, vy - y1 * k, D - (-vx * sn + z1 * cy) * k + rz * (1 - dol)]; e[0] = clamp(A.lo[0] + .25, e[0], A.hi[0] - .25); e[1] = clamp(A.lo[1] + .25, e[1], A.hi[1] - .35); e[2] = clamp(-1.2, e[2], D * .72); c0 = c1 = [...e, 1]; rx = yaw; ry = pit; }
+    gl.uniform1f(u.gap, gap); gl.uniform1f(u.zs, zs); gl.uniform1f(u.lodb, 0); gl.uniform4fv(u['door[0]'], [...dA, ...dB]); gl.uniform4fv(u.c0, c0); gl.uniform4fv(u.c1, c1); gl.uniform1i(u.N, n); gl.uniform2f(u.rot, rx, ry); gl.uniform2f(u.shift, sx, sy); gl.uniform2f(u.asp, v.w * v.s, v.h * v.s); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   const home = (r) => { const sp = view().span, all = r.blinds.map((x) => (x.quad[0][0] + x.quad[1][0]) / 2); const c = r.blinds.length % 2 ? all[(all.length - 1) / 2] : sp > 600 ? all[0] : 1360; return clamp(-sp, c - 1360, sp); };
   function go(i, o = {}) { // only neighbours share a wall, so a far room is reached through its neighbour's wall
@@ -221,9 +226,10 @@ void main(){
   function land() { landAt = performance.now(); if (auto && at === 0) auto = false; const r = rooms[at]; look = lookTo = home(r); next = performance.now() + 6200; moveAll(r.drop); const n = rooms[(at + 1) % rooms.length]; setTimeout(() => load(n), 200); }
   const moveAll = (v) => { const r = rooms[at]; r.from = [...r.d]; r.to = r.d.map(() => v); r.t = performance.now() + 250; dirty = true; };
   function loop(ms) {
-    if (trip) { if (trip.t === null && rooms[trip.to].img.ready && rooms[trip.from].img.ready) trip.t = ms; if (trip.t !== null && ms - trip.t >= trip.T) { at = trip.to; trip = null; land(); ui(); } dirty = true; }
+    if (trip) { if (trip.t === null && rooms[trip.to].img.ready && rooms[trip.from].img.ready && !turned()) trip.t = ms; if (trip.t !== null && ms - trip.t >= trip.T) { at = trip.to; trip = null; land(); ui(); } dirty = true; }
     const r = rooms[at]; if (!trip && r.to) { const k = still ? 1 : clamp(0, (ms - r.t) / 2400, 1), e = q5(k); r.d = r.from.map((x, i) => x + (r.to[i] - x) * e); r.old = dirty = true; if (k >= 1) { r.to = null; pressed(); } }
     if (!trip && ms - landAt < REST + 100) dirty = true;
+    if (trip) straight(); if (Math.abs(yawTo - yaw) + Math.abs(pitTo - pit) + Math.abs(dolTo - dol) > .0008) { yaw += (yawTo - yaw) * .16; pit += (pitTo - pit) * .16; dol += (dolTo - dol) * .14; dirty = true; } else if (yaw !== yawTo || dol !== dolTo || pit !== pitTo) { yaw = yawTo; pit = pitTo; dol = dolTo; dirty = true; }
     if (Math.abs(lookTo - look) > .5) { look += (lookTo - look) * .16; dirty = true; }
     if (auto && !trip && ms > next) { go((at + 1) % rooms.length); }
     if (dirty && !document.hidden) { dirty = false; draw(ms); } requestAnimationFrame(loop);
@@ -244,17 +250,24 @@ void main(){
   $('auto').onclick = () => { auto = !auto; if (auto) { next = performance.now() + 500; } autoUi(); };
   let grab = null; const st = $('stage');
   const spot = (e) => { const b = cv.getBoundingClientRect(), v = view(), r = rooms[at]; return [(1360 + look + (e.clientX - b.left - v.w / 2) * v.s) / r.w, (768 + (e.clientY - b.top - v.h / 2) * v.s) / r.h]; };
-  st.addEventListener('pointerdown', (e) => { if (trip || e.target !== cv) return; auto = false; autoUi(); const r = rooms[at], [x, y] = spot(e), i = r.H.findIndex((H) => { const z = H[6] * x + H[7] * y + 1, u = (H[0] * x + H[1] * y + H[2]) / z, w = (H[3] * x + H[4] * y + H[5]) / z; return u > -.03 && u < 1.03 && w > -.08 && w < 1.05; }); grab = { i, x: e.clientX, y: e.clientY, look: lookTo, d: i < 0 ? 0 : r.d[i], mode: '' }; try { st.setPointerCapture(e.pointerId); } catch (_) {} });
+  const pts = new Map(); let pinch = 0;
+  st.addEventListener('pointerdown', (e) => { if (trip || e.target !== cv) return; auto = false; autoUi(); pts.set(e.pointerId, [e.clientX, e.clientY]); try { st.setPointerCapture(e.pointerId); } catch (_) {} if (pts.size > 1) { grab = null; pinch = 0; return; }
+    const r = rooms[at], [x, y] = spot(e); let i = turned() ? -1 : r.H.findIndex((H) => { const z = H[6] * x + H[7] * y + 1, u = (H[0] * x + H[1] * y + H[2]) / z, w = (H[3] * x + H[4] * y + H[5]) / z; return u > -.03 && u < 1.03 && w > -.08 && w < 1.05; }); if (i < 0 && r.blinds.length === 1) i = 0;
+    grab = { i, x: e.clientX, y: e.clientY, yaw: yawTo, d: i < 0 ? 0 : r.d[i], mode: '' }; });
   st.addEventListener('pointermove', (e) => {
-    if (!grab || trip) return; const dx = e.clientX - grab.x, dy = e.clientY - grab.y, v = view(), r = rooms[at]; if (!grab.mode && Math.hypot(dx, dy) > 6) { grab.mode = grab.i >= 0 && Math.abs(dy) > Math.abs(dx) ? 'blind' : 'look'; if (grab.mode === 'blind') r.to = null; }
-    if (grab.mode === 'blind') { const q = r.blinds[grab.i].quad, hh = (q[3][1] - q[0][1] + q[2][1] - q[1][1]) / 2; r.d[grab.i] = clamp(.03, grab.d + dy * v.s / hh, 1); r.old = dirty = true; } else if (grab.mode === 'look') { lookTo = clamp(-v.span, grab.look - dx * v.s * 1.2, v.span); dirty = true; }
+    if (trip || !pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) { const a = [...pts.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (pinch) dolTo = clamp(0, dolTo + (d / pinch - 1) * 1.4, 1); pinch = d; dirty = true; return; }
+    if (!grab) return; const dx = e.clientX - grab.x, dy = e.clientY - grab.y, v = view(), r = rooms[at]; if (!grab.mode && Math.hypot(dx, dy) > 6) { grab.mode = grab.i >= 0 && Math.abs(dy) > Math.abs(dx) ? 'blind' : 'turn'; if (grab.mode === 'blind') r.to = null; }
+    if (grab.mode === 'blind') { const q = r.blinds[grab.i].quad, hh = (q[3][1] - q[0][1] + q[2][1] - q[1][1]) / 2; r.d[grab.i] = clamp(.03, grab.d + dy * v.s / hh * (1 - dol * .62), 1); r.old = dirty = true; } else if (grab.mode === 'turn') { yawTo = clamp(-.46, grab.yaw + dx / v.w * 1.1, .46); pitTo = clamp(-.12, -dy / v.h * .25, .12); dirty = true; }
   });
-  const up = () => { if (grab && grab.mode === 'blind') pressed(); grab = null; }; st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  const up = (e) => { pts.delete(e.pointerId); pinch = 0; if (grab && grab.mode === 'blind') pressed(); if (grab && grab.mode === 'turn') pitTo = 0; grab = null; }; st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  st.addEventListener('wheel', (e) => { if (trip) return; e.preventDefault(); auto = false; autoUi(); dolTo = clamp(0, dolTo - e.deltaY * .0016, 1); dirty = true; }, { passive: false });
+  for (const b of $('z3').children) b.onclick = () => { auto = false; autoUi(); if (b.dataset.z === '0') straight(); else dolTo = clamp(0, dolTo + +b.dataset.z, 1); dirty = true; };
   new ResizeObserver(() => { const s = view().span; look = lookTo = clamp(-s, lookTo, s); dirty = true; }).observe(st);
   window.__tour = { // used by the checks: draw one frame of a move
     frame: (a, b, k, enter) => { at = a; trip = null; landAt = -1e9; rz = 0; rooms[a].to = rooms[b].to = null; rooms[a].d = rooms[a].d.map(() => rooms[a].drop); rooms[a].old = true; look = lookTo = home(rooms[a]); go(b, { enter }); trip.t = 0; draw(trip.T * k); },
     rest: (i, d) => { trip = null; landAt = -1e9; at = i; rooms[i].to = null; rooms[i].d = rooms[i].d.map((x, n) => d ? d[n] : rooms[i].drop); rooms[i].old = true; look = lookTo = home(rooms[i]); draw(0); ui(); },
-    info: () => rooms.map((r) => r.drop),
+    info: () => rooms.map((r) => r.drop), orbit: (y, p, z) => { yaw = yawTo = y; pit = pitTo = p; dol = dolTo = z; draw(0); },
     shot: (o) => { // one film frame: standing in room a (u = how long, 0..1) or on the way from a to b at k
       const f = data.find((x) => x.code === o.code); if (f && rooms[0].fab !== f) { rooms.forEach((r) => { r.fab = f; }); redo(); }
       const set = (i, v) => { rooms[i].to = null; rooms[i].d = rooms[i].d.map(() => v); rooms[i].old = true; }; trip = null; at = o.a; set(o.a, o.da); look = lookTo = home(rooms[o.a]);
