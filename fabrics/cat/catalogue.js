@@ -70,6 +70,11 @@
     const roll = put(new T.Mesh(new T.CylinderGeometry(1, 1, BW, 48, 1, true), std('#ccc', .9)), 0, TOP, .062); roll.rotation.z = Math.PI / 2;
     const cg = new T.PlaneGeometry(BW, 1, 2, 60), cf = put(new T.Mesh(cg, std('#ccc', .9)), 0, 0, 0), cb = put(new T.Mesh(cg, std('#ccc', .9)), 0, 0, 0); cf.castShadow = false; const rail = put(new T.Mesh(new T.BoxGeometry(BW, .034, .02), metal), 0, 0, 0);
     const sw = new T.Mesh(new T.BoxGeometry(.62, .012, .62), std('#ccc', .95)); sw.castShadow = sw.receiveShadow = true; sw.visible = false; sw.rotation.y = -.2; scene.add(sw);
+    const rt = new T.WebGLRenderTarget(960, 700); rt.texture.colorSpace = T.SRGBColorSpace; const ocam = new T.OrthographicCamera(-1, 1, 1, -1, .1, 40), printM = new T.MeshBasicMaterial({ map: rt.texture, transparent: true, depthWrite: false }), printP = new T.Mesh(new T.PlaneGeometry(1, 1), printM); printP.rotation.x = -Math.PI / 2; printP.visible = false; printP.renderOrder = 2; scene.add(printP); let snapped = false;
+    function snap() { if (!G.back) return; const keep = [table, sky, contact, book, sw, printP].map((o) => [o, o.visible]), sc = room.scale.clone(), rv = room.visible, bg = scene.background; keep.forEach(([o]) => { o.visible = false; }); stand(1); room.visible = true; scene.background = null; scene.updateMatrixWorld(true);
+      const bx = new T.Box3().setFromObject(room), c = bx.getCenter(new T.Vector3()), sz = bx.getSize(new T.Vector3()), m = 1.03; ocam.left = -sz.x / 2 * m; ocam.right = sz.x / 2 * m; ocam.top = sz.y / 2 * m; ocam.bottom = -sz.y / 2 * m; ocam.position.set(c.x, c.y + sz.y * .9, bx.max.z + 8); ocam.lookAt(c.x, c.y, c.z); ocam.updateProjectionMatrix();
+      const a = renderer.getClearAlpha(); renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, ocam); renderer.setRenderTarget(null); renderer.setClearAlpha(a); scene.background = bg; keep.forEach(([o, v]) => { o.visible = v; }); room.scale.copy(sc); room.visible = rv;
+      let h = Math.min(sz.z * .98, sz.x * .9 * rt.height / rt.width), w = h * rt.width / rt.height; printP.scale.set(w, h, 1); printP.position.set(c.x, room.position.y + .008, c.z); }
     let drop = .02; const cache = {}, cloth = (f) => cache[f.code] ||= tex(texdir + f.code + '-room_s.webp').then((t) => { if (t) t.wrapS = t.wrapT = T.MirroredRepeatWrapping; return t; });
     function setMats(f, tx) {
       const c = new T.Color(`rgb(${f.rgb})`), glow = f.open ? .62 : .20, op = { map: tx, color: tx ? '#fff' : c, roughness: .92, bumpMap: tx, bumpScale: .8, transparent: !!(f.open && tx), alphaTest: f.open && tx ? .04 : 0 };
@@ -93,16 +98,16 @@
     function printCover() { const g = cover.g; g.fillStyle = '#161514'; g.fillRect(0, 0, 1400, 880); if (logos.w) { const w = 560, h = w * logos.w.height / logos.w.width; g.drawImage(logos.w, 700 - w / 2, 400 - h / 2, w, h); } g.fillStyle = '#b9b4ab'; g.font = `500 26px ${fam}`; const s = 'FABRIC COLLECTION', w = [...s].reduce((a, c) => a + g.measureText(c).width + 8, -8); spaced(g, s, 700 - w / 2, 700, 8); cover.tx.needsUpdate = true; }
 
     /* 0-1.9 cover, 1.2-3.2 sheets, 3.1-5 walls, 4.6-5.8 furniture, 5.4-7.2 blind */
-    const END = 4.8; let fold = null, cur = null, t0 = null, done = false, want = .55, tw = null, az = .30, el = .36, zo = 1, taz = az, tel = el, tzo = 1, touched = false, on = true, ready = false;
+    const END = 5.0; let fold = null, cur = null, t0 = null, done = false, want = .55, tw = null, az = .30, el = .36, zo = 1, taz = az, tel = el, tzo = 1, touched = false, on = true, ready = false;
     const rise = (x) => { x = Math.min(1, Math.max(0, x)); const q = 1 - x; return 1 - q * q * q * q + .9 * x * q * q * q; }; // fast out of the page, long soft settle, a breath of overshoot
     function stand(R) { if (!G.back) return; const u = lerp(.6, 1, R); room.scale.set(u, u * Math.max(.012, R), u); G.back.visible = G.left.visible = G.furn.visible = true; G.back.rotation.x = 0; G.back.scale.y = 1; G.left.rotation.z = 0; G.left.scale.y = 1; G.floor.scale.set(1, 1, 1); G.floor.position.z = 0; G.furn.scale.set(1, 1, 1); G.furn.position.z = 0; (G.furn.userData.items || []).forEach((q) => { q.visible = true; q.scale.setScalar(1); q.rotation.y = 0; }); }
     function pose(s) {
       const op = ease(s / 1.3), k = ease((s - .55) / .8); hinge.rotation.z = (1 - op) * Math.PI; front.userData.shape(k); back.userData.shape(k);
       book.position.z = lerp(-D / 2, 0, op); contact.scale.set((W + .12) * 1.5, lerp(D, D * 2, op) * 1.5 + .06, 1); const h = lerp(TH * 2 + .022, .022, op); spine.scale.y = h; spine.position.set(-.012 * (1 - op), h / 2 - .022, 0);
       sheets.forEach((q, i) => { const f = ease((s - 1.3) / .6); q.m.visible = i === 0 && s > 1.3 && s < 1.9 && k > .3; if (q.m.visible) bend(q, 1 - f, .006); });
-      { const k2 = rise((s - 1.95) / .8); sw.visible = k2 > .001; sw.scale.setScalar(Math.max(.001, k2)); sw.position.set(1.02, .022 + TH + .012, 1.42); } room.visible = s > 1.75; if (!G.back) return;
-      const R = rise((s - 2.05) / 1.25); stand(R); if (!touched && !still) { const c = ease((s - 1.9) / 2.4); tzo = lerp(1, .78, c); tel = lerp(.36, .27, c); taz = lerp(.30, .36, c); }
-      if (s > 3.0 && s < END && !tw) setDrop(lerp(.02, want, ease((s - 3.1) / 1.5)));
+      { const k2 = rise((s - 1.95) / .8); sw.visible = k2 > .001; sw.scale.setScalar(Math.max(.001, k2)); sw.position.set(1.02, .022 + TH + .012, 1.42); } if (!G.back) { room.visible = false; return; } if (!snapped && s > 1.2) { snapped = true; if (!tw) setDrop(want); snap(); }
+      const R = rise((s - 2.45) / 1.25); stand(R); room.visible = R > .012; printP.visible = s > 1.6 && R < .8; printM.opacity = Math.min(1, Math.max(0, (s - 1.6) / .2)) * (1 - ease(R / .6)); if (!touched && !still) { const c = ease((s - 2.25) / 2.4); tzo = lerp(1, .78, c); tel = lerp(.36, .27, c); taz = lerp(.30, .36, c); }
+      if (s < END && !tw && drop !== want) setDrop(want);
     }
     const size = () => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }; new ResizeObserver(size).observe(stage); size();
     const ray = new T.Raycaster(), fpt = new T.Vector3(); let fw = 0, tfw = 0, tap = null;
@@ -112,7 +117,7 @@
       if (!on) return; requestAnimationFrame(frame); if (document.hidden || !ready) return;
       if (!done) { if (t0 === null) t0 = ms + 350; const s = still ? 99 : Math.max(0, (ms - t0) / 1000); pose(s); if (s > END) { done = true; setDrop(want); } }
       if (tw) { const k = Math.min(1, (performance.now() - tw.t) / tw.n); setDrop(lerp(tw.from, tw.to, ease(k))); if (k >= 1) { const th = tw.then; tw = null; if (th) th(); } }
-      if (fold && G.back) { const e = ease((performance.now() - fold.t) / 380); stand(1 - e); setDrop(lerp(fold.d, .02, e)); if (!touched) { tzo = lerp(.78, 1, e); tel = lerp(.27, .36, e); } if (e >= 1) { setMats(fold.f, fold.tx); fold = null; done = false; t0 = ms - 1300; } }
+      if (fold && G.back) { const e = ease((performance.now() - fold.t) / 380); stand(1 - e); room.visible = e < .97; printP.visible = e > .25; printM.opacity = ease((e - .25) / .6); if (!touched) { tzo = lerp(.78, 1, e); tel = lerp(.27, .36, e); } if (e >= 1) { setMats(fold.f, fold.tx); snap(); fold = null; done = false; t0 = ms - 1300; } }
       const idle = touched || still ? 0 : Math.sin(ms / 4200) * .16; az += (taz + idle - az) * .07; el += (tel - el) * .07; zo += (tzo - zo) * .07; fw += (tfw - fw) * .07; look(); renderer.render(scene, cam);
     }
     /* hands */
