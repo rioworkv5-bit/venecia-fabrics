@@ -68,9 +68,9 @@ float aa(float e,float p){return clamp(e/p+.5,0.,1.);}
 bool sec;float lo;vec4 cloth(vec2 m){vec2 t=m/.8;vec4 a=textureLod(A,t,max(0.,lo+log2(float(textureSize(A,0).x)/1400.))),b=textureLod(B,t,max(0.,lo+log2(float(textureSize(B,0).x)/1400.)));return sec?b:a;}
 void main(){
   vec2 p=crop.xy+q*crop.zw; sec=cmp>.5&&q.x>split; float op=sec?openB:openA;
-  vec3 plate=lin(textureGrad(D,p,vec2(pxs.x,0.),vec2(0.,pxs.y)).rgb); if(tint>.5){vec4 mk=texture(M,p);if(wm>.5){float sh=clamp(dot(plate,vec3(.3,.6,.1))/max(dot(wref,vec3(.3,.6,.1)),.02),0.,2.2);plate=mix(plate,lin(texture(WM,p).rgb)*mix(1.,sh,.85),mk.r);} plate*=mix(vec3(1.),tw,mk.r)*mix(vec3(1.),tf,mk.g);} vec3 c=plate; float dim=1.-(op>.5?dims.x:dims.y)*dropA; dim=1.-(1.-dim)*2.5; float anyG=0.; float dd[4];
+  vec3 plate=lin(textureGrad(D,p,vec2(pxs.x,0.),vec2(0.,pxs.y)).rgb); if(tint>.5){vec4 mk=texture(M,p);if(wm>.5){float sh=clamp(dot(plate,vec3(.3,.6,.1))/max(dot(wref,vec3(.3,.6,.1)),.02),0.,2.2);plate=mix(plate,lin(texture(WM,p).rgb)*mix(1.,sh,.85),mk.r);} plate*=mix(vec3(1.),tw,mk.r)*mix(vec3(1.),tf,mk.g);} vec3 c=plate; vec3 plN=night>.5?plate*vec3(.03,.035,.05):plate; float dim=1.-(op>.5?dims.x:dims.y)*dropA; dim=1.-(1.-dim)*2.5; float anyG=0.; float dd[4];
   vec3 over=vec3(0.); float cov=0.,shd=0.;
-  float bl=dot(lin(textureLod(D,p,5.).rgb),vec3(.3333)); vec3 bk=back*(.55+.45*clamp(bl,0.,1.));
+  float bl=dot(lin(textureLod(D,p,5.).rgb),vec3(.3333)); vec3 bk=back*(.55+.45*clamp(bl,0.,1.))*(night>.5?.06:1.);
   for(int i=0;i<4;i++){ if(i>=nb)break; float drop=DR[i];
     vec3 h=H[i]*vec3(p,1.); vec2 w=h.xy/h.z; float u=w.x,v=w.y; float wm=S[i].x,hm=S[i].y,fi=float(i);
     vec3 jx=H[i][0],jy=H[i][1]; float pu=length(vec2((jx.x-u*jx.z)*pxs.x,(jy.x-u*jy.z)*pxs.y)/h.z)+1e-6,pv=length(vec2((jx.y-v*jx.z)*pxs.x,(jy.y-v*jy.z)*pxs.y)/h.z)+1e-6;
@@ -88,7 +88,7 @@ void main(){
       vec4 y=cloth(vec2(T+id*.317,v*hm)); vec3 f=lin(y.rgb/max(y.a,.02)); float ed=clamp(T/VW+.5,0.,1.);
       vec3 E=F*wave*gx*top*(1.+.035*sin(id*12.9898+fi));
       k=f*E*(.70+.30*cs+.10*(1.-ed))+f*bk*(tk*inside+.34*sn*ed+.10*sn); k*=1.-.34*exp(-gap/.007); k*=1.-.16*exp(-pow((v-(bot-.045/hm))/pv,2.));
-      k=mix(plate,k,op>.5?y.a:1.);
+      k=mix(plN,k,op>.5?y.a:1.);
       float hr=box*aa(v+.012/hm,pv)*aa(.034/hm-v,pv); k=mix(k,rc*(.90-.34*clamp((v*hm+.012)/.046,0.,1.))*gx,hr); m=max(m,hr);
     } else if(style==1){
       m=box*aa(v,pv)*aa(d-v,pv); float f=.23/hm,n=max(1.-d,0.)/f,lip=.030/hm,big=min(f*.92,d*.6),pa[4],sum=0.; for(int j=0;j<4;j++){pa[j]=clamp(n-float(j),0.,1.);sum+=pa[j]*lip;}
@@ -97,10 +97,10 @@ void main(){
       for(int j=0;j<4;j++){float r=pa[j]*lip;if(r>1e-6){float l=(v-e)/r;if(l>=0.&&l<1.){sh=(.97-.06*float(j))*(.52+.48*clamp(l/.6,0.,1.));tv=v+(float(j)+1.)*f*.8;}}e+=r;}
       sh*=(1.+.010*sin(u*5.+fi))*(1.-.20*exp(-max(d-v,0.)*hm/.005));
       vec4 y=cloth(vec2(u*wm,tv*hm)); vec3 x=lin(y.rgb/max(y.a,.02)); k=x*F*gx*top*sh+x*bk*tk*.8*(.35+.65*inside)*(fl?1.:.35)*sh; k*=1.-.20*seam;
-      float al=fl?1.-(1.-y.a)*(1.-.6*seam):1.-(1.-y.a)*.12; k=mix(plate,k,op>.5?al:1.);
+      float al=fl?1.-(1.-y.a)*(1.-.6*seam):1.-(1.-y.a)*.12; k=mix(plN,k,op>.5?al:1.);
     } else {
       m=box*aa(v+tr,pv)*aa(d-v,pv); vec4 y=cloth(vec2(u*wm,(v-d)*hm)); vec3 f=lin(y.rgb/max(y.a,.02)); vec3 E=F*wave*gx*top;
-      k=f*E+f*bk*tk*(.35+.65*inside); k=mix(plate,k,op>.5?y.a:1.);
+      k=f*E+f*bk*tk*(.35+.65*inside); k=mix(plN,k,op>.5?y.a:1.);
       if(sub==1){float zb=fract((v-d)*hm/.15+.5*d*hm/.15),sheer=smoothstep(.50,.52,zb)*(1.-smoothstep(.97,.99,zb));k=mix(k,mix(plate*.94,f*E,.16),sheer*aa(v,pv));} // zebra: solid and sheer bands
       if(sub==2){float sl=fract(v*hm/.05),gp=smoothstep(.80,.84,sl)*(1.-smoothstep(.985,1.,sl));vec3 wd=f*E*(.74+.34*pow(sl/.82,.7))*(1.-.25*exp(-sl/.05));k=mix(wd,plate*.86,gp*aa(v,pv));} // wooden: slats with a gap
       if(tr>0.&&v<tr){float r=clamp((v+tr)/(2.*tr),.03,.97);k=f*E*(.34+.66*pow(sin(3.14159*r),.8));}
@@ -110,15 +110,15 @@ void main(){
     if(style!=2){vec2 f=vec2(max(max(-u,u-1.),0.)*wm,max(max(-tr-v,v-d),0.)*hm);shd=max(shd,exp(-dot(f,f)/.0012)*fr);}
     over=mix(over,k,m); cov=max(cov,m);
   }
-  vec3 nt=vec3(.46,.42,.40),ng=vec3(.012,.018,.04); if(night>.5){c*=nt;c=mix(c,ng,.92*anyG);}else c*=mix(dim,1.,anyG);
+  vec3 nt=vec3(.46,.42,.40),ng=vec3(.012,.018,.04); if(night>.5){float L=dot(plate,vec3(.3,.6,.1));vec3 ins=c*vec3(.50,.42,.34)+plate*L*vec3(.34,.23,.10);vec2 gc=p*vec2(190.,107.),gf=fract(gc)-.5;float hs=fract(sin(dot(floor(gc),vec2(127.1,311.7)))*43758.5453),lt=step(.978,hs)*smoothstep(.42,.08,length(gf))*smoothstep(.40,.16,L)*smoothstep(.02,.10,L);vec3 outs=mix(vec3(.002,.003,.004),vec3(.009,.012,.020),pow(L,1.2))+lt*mix(vec3(1.,.70,.36),vec3(.8,.88,1.),step(.993,hs))*.6;c=mix(ins,outs,anyG);}else c*=mix(dim,1.,anyG);
   if(yours<.5&&night<.5){ // sun shafts: walk back from this point against the light and count how much open window it passes
     vec2 sv=vec2(.026,.066); float jt=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453),sh=0.,tf=op>.5?.20:.02;
     for(int j=0;j<4;j++){ if(j>=nb){break;}
       for(int n=0;n<10;n++){ vec2 pp=p-sv*(float(n)+jt); vec3 g=H[j]*vec3(pp,1.); if(g.z*S[j].z<=0.)continue; vec2 e=g.xy/g.z;
         float inx=smoothstep(0.,.03,e.x)*smoothstep(1.,.97,e.x)*step(0.,e.y)*step(e.y,1.); sh+=inx*mix(tf,1.,smoothstep(dd[j]-.01,dd[j]+.01,e.y))*pow(1.-float(n)/10.,1.4); } }
-    float pc=dot(p,vec2(sv.y,-sv.x))*17.; float ray=.50+.50*sin(pc*61.)*sin(pc*23.+1.7); sh=min(sh*.42,1.)*ray*(1.-anyG);
-    vec3 sun=vec3(1.,.93,.80); c=c*(1.+.85*sh*sun)+.10*sh*sun; }
-  c*=1.-.20*shd*(1.-.55*anyG); c=mix(c,over*(night>.5?vec3(.52,.47,.43):vec3(1.)),cov); c=mix(c,plate*(night>.5?nt:vec3(dim)),texture(N,p).r*(1.-yours)); if(ba>.5&&q.x<split)c=night>.5?mix(plate*nt,ng,.92*anyG):plate; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)c=vec3(.896);
+    float pc=dot(p,vec2(sv.y,-sv.x))*17.; float ray=.42+.58*sin(pc*61.)*sin(pc*23.+1.7); sh=min(sh*.55,1.)*ray*(1.-anyG);
+    vec3 sun=vec3(1.,.93,.80); c=c*(1.+1.55*sh*sun)+.20*sh*sun; }
+  c*=1.-.20*shd*(1.-.55*anyG); c=mix(c,over*(night>.5?vec3(.52,.47,.43):vec3(1.)),cov); c=mix(c,plate*(night>.5?nt:vec3(dim)),texture(N,p).r*(1.-yours)); if(ba>.5&&q.x<split)c=night>.5?mix(plate*vec3(.50,.42,.34),ng*.5,anyG):plate; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)c=vec3(.896);
   o=vec4(srgb(c),1.);
 }`;
   /* The camera walks between rooms that are boxes rebuilt from their pictures. L = room on the left, R = room on the right, a wall between them, some rooms have a door wall in front. */
