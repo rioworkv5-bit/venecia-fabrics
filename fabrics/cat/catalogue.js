@@ -112,6 +112,7 @@
     const api = {
       async choose(code) { const f = data.find((x) => x.code === code); if (!f || f === cur) return; const first = !cur; cur = f; const tx = await cloth(f); if (cur !== f) return; print(f); if (first || !done || still) { setMats(f, tx); return; } const to = want; tw = { from: drop, to: 0, t: performance.now(), n: 700, then: () => { setMats(f, tx); tw = { from: 0, to, t: performance.now(), n: 1300 }; } }; },
       drop(d) { want = d; tw = null; if (done) setDrop(d); }, zoomBy(f) { touch(); zoom(tzo * f); },
+      furn(hex) { const m = G.furn && G.furn.children[0].material; if (m) { m.color.set(hex || '#ffffff'); m.emissive.set(hex || '#ffffff'); } },
       wall(hex) { for (const n of ['back', 'left']) { const m = G[n] && G[n].children[0].material; if (m) { m.color.set(hex || '#ffffff'); m.emissive.set(hex || '#ffffff'); } } },
       focus(name) { if (!done) return; if (!name) { tfw = 0; return; } const P = { bracket: [BW / 2 + .014, TOP, .06], roll: [-BW / 4, TOP, .062], rail: [0, rail.position.y, rail.position.z], cloth: [0, TOP - (TOP - rail.position.y) / 2, .08] }[name]; if (!P) return; scene.updateMatrixWorld(); focusAt(blind.localToWorld(new T.Vector3(...P))); },
       move(d) { want = d; tw = { from: drop, to: d, t: performance.now(), n: 1500 }; },
