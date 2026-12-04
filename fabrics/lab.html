@@ -214,6 +214,67 @@ body.imm.idle .im-rail, body.imm.idle .im-bar, body.imm.idle .im-dot, body.imm.i
   .im-rooms { left: auto; right: auto; inset-inline-start: 12px; width: 360px }
   .im-rail { top: 64px } .im-list { max-height: calc(100vh - 150px) }
 }
+
+/* palette: lighter glass so it never hides the blind; can be dragged anywhere by its head; opens upward when placed low */
+.im-rail.glass { background: rgba(22,22,25,.22); -webkit-backdrop-filter: blur(6px) saturate(1.2); backdrop-filter: blur(6px) saturate(1.2); border-color: rgba(255,255,255,.22) }
+.im-rail.shut.glass { background: rgba(22,22,25,.14) }
+.im-head { cursor: grab; touch-action: none }
+.im-rail.drag { transition: none; opacity: .9 } .im-rail.drag .im-head { cursor: grabbing; transform: scale(1.08) }
+.im-rail.up { flex-direction: column-reverse }
+.im-rail.up .im-list { border-top: 0; border-bottom: 1px solid rgba(255,255,255,.22); margin: 0 0 4px; padding: 6px 0 10px }
+.im-rail.up.shut .im-list { margin: 0; padding: 0 }
+.im-rail.up.shut .im-list button { transform: translateY(26px) scale(.4) }
+/* colours panel: wall row and furniture row (furniture swatches show the matched set) */
+.im-bar button { min-width: 50px }
+.im-cols { position: absolute; z-index: 7; left: 12px; right: 12px; bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 82px); border-radius: 20px; padding: 12px 12px 10px; flex-direction: column; gap: 12px }
+body.imm .im-cols[hidden] { display: none }
+.im-cols .row { display: flex; flex-direction: column; gap: 7px }
+.im-cols .row > span { font-size: 11.5px; opacity: .8 }
+.im-cols .sw { display: flex; gap: 9px; overflow-x: auto; scrollbar-width: none; padding: 3px 2px; direction: ltr }
+.im-cols .sw::-webkit-scrollbar { display: none }
+.im-cols .sw button { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0; box-shadow: 0 0 0 1px rgba(255,255,255,.35) }
+.im-cols .sw button.orig { background: linear-gradient(135deg, rgba(255,255,255,.85) 45%, #b33 46%, #b33 54%, rgba(255,255,255,.85) 55%) }
+.im-cols .sw button[aria-pressed=true] { box-shadow: 0 0 0 2px rgba(20,20,22,.95), 0 0 0 3.5px #fff }
+body.imm.idle .im-cols { opacity: 0; pointer-events: none }
+
+/* colours, full screen: one slim strip, small dots that grow under the finger (dock) */
+.im-cols { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 8px 12px 8px; gap: 4px; border-radius: 18px; bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 80px); background: rgba(22,22,25,.30) }
+.im-cols .row { flex-direction: row; align-items: center; gap: 8px }
+.im-cols .row > span { font-size: 10.5px; width: 36px; flex: none; opacity: .75 }
+.im-cols .sw { overflow: visible; gap: 6px; padding: 4px 0; touch-action: none }
+.im-cols .sw button { width: 20px; height: 20px; transition: transform .16s ease-out; transform-origin: 50% 90%; position: relative }
+.im-cols .sw button[aria-pressed=true] { box-shadow: 0 0 0 1.5px rgba(20,20,22,.9), 0 0 0 3px #fff }
+/* colours, normal page: right under the picture, compact */
+#pal { gap: 2px; margin: 10px 0 4px }
+#pal > div { padding: 5px 2px 3px }
+#pal span { min-width: 0; width: 54px; font-size: 11px; font-weight: 600 }
+#pal > div:not(.mats) { gap: 6px; overflow: visible; touch-action: none }
+#pal > div:not(.mats) button { flex: 0 0 19px; height: 19px; transition: transform .16s ease-out; transform-origin: 50% 90%; position: relative }
+#pal > div:not(.mats) button[aria-pressed=true] { outline-width: 1.5px; outline-offset: 2px }
+#pal .mats { gap: 6px } #pal .mats button { flex: none; height: 26px; font-size: 12px; padding: 0 10px }
+/* fabric preview bubble while a chip is pressed */
+.chip-pop { position: fixed; z-index: 60; width: 76px; height: 76px; border-radius: 50%; background-size: cover; background-position: center; pointer-events: none; box-shadow: 0 0 0 2px #fff, 0 10px 28px rgba(0,0,0,.45); transform: translate(-50%, -50%) scale(.5); opacity: 0; transition: transform .2s cubic-bezier(.2,.9,.2,1.2), opacity .15s }
+.chip-pop.on { transform: translate(-50%, -50%) scale(1); opacity: 1 }
+.chip-pop::after { content: attr(data-code); position: absolute; left: 50%; bottom: -22px; transform: translateX(-50%); font: 600 10.5px/1 Montserrat, system-ui, sans-serif; color: #fff; background: rgba(22,22,25,.75); padding: 4px 7px; border-radius: 10px; white-space: nowrap; direction: ltr }
+@media (prefers-reduced-motion: reduce) { .chip-pop, .im-cols .sw button, #pal button { transition: none } }
+#pal span { white-space: nowrap; width: 58px } #pal .mats { scrollbar-width: none } #pal .mats::-webkit-scrollbar { display: none }
+.im-rail.shut .im-list { max-height: 0 !important }
+
+/* rooms: a dock of small thumbnails that grow and spread under the finger or mouse, with the room name above */
+.im-rooms { left: 50%; right: auto; inset-inline-start: auto; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); padding: 9px 11px 11px; gap: 6px; border-radius: 20px; overflow: visible; touch-action: none; background: rgba(22,22,25,.30); bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 80px) }
+.im-rooms button { width: 32px; opacity: 1; position: relative; transform-origin: 50% 100%; transition: transform .16s ease-out }
+.im-rooms.dock button { transition: transform .07s linear }
+.im-rooms img { width: 32px; height: 32px; border-radius: 9px; box-shadow: 0 0 0 1px rgba(255,255,255,.35), 0 3px 8px rgba(0,0,0,.3) }
+.im-rooms button[aria-pressed=true] img { box-shadow: 0 0 0 1.5px #fff, 0 3px 8px rgba(0,0,0,.3) }
+.im-rooms button[aria-pressed=true]::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #fff; opacity: .9 }
+@media (min-width: 700px) { .im-rooms { width: max-content; inset-inline-start: auto } .im-rooms button, .im-rooms img { width: 40px } .im-rooms img { height: 40px } }
+.dock-tip { position: fixed; z-index: 61; transform: translate(-50%, -100%) translateY(4px); opacity: 0; pointer-events: none; font: 600 11.5px/1 Almarai, Montserrat, system-ui, sans-serif; color: #fff; background: rgba(22,22,25,.78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding: 6px 10px; border-radius: 10px; white-space: nowrap; transition: opacity .12s, transform .12s }
+.dock-tip.on { opacity: 1; transform: translate(-50%, -100%) }
+@media (prefers-reduced-motion: reduce) { .im-rooms button, .dock-tip { transition: none } }
+
+.dock-tip, .chip-pop { z-index: 2147483000 }
+.im-rooms { gap: 5px; padding: 9px 10px 11px }
+.im-rooms button, .im-rooms img { width: 30px } .im-rooms img { height: 30px; border-radius: 8px }
 /* dark "glass" skin for the viewer page (2026-12-04). Only colours, radius and spacing: no structure changes. */
 :root { --ink: #F4F2EE; --body: #E6E4DF; --muted: #9B9A96; --line: rgba(255,255,255,.14); --surface: #1C1C1F; --bg: #111113; --r: 12px; --on: #111113; color-scheme: dark }
 html { background: #111113 }
@@ -369,10 +430,10 @@ void main(){
 }`;
   const FS_ROOM = `#version 300 es
 precision highp float;in vec2 q;out vec4 o;uniform sampler2D A,B,D,N;uniform vec4 crop;uniform vec2 lod,pxs;uniform float split,cmp,openA,openB,drop,tube,yours,gain,cx;
-uniform int nb,style;uniform mat3 H[4];uniform vec4 S[4],Z[4];uniform float VM[4];uniform vec3 front,back;uniform vec2 dims;uniform sampler2D CP,NP;uniform float rp;uniform vec3 nfr;uniform vec3 LT[6];uniform int nl;uniform sampler2D M,WM;uniform float tint,ba,night,wm;uniform vec3 wref;uniform vec3 tw,tf;uniform int sub;
+uniform int nb,style;uniform mat3 H[4];uniform vec4 S[4],Z[4];uniform float VM[4];uniform vec3 front,back;uniform vec2 dims;uniform sampler2D CP,NP;uniform float rp;uniform vec3 nfr;uniform vec3 LT[6];uniform int nl;uniform sampler2D M,WM;uniform float tint,ba,night,wm;uniform vec3 wref;uniform vec3 tw,tf,tf2,tf3;uniform int sub;
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}vec3 srgb(vec3 c){return pow(max(c,0.),vec3(1./2.2));}
 float aa(float e,float p){return clamp(e/p+.5,0.,1.);}
-vec3 wcol;vec3 tone(vec3 a,vec4 mk){if(tint>.5){if(wm>.5){float sh=clamp(dot(a,vec3(.3,.6,.1))/max(dot(wref,vec3(.3,.6,.1)),.02),0.,2.2);a=mix(a,wcol*mix(1.,sh,.85),mk.r);}a*=mix(vec3(1.),tw,mk.r)*mix(vec3(1.),tf,mk.g);}return a;}
+vec3 wcol;vec3 tone(vec3 a,vec4 mk){if(tint>.5){if(wm>.5){float sh=clamp(dot(a,vec3(.3,.6,.1))/max(dot(wref,vec3(.3,.6,.1)),.02),0.,2.2);a=mix(a,wcol*mix(1.,sh,.85),mk.r);}vec3 tF=tf*clamp(1.-mk.b*2.,0.,1.)+tf2*(1.-abs(mk.b*2.-1.))+tf3*clamp(mk.b*2.-1.,0.,1.);a*=mix(vec3(1.),tw,mk.r)*mix(vec3(1.),tF,mk.g);}return a;}
 bool sec;float lo;vec4 cloth(vec2 m){vec2 t=m/.8;vec4 a=textureLod(A,t,max(0.,lo+log2(float(textureSize(A,0).x)/1400.))),b=textureLod(B,t,max(0.,lo+log2(float(textureSize(B,0).x)/1400.)));return sec?b:a;}
 void main(){
   vec2 p=crop.xy+q*crop.zw; sec=cmp>.5&&q.x>split; float op=sec?openB:openA;
@@ -418,15 +479,15 @@ void main(){
     if(style!=2){vec2 f=vec2(max(max(-u,u-1.),0.)*wm,max(max(-tr-v,v-d),0.)*hm);shd=max(shd,exp(-dot(f,f)/.0012)*fr);}
     over=mix(over,k,m); cov=max(cov,m);
   }
-  vec3 nt=vec3(.46,.42,.40),ng=vec3(.012,.018,.04); vec3 nlit=vec3(1.); if(night>.5&&rp<.5){float L=dot(plate,vec3(.3,.6,.1)),gl=0.,core=0.;for(int i=0;i<6;i++){if(i>=nl)break;vec2 dl=(p-LT[i].xy)*vec2(1.77,1.);float rr=LT[i].z*LT[i].z,d2=dot(dl,dl);gl+=1.5*exp(-d2/(rr*26.))+.80*exp(-d2/(rr*240.));core+=exp(-d2/(rr*1.6));}gl=min(gl,2.1);vec3 warm=vec3(1.,.76,.48);nlit=vec3(.19,.172,.165)+warm*gl*.62;vec3 ins=c*nlit+plate*warm*(L*1.3*min(core,1.)+L*.10*min(gl,1.));vec2 gc=p*vec2(190.,107.),gf=fract(gc)-.5;float hs=fract(sin(dot(floor(gc),vec2(127.1,311.7)))*43758.5453),lt=step(.978,hs)*smoothstep(.42,.08,length(gf))*smoothstep(.40,.16,L)*smoothstep(.02,.10,L);vec3 outs=mix(vec3(.002,.003,.004),vec3(.009,.012,.020),pow(L,1.2))+lt*mix(vec3(1.,.70,.36),vec3(.8,.88,1.),step(.993,hs))*.6;c=mix(ins,outs,anyG);}else if(rp<.5)c*=mix(dim,1.,anyG); if(rp>.5)c=night>.5?pn2:mix(mix(plate,pc2,pow(drop,2.0)*(op>.5?.86:1.))*(1.-(op>.5?.04:.16)*drop),plate,anyO); vec3 rmp=c;
+  vec3 nt=vec3(.46,.42,.40),ng=vec3(.012,.018,.04); vec3 nlit=vec3(1.); if(night>.5&&rp<.5){float L=dot(plate,vec3(.3,.6,.1)),gl=0.,core=0.;for(int i=0;i<6;i++){if(i>=nl)break;vec2 dl=(p-LT[i].xy)*vec2(1.77,1.);float rr=LT[i].z*LT[i].z,d2=dot(dl,dl);gl+=1.5*exp(-d2/(rr*26.))+.80*exp(-d2/(rr*240.));core+=exp(-d2/(rr*1.6));}gl=min(gl,2.1);vec3 warm=vec3(1.,.76,.48);nlit=vec3(.19,.172,.165)+warm*gl*.62;vec3 ins=c*nlit+plate*warm*(L*1.3*min(core,1.)+L*.10*min(gl,1.));vec2 gc=p*vec2(190.,107.),gf=fract(gc)-.5;float hs=fract(sin(dot(floor(gc),vec2(127.1,311.7)))*43758.5453),lt=step(.978,hs)*smoothstep(.42,.08,length(gf))*smoothstep(.40,.16,L)*smoothstep(.02,.10,L);vec3 outs=mix(vec3(.002,.003,.004),vec3(.009,.012,.020),pow(L,1.2))+lt*mix(vec3(1.,.70,.36),vec3(.8,.88,1.),step(.993,hs))*.6;c=mix(ins,outs,anyG);}else if(rp<.5)c*=mix(dim,1.,anyG); if(rp>.5)c=night>.5?pn2:mix(mix(plate,pc2,smoothstep(0.,1.,drop)*(op>.5?.95:1.))*(1.-(op>.5?.04:.16)*drop),plate,anyO); vec3 rmp=c;
   if(yours<.5&&night<.5&&rp<.5){ // sun shafts: walk back from this point against the light and count how much open window it passes
-    vec2 sv=vec2(.026,.066); float jt=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453),sh=0.,tf=op>.5?.20:.02;
+    vec2 sv=vec2(.026,.066); float jt=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453),sh=0.,tf=op>.5?.07:.0;
     for(int j=0;j<4;j++){ if(j>=nb){break;}
       for(int n=0;n<10;n++){ vec2 pp=p-sv*(float(n)+jt); vec3 g=H[j]*vec3(pp,1.); if(g.z*S[j].z<=0.)continue; vec2 e=g.xy/g.z;
         float inx=smoothstep(0.,.03,e.x)*smoothstep(1.,.97,e.x)*step(0.,e.y)*step(e.y,1.); sh+=inx*mix(tf,1.,smoothstep(dd[j]-.01,dd[j]+.01,e.y))*pow(1.-float(n)/10.,1.4); } }
-    float pc=dot(p,vec2(sv.y,-sv.x))*17.; float ray=.42+.58*sin(pc*61.)*sin(pc*23.+1.7); sh=min(sh*.55,1.)*ray*(1.-anyG);
-    vec3 sun=vec3(1.,.93,.80); c=c*(1.+1.55*sh*sun)+.20*sh*sun; }
-  c*=1.-.20*shd*(1.-.55*anyG); c=mix(c,over*(night>.5&&rp<.5?mix(nlit,vec3(dot(nlit,vec3(.3333))),.55)*1.25:vec3(1.)),cov); c=mix(c,rp>.5?(night>.5?pn2:mix(plate,pc2,pow(drop,2.0)*(op>.5?.86:1.))*(1.-(op>.5?.04:.16)*drop)):plate*(night>.5?nt:vec3(dim)),texture(N,p).r*(1.-yours)); if(ba>.5&&q.x<split)c=night>.5?(rp>.5?pn2:mix(plate*vec3(.50,.42,.34),ng*.5,anyG)):plate; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)c=vec3(.896);
+    float pc=dot(p,vec2(sv.y,-sv.x))*17.; float ray=.80+.12*sin(pc*7.+1.3)+.08*sin(pc*19.+.4); sh=pow(min(sh*.6,1.),.85)*ray*(1.-anyG);
+    vec3 sun=vec3(1.,.91,.76); c=c*(1.+1.65*sh*sun)+.16*sh*sun; c*=1.-.10*smoothstep(.2,1.,drop); }
+  c*=1.-.20*shd*(1.-.55*anyG); c=mix(c,over*(night>.5&&rp<.5?mix(nlit,vec3(dot(nlit,vec3(.3333))),.55)*1.25:vec3(1.)),cov); c=mix(c,rp>.5?(night>.5?pn2:mix(plate,pc2,smoothstep(0.,1.,drop)*(op>.5?.95:1.))*(1.-(op>.5?.04:.16)*drop)):plate*(night>.5?nt:vec3(dim)),texture(N,p).r*(1.-yours)); if(ba>.5&&q.x<split)c=night>.5?(rp>.5?pn2:mix(plate*vec3(.50,.42,.34),ng*.5,anyG)):plate; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)c=vec3(.896);
   o=vec4(srgb(c),1.);
 }`;
   let PM, PR, tex = {}, plates = {};
@@ -465,7 +526,7 @@ void main(){
     [[getTex(cur, 'room'), 'A'], [getTex(b, 'room'), 'B'], [y ? own.tx : r.img.ready ? r.img : r.pre, 'D'], [y ? plates.zero : r.msk, 'N']].forEach(([x, n], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x.tx); gl.uniform1i(u[n], i); });
     { const tn = !y && tints[r.id], wmt = tn && wallMat && tn.wall, wc = tn && wallCol && tn.wall, fc = tn && furnCol && tn.furn; if ((wc || fc || wmt) && !r.mk) { r.mk = texture('rooms/' + r.id + '_m.png'); r.mk.after = () => { dirty = true; }; } const mt = wmt ? (mats[wallMat] ||= Object.assign(texture('rooms/wall_' + wallMat + '.jpg'), { after: () => { dirty = true; } })) : null; const on = !!((wc || fc || wmt) && r.mk.ready);
       const gain = (hex, ref) => [1, 3, 5].map((i, n) => Math.max(.05, (Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 2.2) / Math.max(ref[n], .01)))).map((v, i, a) => v * Math.min(1, 3.6 / Math.max(...a)));
-      gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, (on ? r.mk : plates.zero).tx); gl.uniform1i(u.M, 4); gl.uniform1f(u.tint, on ? 1 : 0); gl.uniform3fv(u.tw, on && wc ? (wmt ? gain(wallCol, MATMEAN[wallMat]).map((v, i) => Math.min(14, Math.pow(parseInt(wallCol.slice(1 + i * 2, 3 + i * 2), 16) / 255, 2.2) / MATMEAN[wallMat][i])) : gain(wallCol, tn.wall)) : [1, 1, 1]); gl.uniform3fv(u.tf, on && fc ? gain(furnCol, tn.furn) : [1, 1, 1]); const mo = !!(on && mt && mt.ready); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, (mo ? mt : plates.zero).tx); if (u.WM) { gl.uniform1i(u.WM, 5); gl.uniform1f(u.wm, mo ? 1 : 0); gl.uniform3fv(u.wref, mo ? tn.wall : [1, 1, 1]); } }
+      gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, (on ? r.mk : plates.zero).tx); gl.uniform1i(u.M, 4); gl.uniform1f(u.tint, on ? 1 : 0); gl.uniform3fv(u.tw, on && wc ? (wmt ? gain(wallCol, MATMEAN[wallMat]).map((v, i) => Math.min(14, Math.pow(parseInt(wallCol.slice(1 + i * 2, 3 + i * 2), 16) / 255, 2.2) / MATMEAN[wallMat][i])) : gain(wallCol, tn.wall)) : [1, 1, 1]); gl.uniform3fv(u.tf, on && fc ? gain(furnCol, tn.furn1 || tn.furn) : [1, 1, 1]); if (u.tf2) { const sc = on && fc ? (FSCH[furnCol] || [furnCol, furnCol]) : null; gl.uniform3fv(u.tf2, sc ? gain(sc[0], tn.furn2 || tn.furn) : [1, 1, 1]); gl.uniform3fv(u.tf3, sc ? gain(sc[1], tn.furn3 || tn.furn) : [1, 1, 1]); } const mo = !!(on && mt && mt.ready); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, (mo ? mt : plates.zero).tx); if (u.WM) { gl.uniform1i(u.WM, 5); gl.uniform1f(u.wm, mo ? 1 : 0); gl.uniform3fv(u.wref, mo ? tn.wall : [1, 1, 1]); } }
     { const cpOn = !y && r.rp && r[night ? 'np' : 'cp'] && r[night ? 'np' : 'cp'].ready; [['CP', r && r.cp], ['NP', r && r.np]].forEach(([n, x], i) => { gl.activeTexture(gl.TEXTURE6 + i); gl.bindTexture(gl.TEXTURE_2D, (cpOn && x && x.ready ? x : plates.zero).tx); if (u[n]) gl.uniform1i(u[n], 6 + i); }); if (u.rp) gl.uniform1f(u.rp, cpOn ? 1 : 0); if (u.nfr) gl.uniform3fv(u.nfr, (r && r.light && r.light.night) || [.2, .18, .16]); }
     const bl = y ? [{ q: own.quad, size: null }] : r.blinds.map((x) => ({ ...x, q: x.quad.map(([a, c]) => [a / r.w, c / r.h]) }));
     const Hs = [], Ss = [], Zs = [], Vs = [];
@@ -506,6 +567,7 @@ void main(){
   /* Finds the window (glass + any blind already on it) in the photo and puts the four points on its corners. The model runs on the device; the photo is not sent anywhere. */
   let ba = false, side = 'b', night = false, favs = []; try { favs = JSON.parse(localStorage.getItem('venecia-favs') || '[]'); } catch (e) {}
   const TYPES = [['roller', 'رول', 'Roller', 'roller'], ['roman', 'رومان', 'Roman', 'roman'], ['zebra', 'زيبرا', 'Zebra', 'roller', 1], ['sunscreen', 'صن سكرين', 'Sunscreen', 'roller'], ['sunlight', 'صن لايت', 'Sunlight', 'roller'], ['blackout', 'بلاك أوت', 'Blackout', 'roller'], ['wooden', 'خشب', 'Wooden', 'roller', 2], ['dream', 'دريم', 'Dream'], ['bamboo', 'بامبو', 'Bamboo'], ['vertical', 'رأسية', 'Vertical', 'vertical'], ['zip', 'زيب سكرين', 'Zipscreen']]; let btype = TYPES[0];
+  const FSCH = { '#EEE8DB': ['#CDBBA1', '#8C6E54'], '#CDBBA1': ['#EEE8DB', '#7D8363'], '#A3A29E': ['#D8D2C6', '#44536A'], '#55565A': ['#B9B2A6', '#B8745B'], '#7D8363': ['#E4DCCB', '#CDBBA1'], '#44536A': ['#CDBBA1', '#E8E2D6'], '#B8745B': ['#E9E1D3', '#6C4F3B'], '#6C4F3B': ['#D9CDB8', '#7D8363'], '#8E3B46': ['#D8CFC2', '#A3A29E'] };
   let tints = {}, wallCol = null, furnCol = null, wallMat = null; const MATMEAN = { marble: [.636, .629, .608], wood: [.0544, .0291, .0224], stone: [.801, .697, .573], plaster: [.444, .408, .369] }, mats = {}, MATS = ['plaster', 'marble', 'stone', 'wood'], WALLS = ['#F2F0EA', '#E6DCCB', '#D2CBBF', '#BFC6B4', '#B8C5CE', '#E3CBC0', '#D9C4A1', '#8C8A86', '#5B5C5E'], FURNS = ['#EEE8DB', '#CDBBA1', '#A3A29E', '#55565A', '#7D8363', '#44536A', '#B8745B', '#6C4F3B', '#8E3B46'];
   let segm = null, fitJob = 0, cam = null; const canLive = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext);
   const seg = () => { segm ||= import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2').then((m) => m.pipeline('image-segmentation', 'Xenova/segformer-b0-finetuned-ade-512-512')); segm.catch(() => { segm = null; }); return segm; };
@@ -808,8 +870,8 @@ void main(){
     if (isRoom()) {
       if (view === 'yours' && !own.tx) return;
       if (pts.size === 2) { const a = [...pts.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); const mx = ((a[0][0] + a[1][0]) / 2 - r.left) / r.width, my = ((a[0][1] + a[1][1]) / 2 - r.top) / r.height; if (dist) { zoomRoom(d / dist, [mx, my]); crop = cropOf(st.clientWidth, st.clientHeight); } if (mids) { rv.x -= (mx - mids[0]) * crop[2]; rv.y -= (my - mids[1]) * crop[3]; crop = cropOf(st.clientWidth, st.clientHeight); } mids = [mx, my]; dist = d; gm = 'pan'; }
-      else if (pts.size === 1) { if (!gm) { gacc[0] += dx; gacc[1] += dy; if (Math.hypot(gacc[0], gacc[1]) > 7) gm = Math.abs(gacc[0]) > Math.abs(gacc[1]) * 1.2 || (rv.z > 1.15 && !inBlind(x, y)) ? 'pan' : 'blind'; }
-        if (gm === 'pan') { rv.x -= dx / r.width * crop[2]; if (rv.z > 1.05) rv.y -= dy / r.height * crop[3]; } else if (gm === 'blind') { dropTo = null; setDrop(drop + dy / r.height * crop[3] * 2.2); } }
+      else if (pts.size === 1) { if (!gm) { gacc[0] += dx; gacc[1] += dy; if (Math.hypot(gacc[0], gacc[1]) > 7) { const p0 = downP ? [(downP[0] - r.left) / r.width, (downP[1] - r.top) / r.height] : [x, y]; gm = Math.abs(gacc[0]) > Math.abs(gacc[1]) * 1.2 || !inBlind(p0[0], p0[1]) ? 'pan' : 'blind'; } }
+        if (gm === 'pan') { rv.x -= dx / r.width * crop[2]; const want = rv.y - dy / r.height * crop[3]; rv.y = want; crop = cropOf(st.clientWidth, st.clientHeight); dirty = true; const left = (want - rv.y) / crop[3] * r.height; if (Math.abs(left) > .5 && !st.classList.contains('full')) scrollBy(0, left); } else if (gm === 'blind') { dropTo = null; setDrop(drop + dy / r.height * crop[3] * 2.2); } }
     }
     else if (pts.size === 2) { const a = [...pts.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (dist) setZoom(zoom * d / dist); dist = d; }
     else { pan = [pan[0] - dx / r.height / zoom, pan[1] - dy / r.height / zoom]; clampPan(); if (e.pointerType !== 'mouse') light = [x, y]; }
@@ -839,8 +901,8 @@ void main(){
     } catch (e) { console.error(e); PM = null; }
   }
   const fromHash = () => { const f = data.find((x) => '#' + x.code === location.hash); if (f) { cur = f; render(); } else if (location.hash === '#room') $('v-room').click(); else if (location.hash === '#your-home') $('v-yours').click(); else if (location.hash === '#catalogue') $('v-book').click(); else if (location.hash === '#wall') $('v-wall').click(); else if (location.hash === '#film') $('v-film').click(); else if (!location.hash && !fromHash.done && !new URLSearchParams(location.search).get('s')) $('v-room').click(); fromHash.done = 1; };
-  window.__v = { get cur() { return cur; }, get room() { return room; }, get crop() { return crop; }, get view() { return view; }, get drop() { return drop; }, get data() { return data; }, get favs() { return favs; }, get lang() { return lang; }, get rooms() { return rooms; }, get night() { return night; }, get style() { return style; },
-    pick, togFav, inBlind, focusWin: () => { if (!isRoom() || view === 'yours') return; const m = midWin(); rvTo = { z: 1, x: m[0], y: room.fy ?? .5 }; dirty = true; }, redraw: () => { dirty = true; }, goView: (v) => { goView(v); render(); }, toggleNight: () => { night = !night; dirty = true; render(); }, setRoom: (r) => { room = sel = r; enterRoom(); render(); },
+  window.__v = { get cur() { return cur; }, get room() { return room; }, get crop() { return crop; }, get view() { return view; }, get drop() { return drop; }, setDrop: (v) => { setDrop(v); dropTo = null; dirty = true; }, get data() { return data; }, get favs() { return favs; }, get lang() { return lang; }, get rooms() { return rooms; }, get night() { return night; }, get style() { return style; }, get wallCol() { return wallCol; }, get furnCol() { return furnCol; }, get tintOk() { return !!(room && tints[room.id]); }, WALLS, FURNS, FSCH,
+    pick, togFav, inBlind, focusWin: () => { if (!isRoom() || view === 'yours') return; const m = midWin(); rvTo = { z: document.body.classList.contains('imm') ? 1.12 : 1, x: m[0], y: room.fy ?? .5 }; dirty = true; }, redraw: () => { dirty = true; }, goView: (v) => { goView(v); render(); }, toggleNight: () => { night = !night; dirty = true; render(); }, setRoom: (r) => { room = sel = r; enterRoom(); render(); },
     inCart: () => inCart(cur.code, btype[0]), addCart: () => { addCart(cur.code, btype[0]); render(); }, onRender: null };
   addEventListener('hashchange', fromHash);
   render();
@@ -860,7 +922,7 @@ void main(){
   const ar = () => V.lang === 'ar';
   const S = {
     full: ['ملء الشاشة', 'Full screen'], back: ['رجوع', 'Back'], room: ['الغرفة', 'Room'], home: ['الرئيسية', 'Home'],
-    fav: ['مفضلة', 'Favourite'], add: ['أضف للطلب', 'Add to order'], weave: ['عاين الخامة', 'Inspect weave'], night: ['ليل', 'Night'], day: ['نهار', 'Day'], rooms: ['الغرف', 'Rooms'],
+    fav: ['مفضلة', 'Favourite'], add: ['أضف للطلب', 'Add to order'], weave: ['عاين الخامة', 'Inspect weave'], night: ['ليل', 'Night'], day: ['نهار', 'Day'], rooms: ['الغرف', 'Rooms'], colors: ['الألوان', 'Colours'], wallS: ['الحيطة', 'Walls'], furnS: ['الفرش', 'Furniture'], wallC: ['ألوان الحيطة', 'Wall colours'], furnC: ['ألوان الفرش', 'Furniture colours'], orig: ['الأصلي', 'Original'],
     favOn: ['أُضيف للمفضلة', 'Added to favourites'], favOff: ['حُذف من المفضلة', 'Removed from favourites'], added: ['أُضيف للطلب', 'Added to your order'], inOrder: ['في الطلب ✓', 'In your order ✓'],
     hold: ['اضغط مطوّلًا على الستارة لترى النسيج', 'Press and hold the blind to see the weave'],
     front: ['ضوء أمامي', 'Front light'], backl: ['ضوء خلفي', 'Back light'], approx: ['محاكاة تقريبية للضوء', 'Approximate light simulation'],
@@ -881,6 +943,7 @@ void main(){
     moon: '<svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/></svg>',
     rooms: '<svg viewBox="0 0 24 24"><path d="M4 5h7v7H4zM13 5h7v4h-7zM13 11h7v8h-7zM4 14h7v5H4z"/></svg>',
     prev: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+    palette: '<svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16c1.2 0 1.6-.9 1.3-1.8-.4-1 .2-2.2 1.4-2.2H17a3 3 0 0 0 3-3c0-5-3.6-9-8-9z"/><circle cx="8" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/></svg>',
   };
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (tag === 'button') e.type = 'button'; return e; };
   const stop = (e) => e.stopPropagation();
@@ -905,33 +968,42 @@ void main(){
   // fabric palette: gathered into one button (the chosen cloth on a small stack); a tap spreads it, a choice or a tap elsewhere gathers it again
   const rail = el('div', 'im im-rail glass shut'), head = el('button', 'im-head'), list = el('div', 'im-list'); head.innerHTML = '<s></s><s></s><b></b>'; rail.append(head, list); st.append(rail);
   let shutT = 0; const spread = (on) => { clearTimeout(shutT); rail.classList.toggle('shut', !on); head.setAttribute('aria-expanded', on); if (on) { const p = list.querySelector('[aria-pressed=true]'); if (p) list.scrollTop = Math.max(0, p.offsetTop - list.clientHeight / 2); } };
-  head.onclick = () => spread(rail.classList.contains('shut')); st.addEventListener('pointerdown', (e) => { if (!rail.contains(e.target)) spread(false); }, true);
+  let moved = false, hd = null; const RK = 'venecia-rail';
+  const railAt = (cx, cy) => { const W = st.clientWidth, H = st.clientHeight; cx = Math.max(34, Math.min(W - 34, cx)); cy = Math.max(70, Math.min(H - 110, cy)); const up = cy > H * .55; rail.classList.toggle('up', up); rail.style.insetInlineEnd = 'auto'; rail.style.right = 'auto'; rail.style.left = (cx - 28) + 'px'; if (up) { rail.style.top = 'auto'; rail.style.bottom = (H - cy - 28) + 'px'; list.style.maxHeight = Math.max(120, cy - 150) + 'px'; } else { rail.style.bottom = 'auto'; rail.style.top = (cy - 28) + 'px'; list.style.maxHeight = Math.max(120, H - cy - 150) + 'px'; } return [cx / W, cy / H]; };
+  const restore = () => { try { const p = JSON.parse(localStorage.getItem(RK)); if (p && lvl === 1) railAt(p[0] * st.clientWidth, p[1] * st.clientHeight); } catch (_) {} }; addEventListener('resize', restore);
+  head.addEventListener('pointerdown', (e) => { moved = false; hd = [e.clientX, e.clientY]; try { head.setPointerCapture(e.pointerId); } catch (_) {} });
+  head.addEventListener('pointermove', (e) => { if (!hd) return; if (!moved && Math.hypot(e.clientX - hd[0], e.clientY - hd[1]) < 8) return; if (!moved) { moved = true; spread(false); rail.classList.add('drag'); } const r = st.getBoundingClientRect(); railAt(e.clientX - r.left, e.clientY - r.top); });
+  const endDrag = (e) => { if (!hd) return; hd = null; rail.classList.remove('drag'); if (moved) { const r = st.getBoundingClientRect(); try { localStorage.setItem(RK, JSON.stringify(railAt(e.clientX - r.left, e.clientY - r.top))); } catch (_) {} } };
+  head.addEventListener('pointerup', endDrag); head.addEventListener('pointercancel', endDrag);
+  head.onclick = () => { if (moved) { moved = false; return; } spread(rail.classList.contains('shut')); }; st.addEventListener('pointerdown', (e) => { if (!rail.contains(e.target)) spread(false); }, true);
   const bar = el('div', 'im im-bar glass'); st.append(bar);
   const roomsBox = el('div', 'im im-rooms glass'); roomsBox.hidden = true; st.append(roomsBox);
   const mk = (ic, k) => { const b = el('button', '', IC[ic] + '<span></span>'); b.dataset.k = k; bar.append(b); return b; };
-  const bFav = mk('heart', 'fav'), bAdd = mk('bag', 'add'), bWeave = mk('lens', 'weave'), bNight = mk('moon', 'night'), bRooms = mk('rooms', 'rooms');
+  const bFav = mk('heart', 'fav'), bAdd = mk('bag', 'add'), bWeave = mk('lens', 'weave'), bNight = mk('moon', 'night'), bRooms = mk('rooms', 'rooms'), bCols = mk('palette', 'colors');
+  const colsBox = el('div', 'im im-cols glass'); colsBox.hidden = true; st.append(colsBox);
   const dots = ['bracket', 'cloth', 'rail'].map((k) => { const d = el('button', 'im im-dot'); d.dataset.k = k; st.append(d); return d; });
   const lens = el('div', 'im-lens', '<span class="glass"></span>'); document.body.append(lens);
   const toastE = el('div', 'im-toast glass'); document.body.append(toastE);
   let toastT = 0; const toast = (m, ms = 1800) => { toastE.textContent = m; toastE.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastE.classList.remove('on'), ms); };
-  for (const e of [go, top, rail, bar, roomsBox, ...dots]) for (const ev of ['pointerdown', 'pointerup', 'click', 'dblclick']) e.addEventListener(ev, stop);
+  for (const e of [go, top, rail, bar, roomsBox, colsBox, ...dots]) for (const ev of ['pointerdown', 'pointerup', 'click', 'dblclick']) e.addEventListener(ev, stop);
 
-  let idleT = 0; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); if (lvl === 1) idleT = setTimeout(() => { if (lvl === 1 && roomsBox.hidden) document.body.classList.add('idle'); }, 7000); };
+  let idleT = 0; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); if (lvl === 1) idleT = setTimeout(() => { if (lvl === 1 && roomsBox.hidden && colsBox.hidden) document.body.classList.add('idle'); }, 4500); };
   document.addEventListener('pointerdown', wake, true);
 
   function enter() {
     if (lvl) return; if (V.view !== 'room' && V.view !== 'wall') V.goView('room');
-    lvl = 1; up(); st.classList.add('full'); document.body.classList.add('imm'); document.documentElement.style.overflow = 'hidden'; V.redraw(); V.focusWin(); paint(); wake();
+    lvl = 1; up(); st.classList.add('full'); document.body.classList.add('imm'); document.documentElement.style.overflow = 'hidden'; V.redraw(); V.focusWin(); paint(); wake(); setTimeout(restore, 80);
     let seen = false; try { seen = sessionStorage.getItem('venecia-hold') === '1'; sessionStorage.setItem('venecia-hold', '1'); } catch (e) {}
     if (!seen) setTimeout(() => { if (lvl === 1) toast(s('hold'), 3800); }, 900);
   }
-  function leave() { st.classList.remove('full'); document.body.classList.remove('imm', 'idle'); document.documentElement.style.overflow = ''; roomsBox.hidden = true; lens.style.display = 'none'; V.redraw(); }
+  function leave() { st.classList.remove('full'); document.body.classList.remove('imm', 'idle'); document.documentElement.style.overflow = ''; roomsBox.hidden = true; colsBox.hidden = true; lens.style.display = 'none'; V.focusWin(); V.redraw(); }
   go.onclick = enter; bBack.onclick = back; bHome.onclick = home;
 
   const doFav = () => { const was = V.favs.includes(V.cur.code); V.togFav(V.cur.code); toast(s(was ? 'favOff' : 'favOn')); };
   const doAdd = () => { if (V.inCart()) toast(s('inOrder')); else { V.addCart(); toast(s('added')); } paint(); };
   bFav.onclick = doFav; bAdd.onclick = doAdd; bWeave.onclick = () => openWeave(); bNight.onclick = () => V.toggleNight();
-  bRooms.onclick = () => { if (V.view !== 'room') V.goView('room'); roomsBox.hidden = !roomsBox.hidden; paint(); };
+  bRooms.onclick = () => { if (V.view !== 'room') V.goView('room'); roomsBox.hidden = !roomsBox.hidden; colsBox.hidden = true; paint(); };
+  bCols.onclick = () => { colsBox.hidden = !colsBox.hidden; roomsBox.hidden = true; paint(); };
 
   function paint() {
     const c = V.cur; if (!c) return;
@@ -940,9 +1012,10 @@ void main(){
     code.innerHTML = '<b></b><span></span>'; code.firstChild.textContent = c.code; code.lastChild.textContent = s(c.open ? 'open' : 'closed');
     const fav = V.favs.includes(c.code);
     for (const b of bar.children) b.lastChild.textContent = s(b.dataset.k === 'night' ? (V.night ? 'day' : 'night') : b.dataset.k);
-    bFav.setAttribute('aria-pressed', fav); bAdd.classList.toggle('on', V.inCart()); bNight.classList.toggle('on', V.night); bRooms.classList.toggle('on', !roomsBox.hidden);
+    bFav.setAttribute('aria-pressed', fav); bAdd.classList.toggle('on', V.inCart()); bNight.classList.toggle('on', V.night); bRooms.classList.toggle('on', !roomsBox.hidden); bCols.classList.toggle('on', !colsBox.hidden); bCols.hidden = !V.tintOk; if (!V.tintOk) colsBox.hidden = true;
+    if (!colsBox.hidden) colsBox.replaceChildren(...[['wallC', V.WALLS, V.wallCol, (c) => window.__tint(c, V.furnCol)], ['furnC', V.FURNS, V.furnCol, (c) => window.__tint(V.wallCol, c)]].map(([k, list, now, set]) => { const row = el('div', 'row'), lab = el('span'); lab.textContent = s(k === 'wallC' ? 'wallS' : 'furnS'); const sw = el('div', 'sw'); sw.append(...[null, ...list].map((c) => { const b = el('button'); if (c) { const p = k === 'furnC' && V.FSCH[c]; b.style.background = p ? 'conic-gradient(' + c + ' 0 50%, ' + p[0] + ' 50% 80%, ' + p[1] + ' 80% 100%)' : c; } else b.className = 'orig'; b.setAttribute('aria-label', c || s('orig')); b.setAttribute('aria-pressed', c === now); b.onclick = () => { set(c); paint(); }; return b; })); row.append(lab, sw); return row; }));
     let last = null, n = 0; head.querySelector('b').style.backgroundImage = 'url(tex/' + c.code + '-chip.jpg)'; head.setAttribute('aria-label', (V.lang === 'en' ? 'Fabrics, now ' : 'الأقمشة، الحالي ') + c.code); list.replaceChildren(...V.data.flatMap((f) => { const b = el('button'); b.style.setProperty('--i', n++); b.style.backgroundImage = 'url(tex/' + f.code + '-chip.jpg)'; b.setAttribute('aria-label', f.code); b.setAttribute('aria-pressed', f === c); b.onclick = () => { V.pick(f); clearTimeout(shutT); shutT = setTimeout(() => spread(false), 1400); }; const out = last && last !== f.collection ? [el('i'), b] : [b]; last = f.collection; return out; }));
-    roomsBox.replaceChildren(...V.rooms.map((r) => { const b = el('button'), i = el('img'); i.src = 'rooms/' + r.id + '_t.jpg'; i.alt = ''; b.append(i, r[V.lang]); b.setAttribute('aria-pressed', r === V.room); b.onclick = () => { V.setRoom(r); V.focusWin(); roomsBox.hidden = true; paint(); }; return b; }));
+    roomsBox.replaceChildren(...V.rooms.map((r) => { const b = el('button'), i = el('img'); i.src = 'rooms/' + r.id + '_t.jpg'; i.alt = ''; i.draggable = false; b.append(i); b.setAttribute('aria-label', r[V.lang]); b.setAttribute('aria-pressed', r === V.room); b.onclick = () => { V.setRoom(r); V.focusWin(); roomsBox.hidden = true; paint(); }; return b; }));
     if (over) over.paint();
   }
   V.onRender = paint;
@@ -1000,6 +1073,26 @@ void main(){
   }
 
   const PARTS = ['bracket', 'roll', 'rail'];
+  // close-up picture you can move around: one finger drags, two fingers or the wheel zoom, double tap goes in / back
+  function panZoom(img, root) {
+    let z = 1, px = 0, py = 0, dist = 0, tap = 0, base = 1; const pts = new Map();
+    img.style.cssText = 'inset:auto;left:50%;top:50%;width:auto;height:auto;max-width:none;object-fit:fill;transform-origin:50% 50%;touch-action:none;will-change:transform;cursor:grab';
+    const fit = () => { const w = img.naturalWidth, h = img.naturalHeight; if (!w) return; base = Math.max(innerWidth / w, innerHeight / h); img.style.width = w * base + 'px'; img.style.height = h * base + 'px'; };
+    const put = (soft) => { const w = img.naturalWidth * base * z, h = img.naturalHeight * base * z, mx = Math.max(0, (w - innerWidth) / 2), my = Math.max(0, (h - innerHeight) / 2);
+      px = Math.max(-mx, Math.min(mx, px)); py = Math.max(-my, Math.min(my, py)); img.style.transition = soft ? 'transform .35s cubic-bezier(.2,.9,.2,1)' : 'none';
+      img.style.transform = 'translate(-50%,-50%) translate(' + px + 'px,' + py + 'px) scale(' + z + ')'; };
+    const zoomAt = (f, cx, cy, soft) => { const nz = Math.max(1, Math.min(4, z * f)), k = nz / z, ox = cx - innerWidth / 2, oy = cy - innerHeight / 2; px = ox - (ox - px) * k; py = oy - (oy - py) * k; z = nz; put(soft); };
+    img.addEventListener('load', () => { z = 1; px = py = 0; fit(); put(); });
+    addEventListener('resize', () => { fit(); put(); });
+    root.addEventListener('wheel', (e) => { if (e.target !== img) return; e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.12 : .89, e.clientX, e.clientY); }, { passive: false });
+    img.addEventListener('pointerdown', (e) => { e.preventDefault(); pts.set(e.pointerId, [e.clientX, e.clientY]); dist = 0; try { img.setPointerCapture(e.pointerId); } catch (_) {}
+      const n = performance.now(); if (pts.size === 1 && n - tap < 320) { if (z > 1.5) { z = 1; px = py = 0; put(true); } else zoomAt(2.5 / z, e.clientX, e.clientY, true); tap = 0; } else tap = n; });
+    img.addEventListener('pointermove', (e) => { const o = pts.get(e.pointerId); if (!o) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 1) { px += e.clientX - o[0]; py += e.clientY - o[1]; put(); }
+      else if (pts.size === 2) { const a = [...pts.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (dist) zoomAt(d / dist, (a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2); dist = d; } });
+    for (const k of ['pointerup', 'pointercancel']) img.addEventListener(k, (e) => { pts.delete(e.pointerId); dist = 0; });
+    img.draggable = false;
+  }
   function openPart(k) {
     if (lvl !== 1) return; lvl = 2; up(); let i = Math.max(0, PARTS.indexOf(k));
     const root = el('div', 'ov on'), img = el('img', 'pimg'), shade = el('div', 'shade'), card = el('div', 'card glass');
@@ -1007,7 +1100,7 @@ void main(){
     const nx = el('button', 'glass roundb', IC.arr), pv = el('button', 'glass roundb', IC.prev); head.lastChild.append(pv, nx);
     const step = (d) => { i = (i + d + PARTS.length) % PARTS.length; over.paint(); }; nx.onclick = () => step(1); pv.onclick = () => step(-1);
     desc.style.cssText = 'display:block;margin-top:8px;line-height:1.7;font-size:13px'; img.alt = '';
-    card.append(head, desc, chips, act); root.append(img, shade, ovTop(s('room')), card); document.body.append(root);
+    card.append(head, desc, chips, act); root.append(img, shade, ovTop(s('room')), card); document.body.append(root); panZoom(img, root); shade.style.pointerEvents = 'none';
     over = { root, paint: () => { const p = PARTS[i], c = V.cur; img.src = 'parts/' + c.code + '-' + p + '.jpg'; { const sm = head.querySelector('small'); sm.dir = 'ltr'; sm.style.cssText = 'display:block;text-align:start;letter-spacing:.08em'; sm.textContent = c.code + '  ·  0' + (i + 1) + ' / 0' + PARTS.length; } head.querySelector('h3').textContent = s(p); desc.textContent = s('d' + p[0].toUpperCase() + p.slice(1)); root.querySelector('.pillb span').textContent = s('room');
       chips.replaceChildren(...[...PARTS, 'cloth'].map((x) => { const b = el('button'); b.textContent = s(x); b.setAttribute('aria-pressed', x === p); b.onclick = () => { if (x === 'cloth') { closeOver(); lvl = 1; history.replaceState({ lv: 1 }, '', location.hash); openWeaveSame(); } else { i = PARTS.indexOf(x); over.paint(); } }; return b; })); act.paint(); } };
     over.paint();
@@ -1015,6 +1108,48 @@ void main(){
   // from a part to the weave without adding a history step: Back still returns to the room
   function openWeaveSame() { const u = up; lvl = 1; const h = history.pushState; history.pushState = () => {}; try { openWeave(); } finally { history.pushState = h; } }
   paint();
+})();
+
+(() => { // small colour dots that grow around the finger like a dock; fabric chips show a bigger preview while pressed
+  const V = window.__v, ROWS = '.im-cols .sw, #pal > div:not(.mats), .im-rooms';
+  const pal = document.getElementById('pal'), stg = document.getElementById('stage');
+  if (pal && stg) stg.after(pal); // colours sit right under the picture and its fabrics, not at the end of the page
+  // furniture dots outside full screen show the matched set too
+  const sets = () => { if (!pal || !V || !V.FSCH) return; for (const row of pal.children) { const sp = row.querySelector('span'); if (!sp || row.classList.contains('mats') || !/فرش|urn/.test(sp.textContent)) continue; for (const b of row.querySelectorAll('button:not(.orig)')) { const c = b.getAttribute('aria-label'), p = V.FSCH[c]; if (p && !b.dataset.set) { b.dataset.set = 1; b.style.background = 'conic-gradient(' + c + ' 0 50%, ' + p[0] + ' 50% 80%, ' + p[1] + ' 80% 100%)'; } } } };
+  if (pal) new MutationObserver(sets).observe(pal, { childList: true, subtree: true });
+  sets();
+  let box = null, moved = false, sx = 0;
+  const tip = document.createElement('div'); tip.className = 'dock-tip'; tip.setAttribute('aria-hidden', 'true'); document.body.append(tip);
+  const grow = (x) => { // magnify around x; the rooms dock also spreads its neighbours apart and names the room under the finger
+    const big = box.classList.contains('im-rooms'), its = [...box.querySelectorAll('button')].sort((a, b) => a.offsetLeft - b.offsetLeft), M = big ? .8 : .8, W = big ? 1.6 : 1.5;
+    let S = 0, best = null, bk = 1; const ks = its.map((b) => { const w = b.offsetWidth, c = b.offsetParent.getBoundingClientRect().left + b.offsetLeft - (b.offsetParent.scrollLeft || 0) + w / 2, d = (x - c) / (w * W), k = 1 + M * Math.exp(-d * d); S += w * (k - 1); if (k > bk) { bk = k; best = b; } return k; });
+    let acc = 0; const txs = its.map((b, i) => { const e = b.offsetWidth * (ks[i] - 1), tx = big ? .5 * (acc + e / 2 - S / 2) : 0; acc += e; return tx; });
+    if (big && its.length) { const o = box.getBoundingClientRect().left, f = its[0], l = its[its.length - 1], L = o + f.offsetLeft + txs[0] - f.offsetWidth * (ks[0] - 1) / 2, R = o + l.offsetLeft + l.offsetWidth + txs[txs.length - 1] + l.offsetWidth * (ks[ks.length - 1] - 1) / 2, sh = Math.max(0, 6 - L) - Math.max(0, R - (innerWidth - 6)); for (let i = 0; i < txs.length; i++) txs[i] += sh; }
+    its.forEach((b, i) => { const tx = txs[i]; b.style.transform = (tx ? 'translateX(' + tx.toFixed(1) + 'px) ' : '') + 'scale(' + ks[i].toFixed(3) + ')'; b.style.zIndex = ks[i] > 1.4 ? 2 : ''; });
+    if (big && best && bk > 1.45) { requestAnimationFrame(() => { const r = best.getBoundingClientRect(); tip.textContent = best.getAttribute('aria-label') || ''; tip.style.left = Math.max(70, Math.min(innerWidth - 70, r.left + r.width / 2)) + 'px'; tip.style.top = (r.top - 12) + 'px'; tip.classList.add('on'); }); } else tip.classList.remove('on');
+  };
+  const flat = () => { tip.classList.remove('on'); if (!box) return; for (const b of box.querySelectorAll('button')) { b.style.transform = ''; b.style.zIndex = ''; } box.classList.remove('dock'); box = null; };
+  const rowOf = (e) => e.target && e.target.closest ? e.target.closest(ROWS) : null;
+  document.addEventListener('pointerdown', (e) => { const r = rowOf(e); if (!r) return; flat(); box = r; moved = false; sx = e.clientX; box.classList.add('dock'); grow(e.clientX); }, true);
+  document.addEventListener('pointermove', (e) => {
+    const r = rowOf(e);
+    if (e.pointerType === 'mouse' && !e.buttons) { if (r && r !== box) { flat(); box = r; box.classList.add('dock'); } else if (!r && box) { flat(); return; } }
+    if (!box) return; if (Math.abs(e.clientX - sx) > 6) moved = true; grow(e.clientX);
+  }, true);
+  document.addEventListener('pointerup', (e) => { if (!box || e.pointerType === 'mouse') return; const was = box; flat(); if (moved) { const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest('button'); if (b && was.contains(b)) b.click(); } }, true);
+  document.addEventListener('pointercancel', flat, true);
+  // fabric preview bubble
+  const pop = document.createElement('div'); pop.className = 'chip-pop'; pop.setAttribute('aria-hidden', 'true'); document.body.append(pop);
+  let pt = 0;
+  const chipOf = (e) => e.target && e.target.closest ? e.target.closest('#pick .chip, .im-list button') : null;
+  const show = (b) => { const r = b.getBoundingClientRect(), img = b.querySelector('img'), side = b.closest('.im-list'); pop.style.backgroundImage = img ? 'url("' + img.src + '")' : b.style.backgroundImage; pop.dataset.code = (b.getAttribute('aria-label') || b.textContent || '').trim(); pop.style.left = (side ? (r.left < innerWidth / 2 ? r.right + 52 : r.left - 52) : Math.max(48, Math.min(innerWidth - 48, r.left + r.width / 2))) + 'px'; pop.style.top = (side ? r.top + r.height / 2 : r.top - 50) + 'px'; pop.classList.add('on'); };
+  const hide = () => { clearTimeout(pt); pop.classList.remove('on'); };
+  document.addEventListener('pointerdown', (e) => { const b = chipOf(e); if (!b) return; clearTimeout(pt); pt = setTimeout(() => show(b), 110); }, true);
+  document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const b = chipOf(e); if (b) show(b); }, true);
+  document.addEventListener('pointerout', (e) => { if (e.pointerType === 'mouse' && chipOf(e)) hide(); }, true);
+  document.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') setTimeout(hide, 380); }, true);
+  document.addEventListener('pointercancel', hide, true);
+  addEventListener('scroll', hide, true);
 })();
 </script>
 </body>
