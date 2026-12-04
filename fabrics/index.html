@@ -275,6 +275,60 @@ body.imm.idle .im-cols { opacity: 0; pointer-events: none }
 .dock-tip, .chip-pop { z-index: 2147483000 }
 .im-rooms { gap: 5px; padding: 9px 10px 11px }
 .im-rooms button, .im-rooms img { width: 30px } .im-rooms img { height: 30px; border-radius: 8px }
+
+/* ===== rows: centred, scroll sideways, the chosen item grows (layout, so scrolling stays right) ===== */
+.im-rooms, .im-cols { left: 8px; right: 8px; width: auto; max-width: none; transform: none; inset-inline-start: 8px }
+.im-rooms { flex-direction: row; align-items: flex-start; justify-content: safe center; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; scroll-snap-type: none; gap: 8px; padding: 10px 14px 28px; border-radius: 22px; scrollbar-width: none }
+.im-rooms::-webkit-scrollbar { display: none }
+.im-rooms button, .im-rooms img { width: 42px; transition: width .32s cubic-bezier(.2,.9,.2,1), height .32s cubic-bezier(.2,.9,.2,1), box-shadow .2s; transform: none !important }
+.im-rooms img { height: 42px; border-radius: 11px }
+.im-rooms button { position: relative; flex: none }
+.im-rooms button.near, .im-rooms button.near img { width: 50px } .im-rooms button.near img { height: 50px }
+.im-rooms button.focus, .im-rooms button.focus img { width: 68px } .im-rooms button.focus img { height: 68px; border-radius: 14px; box-shadow: 0 0 0 2px #fff, 0 8px 20px rgba(0,0,0,.4) }
+.im-rooms button[aria-pressed=true]::after { display: none }
+.im-rooms button.focus::before { content: attr(aria-label); position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: 10.5px; line-height: 1.2; white-space: nowrap; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6) }
+.im-rooms button.focus:not([aria-pressed=true])::before { content: attr(aria-label) " · " attr(data-go); font-weight: 600 }
+@media (hover: hover) { .im-rooms button:not(.focus):hover, .im-rooms button:not(.focus):hover img { width: 54px } .im-rooms button:not(.focus):hover img { height: 54px } }
+.dock-tip { display: none }
+/* colour rows */
+.im-cols { padding: 8px 12px; gap: 2px }
+.im-cols .row { min-width: 0 }
+.im-cols .sw { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; justify-content: safe center; align-items: center; touch-action: pan-x; padding: 5px 4px; gap: 7px; scrollbar-width: none }
+.im-cols .sw button, #pal > div:not(.mats) button { transform: none !important; transition: width .28s cubic-bezier(.2,.9,.2,1), height .28s cubic-bezier(.2,.9,.2,1), flex-basis .28s cubic-bezier(.2,.9,.2,1), box-shadow .2s }
+.im-cols .sw button { width: 22px; height: 22px; flex: none }
+.im-cols .sw button.near { width: 26px; height: 26px }
+.im-cols .sw button.focus { width: 32px; height: 32px }
+@media (hover: hover) { .im-cols .sw button:not(.focus):hover { width: 28px; height: 28px } }
+#pal > div:not(.mats) { overflow-x: auto; overflow-y: hidden; touch-action: pan-x; align-items: center; min-height: 40px; scrollbar-width: none }
+#pal > div:not(.mats)::-webkit-scrollbar, .im-cols .sw::-webkit-scrollbar { display: none }
+#pal > div:not(.mats) button { flex: 0 0 20px; height: 20px }
+#pal > div:not(.mats) button.near { flex-basis: 24px; height: 24px }
+#pal > div:not(.mats) button.focus { flex-basis: 30px; height: 30px }
+@media (hover: hover) { #pal > div:not(.mats) button:not(.focus):hover { flex-basis: 26px; height: 26px } }
+/* fabric rail: the chosen fabric a little bigger, neighbours a touch */
+.im-list button { transition: transform .5s cubic-bezier(.2,.9,.2,1), width .3s cubic-bezier(.2,.9,.2,1), height .3s cubic-bezier(.2,.9,.2,1), opacity .3s }
+.im-list button.near { width: 38px; height: 38px }
+.im-list button.focus { width: 44px; height: 44px }
+.im-list { padding-inline: 4px }
+
+/* normal page colours: one quiet button, opens the same glass bar as full screen */
+.pal-wrap { margin: 10px 0 4px }
+.pal-wrap:has(#pal[hidden]) { display: none }
+.pal-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 12px; border-radius: 19px; border: 1px solid rgba(255,255,255,.16); background: rgba(22,22,25,.6); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #fff; font: inherit; font-size: 13px; cursor: pointer }
+.pal-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6 }
+.pal-btn i { width: 7px; height: 7px; border-inline-end: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .3s; opacity: .7 }
+.pal-wrap.open .pal-btn i { transform: rotate(-135deg) translateY(-1px) }
+.pal-wrap #pal { display: grid; margin: 0; max-height: 0; opacity: 0; overflow: hidden; padding: 0 12px; border-radius: 18px; background: rgba(22,22,25,.6); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid transparent; transition: max-height .4s cubic-bezier(.2,.9,.2,1), opacity .3s, padding .3s, margin .3s }
+.pal-wrap.open #pal { max-height: 220px; opacity: 1; padding: 8px 12px; margin-top: 8px; border-color: rgba(255,255,255,.16) }
+.pal-wrap #pal > div { align-items: center; padding: 3px 0 }
+.pal-wrap #pal span { width: 44px; font-size: 10.5px; font-weight: 400; color: #fff; opacity: .75 }
+.pal-wrap #pal > div:not(.mats) button { flex-basis: 22px; height: 22px; border: 0; box-shadow: 0 0 0 1px rgba(255,255,255,.35) }
+.pal-wrap #pal > div:not(.mats) button.near { flex-basis: 26px; height: 26px }
+.pal-wrap #pal > div:not(.mats) button.focus { flex-basis: 32px; height: 32px }
+.pal-wrap #pal > div:not(.mats) button[aria-pressed=true] { outline: 0; box-shadow: 0 0 0 1.5px rgba(20,20,22,.9), 0 0 0 3px #fff }
+.pal-wrap #pal button.orig { background: linear-gradient(135deg, rgba(255,255,255,.85) 45%, #b33 46%, #b33 54%, rgba(255,255,255,.85) 55%) }
+.pal-wrap #pal .mats button { height: 24px; font-size: 11px; padding: 0 9px; background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.16) }
+.pal-wrap #pal .mats button[aria-pressed=true] { background: #fff; color: #141416 !important }
 /* dark "glass" skin for the viewer page (2026-12-04). Only colours, radius and spacing: no structure changes. */
 :root { --ink: #F4F2EE; --body: #E6E4DF; --muted: #9B9A96; --line: rgba(255,255,255,.14); --surface: #1C1C1F; --bg: #111113; --r: 12px; --on: #111113; color-scheme: dark }
 html { background: #111113 }
@@ -526,7 +580,7 @@ void main(){
     [[getTex(cur, 'room'), 'A'], [getTex(b, 'room'), 'B'], [y ? own.tx : r.img.ready ? r.img : r.pre, 'D'], [y ? plates.zero : r.msk, 'N']].forEach(([x, n], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x.tx); gl.uniform1i(u[n], i); });
     { const tn = !y && tints[r.id], wmt = tn && wallMat && tn.wall, wc = tn && wallCol && tn.wall, fc = tn && furnCol && tn.furn; if ((wc || fc || wmt) && !r.mk) { r.mk = texture('rooms/' + r.id + '_m.png'); r.mk.after = () => { dirty = true; }; } const mt = wmt ? (mats[wallMat] ||= Object.assign(texture('rooms/wall_' + wallMat + '.jpg'), { after: () => { dirty = true; } })) : null; const on = !!((wc || fc || wmt) && r.mk.ready);
       const gain = (hex, ref) => [1, 3, 5].map((i, n) => Math.max(.05, (Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 2.2) / Math.max(ref[n], .01)))).map((v, i, a) => v * Math.min(1, 3.6 / Math.max(...a)));
-      gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, (on ? r.mk : plates.zero).tx); gl.uniform1i(u.M, 4); gl.uniform1f(u.tint, on ? 1 : 0); gl.uniform3fv(u.tw, on && wc ? (wmt ? gain(wallCol, MATMEAN[wallMat]).map((v, i) => Math.min(14, Math.pow(parseInt(wallCol.slice(1 + i * 2, 3 + i * 2), 16) / 255, 2.2) / MATMEAN[wallMat][i])) : gain(wallCol, tn.wall)) : [1, 1, 1]); gl.uniform3fv(u.tf, on && fc ? gain(furnCol, tn.furn1 || tn.furn) : [1, 1, 1]); if (u.tf2) { const sc = on && fc ? (FSCH[furnCol] || [furnCol, furnCol]) : null; gl.uniform3fv(u.tf2, sc ? gain(sc[0], tn.furn2 || tn.furn) : [1, 1, 1]); gl.uniform3fv(u.tf3, sc ? gain(sc[1], tn.furn3 || tn.furn) : [1, 1, 1]); } const mo = !!(on && mt && mt.ready); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, (mo ? mt : plates.zero).tx); if (u.WM) { gl.uniform1i(u.WM, 5); gl.uniform1f(u.wm, mo ? 1 : 0); gl.uniform3fv(u.wref, mo ? tn.wall : [1, 1, 1]); } }
+      gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, (on ? r.mk : plates.zero).tx); gl.uniform1i(u.M, 4); gl.uniform1f(u.tint, on ? 1 : 0); SM(u.tw, 'tw', on && wc ? (wmt ? gain(wallCol, MATMEAN[wallMat]).map((v, i) => Math.min(14, Math.pow(parseInt(wallCol.slice(1 + i * 2, 3 + i * 2), 16) / 255, 2.2) / MATMEAN[wallMat][i])) : gain(wallCol, tn.wall)) : [1, 1, 1]); SM(u.tf, 'tf', on && fc ? gain(furnCol, tn.furn1 || tn.furn) : [1, 1, 1]); if (u.tf2) { const sc = on && fc ? (FSCH[furnCol] || [furnCol, furnCol]) : null; SM(u.tf2, 'tf2', sc ? gain(sc[0], tn.furn2 || tn.furn) : [1, 1, 1]); SM(u.tf3, 'tf3', sc ? gain(sc[1], tn.furn3 || tn.furn) : [1, 1, 1]); } const mo = !!(on && mt && mt.ready); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, (mo ? mt : plates.zero).tx); if (u.WM) { gl.uniform1i(u.WM, 5); gl.uniform1f(u.wm, mo ? 1 : 0); gl.uniform3fv(u.wref, mo ? tn.wall : [1, 1, 1]); } }
     { const cpOn = !y && r.rp && r[night ? 'np' : 'cp'] && r[night ? 'np' : 'cp'].ready; [['CP', r && r.cp], ['NP', r && r.np]].forEach(([n, x], i) => { gl.activeTexture(gl.TEXTURE6 + i); gl.bindTexture(gl.TEXTURE_2D, (cpOn && x && x.ready ? x : plates.zero).tx); if (u[n]) gl.uniform1i(u[n], 6 + i); }); if (u.rp) gl.uniform1f(u.rp, cpOn ? 1 : 0); if (u.nfr) gl.uniform3fv(u.nfr, (r && r.light && r.light.night) || [.2, .18, .16]); }
     const bl = y ? [{ q: own.quad, size: null }] : r.blinds.map((x) => ({ ...x, q: x.quad.map(([a, c]) => [a / r.w, c / r.h]) }));
     const Hs = [], Ss = [], Zs = [], Vs = [];
@@ -567,6 +621,7 @@ void main(){
   /* Finds the window (glass + any blind already on it) in the photo and puts the four points on its corners. The model runs on the device; the photo is not sent anywhere. */
   let ba = false, side = 'b', night = false, favs = []; try { favs = JSON.parse(localStorage.getItem('venecia-favs') || '[]'); } catch (e) {}
   const TYPES = [['roller', 'رول', 'Roller', 'roller'], ['roman', 'رومان', 'Roman', 'roman'], ['zebra', 'زيبرا', 'Zebra', 'roller', 1], ['sunscreen', 'صن سكرين', 'Sunscreen', 'roller'], ['sunlight', 'صن لايت', 'Sunlight', 'roller'], ['blackout', 'بلاك أوت', 'Blackout', 'roller'], ['wooden', 'خشب', 'Wooden', 'roller', 2], ['dream', 'دريم', 'Dream'], ['bamboo', 'بامبو', 'Bamboo'], ['vertical', 'رأسية', 'Vertical', 'vertical'], ['zip', 'زيب سكرين', 'Zipscreen']]; let btype = TYPES[0];
+  const SMV = {}; const SM = (loc, k, v) => { const now = performance.now(); let c = SMV[k]; if (!c) c = SMV[k] = { v: [...v], t: now }; else { const a = 1 - Math.exp(-Math.min(.05, (now - c.t) / 1000) * 7); c.t = now; let far = false; for (let i = 0; i < 3; i++) if (Math.abs(v[i] - c.v[i]) > .003) far = true; for (let i = 0; i < 3; i++) c.v[i] = far ? c.v[i] + (v[i] - c.v[i]) * a : v[i]; if (far) dirty = true; } gl.uniform3fv(loc, c.v); };
   const FSCH = { '#EEE8DB': ['#CDBBA1', '#8C6E54'], '#CDBBA1': ['#EEE8DB', '#7D8363'], '#A3A29E': ['#D8D2C6', '#44536A'], '#55565A': ['#B9B2A6', '#B8745B'], '#7D8363': ['#E4DCCB', '#CDBBA1'], '#44536A': ['#CDBBA1', '#E8E2D6'], '#B8745B': ['#E9E1D3', '#6C4F3B'], '#6C4F3B': ['#D9CDB8', '#7D8363'], '#8E3B46': ['#D8CFC2', '#A3A29E'] };
   let tints = {}, wallCol = null, furnCol = null, wallMat = null; const MATMEAN = { marble: [.636, .629, .608], wood: [.0544, .0291, .0224], stone: [.801, .697, .573], plaster: [.444, .408, .369] }, mats = {}, MATS = ['plaster', 'marble', 'stone', 'wood'], WALLS = ['#F2F0EA', '#E6DCCB', '#D2CBBF', '#BFC6B4', '#B8C5CE', '#E3CBC0', '#D9C4A1', '#8C8A86', '#5B5C5E'], FURNS = ['#EEE8DB', '#CDBBA1', '#A3A29E', '#55565A', '#7D8363', '#44536A', '#B8745B', '#6C4F3B', '#8E3B46'];
   let segm = null, fitJob = 0, cam = null; const canLive = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext);
@@ -1111,7 +1166,7 @@ void main(){
 })();
 
 (() => { // small colour dots that grow around the finger like a dock; fabric chips show a bigger preview while pressed
-  const V = window.__v, ROWS = '.im-cols .sw, #pal > div:not(.mats), .im-rooms';
+  const V = window.__v, ROWS = '.no-finger-dock';
   const pal = document.getElementById('pal'), stg = document.getElementById('stage');
   if (pal && stg) stg.after(pal); // colours sit right under the picture and its fabrics, not at the end of the page
   // furniture dots outside full screen show the matched set too
@@ -1144,12 +1199,50 @@ void main(){
   const chipOf = (e) => e.target && e.target.closest ? e.target.closest('#pick .chip, .im-list button') : null;
   const show = (b) => { const r = b.getBoundingClientRect(), img = b.querySelector('img'), side = b.closest('.im-list'); pop.style.backgroundImage = img ? 'url("' + img.src + '")' : b.style.backgroundImage; pop.dataset.code = (b.getAttribute('aria-label') || b.textContent || '').trim(); pop.style.left = (side ? (r.left < innerWidth / 2 ? r.right + 52 : r.left - 52) : Math.max(48, Math.min(innerWidth - 48, r.left + r.width / 2))) + 'px'; pop.style.top = (side ? r.top + r.height / 2 : r.top - 50) + 'px'; pop.classList.add('on'); };
   const hide = () => { clearTimeout(pt); pop.classList.remove('on'); };
-  document.addEventListener('pointerdown', (e) => { const b = chipOf(e); if (!b) return; clearTimeout(pt); pt = setTimeout(() => show(b), 110); }, true);
+  document.addEventListener('pointerdown', (e) => { const b = chipOf(e); if (!b) return; clearTimeout(pt); pt = setTimeout(() => show(b), 380); }, true);
   document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const b = chipOf(e); if (b) show(b); }, true);
   document.addEventListener('pointerout', (e) => { if (e.pointerType === 'mouse' && chipOf(e)) hide(); }, true);
   document.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') setTimeout(hide, 380); }, true);
   document.addEventListener('pointercancel', hide, true);
   addEventListener('scroll', hide, true);
+})();
+
+(() => { // rows that scroll and stay centred; the chosen item grows, its neighbours a little. Rooms: first tap grows it and names it, second tap goes in
+  const V = window.__v, en = () => V && V.lang === 'en';
+  let focusRoom = null;
+  const mark = (row, pick) => { const bs = [...row.querySelectorAll('button')]; bs.forEach((b) => b.classList.remove('focus', 'near')); const f = pick(bs); if (!f) return; f.classList.add('focus'); const i = bs.indexOf(f); for (const n of [bs[i - 1], bs[i + 1]]) if (n) n.classList.add('near'); return f; };
+  const centre = (row, b, smooth) => { if (!b || row.scrollWidth <= row.clientWidth + 2) return; const rr = row.getBoundingClientRect(), br = b.getBoundingClientRect(); row.scrollBy({ left: br.left + br.width / 2 - (rr.left + rr.width / 2), behavior: smooth ? 'smooth' : 'auto' }); };
+  const rooms = () => document.querySelector('.im-rooms');
+  const fixRooms = (smooth) => { const r = rooms(); if (!r || r.hidden) return; const f = mark(r, (bs) => bs.find((b) => b.getAttribute('aria-label') === focusRoom) || bs.find((b) => b.getAttribute('aria-pressed') === 'true')); if (f) f.dataset.go = en() ? 'Tap again to enter' : 'اضغط تاني للدخول'; if (smooth !== null) centre(r, f, smooth); };
+  const fixPressed = (row, smooth) => { const f = mark(row, (bs) => bs.find((b) => b.getAttribute('aria-pressed') === 'true')); if (smooth !== null) centre(row, f, smooth); };
+  const fixAll = (smooth) => { fixRooms(smooth); document.querySelectorAll('.im-cols .sw, #pal > div:not(.mats), .im-list').forEach((r) => { if (r.classList.contains('im-list')) { const f = mark(r, (bs) => bs.find((b) => b.getAttribute('aria-pressed') === 'true')); return; } fixPressed(r, smooth); }); };
+  // keep the marks when the panels are redrawn
+  let busy = false; new MutationObserver(() => { if (busy) return; busy = true; requestAnimationFrame(() => { fixAll(null); busy = false; }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-pressed'] });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.im-rooms button'); if (!b) return;
+    const name = b.getAttribute('aria-label');
+    if (b.getAttribute('aria-pressed') === 'true' && focusRoom === null) { focusRoom = name; }
+    if (focusRoom !== name) { e.preventDefault(); e.stopImmediatePropagation(); focusRoom = name; fixRooms(true); setTimeout(() => fixRooms(true), 340); return; }
+    focusRoom = null; // second tap: let the room open
+  }, true);
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.im-cols .sw button, #pal > div:not(.mats) button'); if (b) setTimeout(() => { const row = b.parentElement && document.contains(b) ? b.parentElement : null; document.querySelectorAll('.im-cols .sw, #pal > div:not(.mats)').forEach((r) => fixPressed(r, true)); }, 30); }, true);
+  // opening the rooms or colours: start from the current choice, centred
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.im-bar button'); if (b) { focusRoom = null; setTimeout(() => fixAll(false), 40); } }, true);
+})();
+
+(() => { // normal page: the colours live behind one button and open as the same bar as in full screen
+  const V = window.__v, pal = document.getElementById('pal'); if (!pal) return;
+  const en = () => V && V.lang === 'en';
+  const wrap = document.createElement('div'); wrap.className = 'pal-wrap'; pal.before(wrap);
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pal-btn';
+  const ic = document.querySelector('.im-bar button[data-k="colors"] svg');
+  btn.innerHTML = (ic ? ic.outerHTML : '') + '<span></span><i></i>';
+  wrap.append(btn, pal);
+  const label = () => { btn.querySelector('span').textContent = en() ? 'Wall & furniture colours' : 'ألوان الحيطة والفرش'; };
+  const short = () => { for (const row of pal.children) { const sp = row.querySelector('span'); if (!sp) continue; const k = row.classList.contains('mats') ? (en() ? 'Finish' : 'الخامة') : /فرش|urn/.test(sp.textContent + (sp.dataset.k || '')) ? (en() ? 'Furniture' : 'الفرش') : (en() ? 'Walls' : 'الحيطة'); if (!sp.dataset.k) sp.dataset.k = sp.textContent; if (sp.textContent !== k) sp.textContent = k; } };
+  new MutationObserver(() => { short(); label(); }).observe(pal, { childList: true });
+  btn.onclick = () => { const open = !wrap.classList.contains('open'); wrap.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); if (open) setTimeout(() => { pal.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); document.querySelectorAll('#pal > div:not(.mats)').forEach((r) => { const f = r.querySelector('.focus'); if (f && r.scrollWidth > r.clientWidth) { const rr = r.getBoundingClientRect(), br = f.getBoundingClientRect(); r.scrollBy({ left: br.left + br.width / 2 - (rr.left + rr.width / 2) }); } }); }, 60); };
+  btn.setAttribute('aria-expanded', 'false'); label(); short();
 })();
 </script>
 </body>
