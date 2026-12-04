@@ -436,6 +436,7 @@ body.villa .vl-strip { display: flex }
 body.imm.idle .vl-strip { opacity: 0; pointer-events: none }
 .vl-turn { display: none !important }
 body.imm.idle .vl-strip { opacity: 1; pointer-events: auto }
+.vl-strip { display: none !important }
 /* dark "glass" skin for the viewer page (2026-12-04). Only colours, radius and spacing: no structure changes. */
 :root { --ink: #F4F2EE; --body: #E6E4DF; --muted: #9B9A96; --line: rgba(255,255,255,.14); --surface: #1C1C1F; --bg: #111113; --r: 12px; --on: #111113; color-scheme: dark }
 html { background: #111113 }
@@ -1417,7 +1418,7 @@ void main(){
   const arrow = (d) => '<svg viewBox="0 0 24 24" width="18" height="18"><path d="' + (d ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7') + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const strip = mk('div', 'vl-strip'), row = mk('div', 'vl-row'), prevB = mk('button', 'vl-step', arrow(0)), nextB = mk('button', 'vl-step', arrow(1));
   strip.append(prevB, row, nextB);
-  st.append(ov, doorsBox, backB, mapB, map, strip, veil);
+  st.append(ov, doorsBox, backB, mapB, map, veil); // no fixed strip: the rooms button opens the same rooms row as everywhere else
   [doorsBox, backB, mapB, map, strip].forEach((e) => e.addEventListener('pointerdown', (ev) => ev.stopPropagation()));
 
   // ---------- the room strip: every stop of the walk in order, the current one bigger
@@ -1476,8 +1477,18 @@ void main(){
   }
   backB.onclick = () => { const u = UP[at]; if (u) go(u); };
 
-  // ---------- only villa rooms in the room rows while walking
-  setInterval(() => { if (!on) return; const off = new Set(OFFICE.map((id) => room(id)).filter(Boolean).flatMap((r) => [r.ar, r.en])); document.querySelectorAll('#roomsPal button, .im-rooms button').forEach((b) => { b.style.display = off.has(b.getAttribute('aria-label')) ? 'none' : ''; }); }, 400);
+  // ---------- the usual rooms row (rooms button) shows the villa rooms in walking order; choosing one walks there; leaving the room view ends the walk
+  const idOf = (label) => { const r = V.rooms.find((q) => q.ar === label || q.en === label); return r ? r.id : null; };
+  setInterval(() => {
+    if (!on) return; if (V.view !== 'room') { stop(); return; }
+    document.querySelectorAll('#roomsPal button, .im-rooms button').forEach((b) => { const k = ROUTE.indexOf(idOf(b.getAttribute('aria-label'))); b.style.display = k < 0 ? 'none' : ''; b.style.order = k < 0 ? 99 : k; });
+  }, 300);
+  document.addEventListener('click', (e) => {
+    if (!on) return; const b = e.target.closest && e.target.closest('.im-rooms button, #roomsPal button'); if (!b) return; const id = idOf(b.getAttribute('aria-label')); if (!id || !ROUTE.includes(id)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const ir = document.querySelector('.im-rooms'); if (ir) ir.hidden = true; const rp = $('roomsPal'); if (rp && rp.classList.contains('open')) { rp.classList.remove('open'); if (rp.previousElementSibling) rp.previousElementSibling.classList.remove('r-open'); }
+    go(id);
+  }, true);
 
   // ---------- start / stop
   function start() {
@@ -1486,7 +1497,7 @@ void main(){
       if (!body.classList.contains('imm')) setTimeout(() => { const b = $('imGo'); if (b && !b.hidden) b.click(); }, 120);
     }; go0();
   }
-  function stop() { on = false; map.hidden = true; ov.hidden = true; body.classList.remove('villa', 'vl-ovon'); document.querySelectorAll('#roomsPal button, .im-rooms button').forEach((b) => { b.style.display = ''; }); if (/villa/.test(location.search + location.hash)) history.replaceState(history.state, '', location.pathname); }
+  function stop() { on = false; map.hidden = true; ov.hidden = true; body.classList.remove('villa', 'vl-ovon'); document.querySelectorAll('#roomsPal button, .im-rooms button').forEach((b) => { b.style.display = ''; b.style.order = ''; }); if (/villa/.test(location.search + location.hash)) history.replaceState(history.state, '', location.pathname); }
   window.__villa = { start, stop, go, get at() { return at; } };
   const tour = $('v-tour'); if (tour) { tour.href = '?villa=1'; tour.addEventListener('click', (e) => { e.preventDefault(); history.replaceState(history.state, '', '?villa=1'); start(); }); }
   if (/[?&]villa=1|#villa/.test(location.search + location.hash)) start();
