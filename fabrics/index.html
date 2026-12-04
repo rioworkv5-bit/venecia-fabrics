@@ -418,6 +418,24 @@ body.imm.idle .vl-turn, body.imm.idle .vl-back, body.imm.idle .vl-mapb { opacity
 .vl-grid { direction: ltr }
 .vl-door { background: rgba(255,255,255,.16); filter: drop-shadow(0 0 6px rgba(0,0,0,.22)) }
 .vl-map { background: rgba(22,22,25,.30) }
+
+/* villa walk v2: room strip at the bottom, see-through */
+.vl-strip { display: none; position: absolute; z-index: 7; left: 8px; right: 8px; bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 74px); align-items: center; gap: 4px; padding: 6px 4px; border-radius: 22px; background: rgba(22,22,25,.20); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(255,255,255,.12); transition: opacity .4s }
+#stage:not(.full) .vl-strip { bottom: 10px }
+body.villa .vl-strip { display: flex }
+.vl-row { flex: 1; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; padding: 2px 30% }
+.vl-row::-webkit-scrollbar { display: none }
+.vl-chip { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; padding: 0; background: none; color: rgba(255,255,255,.75); font: 600 10px/1.2 Almarai, Montserrat, system-ui, sans-serif; opacity: .72; transition: opacity .3s, transform .3s }
+.vl-chip img { width: 46px; height: 40px; object-fit: cover; border-radius: 11px; box-shadow: 0 0 0 1px rgba(255,255,255,.22); transition: width .3s, height .3s }
+.vl-chip span { white-space: nowrap; max-width: 86px; overflow: hidden; text-overflow: ellipsis }
+.vl-chip.here { opacity: 1; color: #fff }
+.vl-chip.here img { width: 62px; height: 52px; box-shadow: 0 0 0 1.5px rgba(255,246,228,.85) }
+.vl-step { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(255,255,255,.10); box-shadow: 0 0 0 1px rgba(255,255,255,.16) }
+.vl-step:disabled { opacity: .25 }
+[dir="rtl"] .vl-step svg { transform: scaleX(-1) }
+body.imm.idle .vl-strip { opacity: 0; pointer-events: none }
+.vl-turn { display: none !important }
+body.imm.idle .vl-strip { opacity: 1; pointer-events: auto }
 /* dark "glass" skin for the viewer page (2026-12-04). Only colours, radius and spacing: no structure changes. */
 :root { --ink: #F4F2EE; --body: #E6E4DF; --muted: #9B9A96; --line: rgba(255,255,255,.14); --surface: #1C1C1F; --bg: #111113; --r: 12px; --on: #111113; color-scheme: dark }
 html { background: #111113 }
@@ -1372,89 +1390,91 @@ void main(){
   sync();
 })();
 
-(() => { // villa walk (2026-12-04): the lobby is the hub, turn left / right, pulsing door points (tap = name, tap again = walk), a small map, back to the lobby
+(() => { // villa walk v2 (2026-12-04): a room strip at the bottom in walking order, pulsing door points (tap = name, tap again = walk), a small map. The turning pictures are only passed through on the way, never stopped on (every stop has a blind).
   const V = window.__v, st = document.getElementById('stage'), $ = (i) => document.getElementById(i);
   if (!V || !st) return;
   const ar = () => V.lang === 'ar', T = (a, e) => (ar() ? a : e), body = document.body;
   const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
   const OFFICE = ['ceo11', 'meet11', 'recep11'];
-  const VIEWS = { L: { img: 'rooms/villa_L.webp', w: 1152, h: 2048, ar: 'البهو · ناحية الليفينج', en: 'Lobby · living side' }, R: { img: 'rooms/villa_R.webp', w: 1152, h: 2048, ar: 'البهو · ناحية السفرة', en: 'Lobby · dining side' } };
+  const ROUTE = ['lobby11', 'salon11', 'living11', 'dining11', 'kitchen11', 'study11', 'gallery11', 'master11', 'bath11', 'sea11'];
+  const VIEWS = { L: 'rooms/villa_L.webp', R: 'rooms/villa_R.webp' };
+  // on the way between the lobby and these rooms we pass through a turning picture, pushing in towards the door
+  const PASS = { salon11: ['L', .16, .50], living11: ['L', .44, .59], gallery11: ['L', .77, .61], dining11: ['R', .55, .61], kitchen11: ['R', .62, .60], study11: ['R', .80, .60] };
   const DOORS = {
-    lobby11: [{ x: .17, y: .72, to: 'gallery11', ar: 'السلم · الدور الأول', en: 'Stairs · first floor' }, { x: .80, y: .635, to: 'R' }],
-    L: [{ x: .44, y: .59, to: 'living11' }, { x: .77, y: .61, to: 'gallery11', ar: 'السلم · الدور الأول', en: 'Stairs · first floor' }, { x: .16, y: .50, to: 'salon11' }],
-    R: [{ x: .55, y: .61, to: 'dining11' }, { x: .80, y: .60, to: 'study11' }],
+    lobby11: [{ x: .03, y: .56, to: 'living11' }, { x: .17, y: .72, to: 'gallery11', ar: 'السلم · الدور الأول', en: 'Stairs · first floor' }, { x: .80, y: .635, to: 'dining11' }],
     gallery11: [{ x: .14, y: .45, to: 'master11' }, { x: .855, y: .67, to: 'sea11' }, { x: .2, y: .70, to: 'lobby11', ar: 'انزل للبهو', en: 'Down to the lobby' }],
   };
-  const TURN = { lobby11: { l: 'L', r: 'R' }, L: { r: 'lobby11' }, R: { l: 'lobby11' } };
-  const UP = { master11: 'gallery11', sea11: 'gallery11', gallery11: 'lobby11', salon11: 'L', living11: 'L', dining11: 'R', study11: 'R' };
-  const room = (id) => V.rooms.find((r) => r.id === id);
-  const nameOf = (to, d) => (d && d.ar ? T(d.ar, d.en) : VIEWS[to] ? T(VIEWS[to].ar, VIEWS[to].en) : room(to) ? room(to)[V.lang] : to);
-  let on = false, at = 'lobby11', ovKey = null, armed = null, lastRoom = null, typed = false;
+  const UP = { master11: 'gallery11', sea11: 'gallery11', bath11: 'master11', gallery11: 'lobby11', salon11: 'lobby11', living11: 'lobby11', dining11: 'lobby11', kitchen11: 'dining11', study11: 'lobby11' };
+  const room = (id) => V.rooms.find((r) => r.id === id), route = () => ROUTE.filter(room);
+  const nameOf = (to, d) => (d && d.ar ? T(d.ar, d.en) : room(to) ? room(to)[V.lang] : to);
+  let on = false, at = 'lobby11', armed = null, lastRoom = null, typed = false, busy = false;
 
   const ov = mk('div', 'vl-ov'), ovImg = mk('img'); ovImg.alt = ''; ovImg.draggable = false; ov.append(ovImg); ov.hidden = true;
   const veil = mk('div', 'vl-veil'), doorsBox = mk('div', 'vl-doors');
-  const tl = mk('button', 'vl-turn l', '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'), tr = mk('button', 'vl-turn r', '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>');
   const backB = mk('button', 'vl-back', '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 14l-5-5 5-5M4 9h10a6 6 0 010 12h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>');
   const mapB = mk('button', 'vl-mapb', '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span></span>');
   const map = mk('div', 'vl-map'); map.hidden = true;
-  st.append(ov, doorsBox, tl, tr, backB, mapB, map, veil);
-  [doorsBox, tl, tr, backB, mapB, map].forEach((e) => e.addEventListener('pointerdown', (ev) => ev.stopPropagation()));
-  tl.setAttribute('aria-label', T('لف شمال', 'Turn left')); tr.setAttribute('aria-label', T('لف يمين', 'Turn right'));
+  const arrow = (d) => '<svg viewBox="0 0 24 24" width="18" height="18"><path d="' + (d ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7') + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const strip = mk('div', 'vl-strip'), row = mk('div', 'vl-row'), prevB = mk('button', 'vl-step', arrow(0)), nextB = mk('button', 'vl-step', arrow(1));
+  strip.append(prevB, row, nextB);
+  st.append(ov, doorsBox, backB, mapB, map, strip, veil);
+  [doorsBox, backB, mapB, map, strip].forEach((e) => e.addEventListener('pointerdown', (ev) => ev.stopPropagation()));
 
-  // ---------- small map: two floors, you-are-here
-  const PLAN = [['salon11', 0, 0, 1, 1], ['living11', 0, 1, 1, 1], ['lobby11', 1, 0, 1, 2], ['dining11', 2, 0, 1, 1], ['study11', 2, 1, 1, 1]], PLAN1 = [['master11', 0, 0], ['gallery11', 1, 0], ['sea11', 2, 0]];
+  // ---------- the room strip: every stop of the walk in order, the current one bigger
+  function drawStrip() {
+    const ids = route(); row.replaceChildren(...ids.map((id, i) => { const b = mk('button', 'vl-chip' + (id === at ? ' here' : '')), im = mk('img'); im.src = 'rooms/' + id + '_t.jpg'; im.alt = ''; im.draggable = false; const s = mk('span'); s.textContent = (i + 1) + ' · ' + nameOf(id); b.append(im, s); b.onclick = () => go(id); return b; }));
+    const k = ids.indexOf(at); prevB.disabled = k <= 0; nextB.disabled = k < 0 || k >= ids.length - 1;
+    prevB.setAttribute('aria-label', T('الأوضة اللي قبلها', 'Previous room')); nextB.setAttribute('aria-label', T('الأوضة اللي بعدها', 'Next room'));
+    requestAnimationFrame(() => { const h = row.querySelector('.here'); if (!h) return; const a = row.getBoundingClientRect(), b = h.getBoundingClientRect(); row.scrollBy({ left: (b.left + b.width / 2) - (a.left + a.width / 2), behavior: 'smooth' }); });
+  }
+  const step = (d) => { const ids = route(), k = ids.indexOf(at); const n = ids[k + d]; if (n) go(n); };
+  // in Arabic the walk reads right to left: the arrow on the right goes back
+  prevB.onclick = () => step(-1); nextB.onclick = () => step(1);
+
+  // ---------- small map
+  const PLAN = [['salon11', 0, 0, 1, 1], ['living11', 0, 1, 1, 1], ['lobby11', 1, 0, 1, 2], ['dining11', 2, 0, 1, 1], ['kitchen11', 2, 1, 1, 1], ['study11', 1, 2, 1, 1]], PLAN1 = [['master11', 0, 0, 1, 1], ['gallery11', 1, 0, 1, 1], ['sea11', 2, 0, 1, 1], ['bath11', 0, 1, 1, 1]];
   function drawMap() {
-    const here = VIEWS[at] ? 'lobby11' : at, cell = (id, x, y, w, h) => { const b = mk('button', 'vl-cell' + (id === here ? ' here' : '')); b.style.gridColumn = (x + 1) + ' / span ' + w; b.style.gridRow = (y + 1) + ' / span ' + h; b.textContent = nameOf(id); b.onclick = () => { map.hidden = true; go(id); }; return b; };
-    const g0 = mk('div', 'vl-grid'), g1 = mk('div', 'vl-grid one'); PLAN.forEach((p) => g0.append(cell(...p))); PLAN1.forEach(([id, x, y]) => g1.append(cell(id, x, y, 1, 1)));
+    const cell = (id, x, y, w, h) => { const b = mk('button', 'vl-cell' + (id === at ? ' here' : '')); b.style.gridColumn = (x + 1) + ' / span ' + w; b.style.gridRow = (y + 1) + ' / span ' + h; b.textContent = nameOf(id); b.onclick = () => { map.hidden = true; go(id); }; return b; };
+    const g0 = mk('div', 'vl-grid'), g1 = mk('div', 'vl-grid one'); PLAN.filter((p) => room(p[0])).forEach((p) => g0.append(cell(...p))); PLAN1.filter((p) => room(p[0])).forEach((p) => g1.append(cell(...p)));
     const x = mk('button', 'vl-exit'); x.textContent = T('خروج من الجولة', 'Leave the tour'); x.onclick = stop;
     map.replaceChildren(mk('b', '', T('الدور الأول', 'First floor')), g1, mk('b', '', T('الدور الأرضي', 'Ground floor')), g0, x);
   }
   mapB.onclick = (e) => { e.stopPropagation(); map.hidden = !map.hidden; if (!map.hidden) drawMap(); };
-  document.addEventListener('pointerdown', (e) => { if (!map.hidden && !map.contains(e.target) && e.target !== mapB && !mapB.contains(e.target)) map.hidden = true; if (armed && !e.target.closest('.vl-door')) disarm(); }, true);
+  document.addEventListener('pointerdown', (e) => { if (!map.hidden && !map.contains(e.target) && !mapB.contains(e.target)) map.hidden = true; if (armed && !e.target.closest('.vl-door')) disarm(); }, true);
 
   // ---------- door points
   const disarm = () => { armed = null; doorsBox.querySelectorAll('.vl-door.on').forEach((d) => d.classList.remove('on')); };
-  function drawDoors() {
+  function drawAll() {
     doorsBox.replaceChildren(...(DOORS[at] || []).map((d, i) => { const b = mk('button', 'vl-door'); b.dataset.i = i; b.dataset.n = nameOf(d.to, d); b.setAttribute('aria-label', b.dataset.n); b.style.animationDelay = (i * .7) + 's';
       b.onclick = (e) => { e.stopPropagation(); if (armed === b) { disarm(); go(d.to); } else { disarm(); armed = b; b.classList.add('on'); } }; return b; }));
-    const t = TURN[at] || {}; tl.hidden = !t.l; tr.hidden = !t.r; const up = UP[at]; backB.hidden = !up; if (up) backB.lastChild.textContent = nameOf(up);
-    mapB.lastChild.textContent = nameOf(VIEWS[at] ? at : at);
+    const up = UP[at]; backB.hidden = !up; if (up) backB.lastChild.textContent = nameOf(up);
+    mapB.lastChild.textContent = nameOf(at); drawStrip();
   }
   function placeDoors() {
     requestAnimationFrame(placeDoors); if (!on) return;
-    if (!ovKey && V.room && V.room.id !== lastRoom) { lastRoom = V.room.id; if (V.room.id !== at && !VIEWS[at]) { at = V.room.id; drawDoors(); } }
-    const W = st.clientWidth, H = st.clientHeight, list = DOORS[at] || [];
-    let toXY;
-    if (VIEWS[at]) { const v = VIEWS[at], s = Math.max(W / v.w, H / v.h), dx = (W - v.w * s) / 2, dy = (H - v.h * s) / 2; toXY = (x, y) => [x * v.w * s + dx, y * v.h * s + dy]; }
-    else { const c = V.crop; if (!c || !V.room || V.room.id !== at) return; toXY = (x, y) => [(x - c[0]) / c[2] * W, (y - c[1]) / c[3] * H]; }
-    doorsBox.querySelectorAll('.vl-door').forEach((b) => { const d = list[+b.dataset.i]; if (!d) return; let [x, y] = toXY(d.x, d.y); x = Math.min(W - 26, Math.max(26, x)); const ok = y > 60 && y < H - 90; b.style.display = ok ? '' : 'none'; b.style.left = x + 'px'; b.style.top = y + 'px'; b.classList.toggle('flip', x > W * .62); b.classList.toggle('flipl', x < W * .3); });
+    if (!busy && V.room && V.room.id !== lastRoom) { lastRoom = V.room.id; if (V.room.id !== at) { at = V.room.id; drawAll(); } }
+    const c = V.crop, W = st.clientWidth, H = st.clientHeight, list = DOORS[at] || []; if (!c || !V.room || V.room.id !== at) return;
+    doorsBox.querySelectorAll('.vl-door').forEach((b) => { const d = list[+b.dataset.i]; if (!d) return; let x = (d.x - c[0]) / c[2] * W; const y = (d.y - c[1]) / c[3] * H; x = Math.min(W - 26, Math.max(26, x)); b.style.display = y > 60 && y < H - 170 ? '' : 'none'; b.style.left = x + 'px'; b.style.top = y + 'px'; b.classList.toggle('flip', x > W * .62); b.classList.toggle('flipl', x < W * .3); });
   }
   requestAnimationFrame(placeDoors);
 
-  // ---------- moving
+  // ---------- moving: (turning picture on the way) -> soft veil -> the next room with its blind
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   function dreamOnce() { if (typed) return; typed = true; const b = [...document.querySelectorAll('#types button')].find((x) => /دريم|Dream/.test(x.textContent)); if (b) b.click(); }
-  async function go(to, dir) {
-    disarm(); map.hidden = true; if (to === at) return;
-    if (VIEWS[to]) { // turn inside the lobby: slide the new view in from the side we turn to
-      const from = at, d = dir || (TURN[from] && TURN[from].l === to ? -1 : 1); ovImg.src = VIEWS[to].img; ov.hidden = false; ov.style.transition = 'none'; ov.style.opacity = 0; ov.style.transform = 'translateX(' + (d * -14) + '%) scale(1.04)';
-      await new Promise((r) => (ovImg.complete ? r() : (ovImg.onload = r))); ov.getBoundingClientRect(); ov.style.transition = ''; ov.style.opacity = 1; ov.style.transform = 'none';
-      ovKey = to; at = to; body.classList.add('vl-ovon'); drawDoors(); return;
-    }
-    const r = room(to); if (!r) return;
-    if (ovKey && TURN[ovKey] && (TURN[ovKey].l === to || TURN[ovKey].r === to) && V.room && V.room.id === to) { // turning back to the lobby picture
-      const d = TURN[ovKey].l === to ? -1 : 1; ov.style.opacity = 0; ov.style.transform = 'translateX(' + (d * 14) + '%) scale(1.04)'; ovKey = null; at = to; body.classList.remove('vl-ovon'); drawDoors(); await wait(520); if (!ovKey) ov.hidden = true; return;
+  async function go(to) {
+    disarm(); map.hidden = true; if (to === at || busy) return; const r = room(to); if (!r) return; busy = true; doorsBox.hidden = true;
+    const via = (at === 'lobby11' && PASS[to]) || (to === 'lobby11' && PASS[at]) || null;
+    if (via) {
+      const [k, x, y] = via; ovImg.src = VIEWS[k]; if (!ovImg.complete) await new Promise((res) => { ovImg.onload = ovImg.onerror = res; });
+      ov.hidden = false; ov.style.transition = 'none'; ov.style.opacity = 0; ov.style.transformOrigin = (x * 100) + '% ' + (y * 100) + '%'; ov.style.transform = to === 'lobby11' ? 'scale(1.14)' : 'scale(1)'; ov.getBoundingClientRect();
+      ov.style.transition = 'opacity .45s ease, transform 1.5s cubic-bezier(.35,.1,.3,1)'; ov.style.opacity = 1; ov.style.transform = to === 'lobby11' ? 'scale(1)' : 'scale(1.16)'; body.classList.add('vl-ovon'); await wait(1050);
     }
     st.classList.add('vl-walking'); veil.classList.add('on'); await wait(330);
-    ovKey = null; ov.hidden = true; ov.style.opacity = 0; body.classList.remove('vl-ovon');
-    V.setRoom(r); if (V.view !== 'room') V.goView('room'); V.focusWin(); at = to; lastRoom = to; if (to === 'lobby11' || to === 'gallery11') dreamOnce(); drawDoors();
-    await wait(120); st.classList.remove('vl-walking'); veil.classList.remove('on');
+    ov.hidden = true; ov.style.opacity = 0; body.classList.remove('vl-ovon');
+    V.setRoom(r); if (V.view !== 'room') V.goView('room'); V.focusWin(); at = to; lastRoom = to; if (to === 'lobby11' || to === 'gallery11') dreamOnce(); drawAll();
+    await wait(120); st.classList.remove('vl-walking'); veil.classList.remove('on'); doorsBox.hidden = false; busy = false;
   }
-  tl.onclick = () => { const t = TURN[at]; if (t && t.l) go(t.l, -1); };
-  tr.onclick = () => { const t = TURN[at]; if (t && t.r) go(t.r, 1); };
   backB.onclick = () => { const u = UP[at]; if (u) go(u); };
-  let sx = null; ov.addEventListener('pointerdown', (e) => { e.stopPropagation(); sx = [e.clientX, e.clientY]; });
-  ov.addEventListener('pointerup', (e) => { if (!sx) return; const dx = e.clientX - sx[0], dy = e.clientY - sx[1]; sx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) (dx < 0 ? tr : tl).click(); });
 
   // ---------- only villa rooms in the room rows while walking
   setInterval(() => { if (!on) return; const off = new Set(OFFICE.map((id) => room(id)).filter(Boolean).flatMap((r) => [r.ar, r.en])); document.querySelectorAll('#roomsPal button, .im-rooms button').forEach((b) => { b.style.display = off.has(b.getAttribute('aria-label')) ? 'none' : ''; }); }, 400);
@@ -1462,11 +1482,11 @@ void main(){
   // ---------- start / stop
   function start() {
     if (on) return; const go0 = () => { if (!V.rooms.length || !room('lobby11')) return setTimeout(go0, 150);
-      on = true; body.classList.add('villa'); at = ''; const r = room('lobby11'); V.setRoom(r); if (V.view !== 'room') V.goView('room'); V.focusWin(); at = 'lobby11'; lastRoom = 'lobby11'; dreamOnce(); drawDoors();
+      on = true; body.classList.add('villa'); const r = room('lobby11'); V.setRoom(r); if (V.view !== 'room') V.goView('room'); V.focusWin(); at = 'lobby11'; lastRoom = 'lobby11'; dreamOnce(); drawAll();
       if (!body.classList.contains('imm')) setTimeout(() => { const b = $('imGo'); if (b && !b.hidden) b.click(); }, 120);
     }; go0();
   }
-  function stop() { on = false; map.hidden = true; ov.hidden = true; ovKey = null; body.classList.remove('villa', 'vl-ovon'); document.querySelectorAll('#roomsPal button, .im-rooms button').forEach((b) => { b.style.display = ''; }); if (/villa/.test(location.search + location.hash)) history.replaceState(history.state, '', location.pathname); }
+  function stop() { on = false; map.hidden = true; ov.hidden = true; body.classList.remove('villa', 'vl-ovon'); document.querySelectorAll('#roomsPal button, .im-rooms button').forEach((b) => { b.style.display = ''; }); if (/villa/.test(location.search + location.hash)) history.replaceState(history.state, '', location.pathname); }
   window.__villa = { start, stop, go, get at() { return at; } };
   const tour = $('v-tour'); if (tour) { tour.href = '?villa=1'; tour.addEventListener('click', (e) => { e.preventDefault(); history.replaceState(history.state, '', '?villa=1'); start(); }); }
   if (/[?&]villa=1|#villa/.test(location.search + location.hash)) start();
