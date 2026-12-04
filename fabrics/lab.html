@@ -329,6 +329,95 @@ body.imm.idle .im-cols { opacity: 0; pointer-events: none }
 .pal-wrap #pal button.orig { background: linear-gradient(135deg, rgba(255,255,255,.85) 45%, #b33 46%, #b33 54%, rgba(255,255,255,.85) 55%) }
 .pal-wrap #pal .mats button { height: 24px; font-size: 11px; padding: 0 9px; background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.16) }
 .pal-wrap #pal .mats button[aria-pressed=true] { background: #fff; color: #141416 !important }
+
+/* 3D catalogue uses the same colours bar; the old sliders stay hidden */
+#lWallB, #lFurnB { display: none !important }
+.book-cols[hidden] { display: none }
+.pal-wrap #bookPal { display: grid; margin: 0; max-height: 0; opacity: 0; overflow: hidden; padding: 0 12px; border-radius: 18px; background: rgba(22,22,25,.6); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid transparent; transition: max-height .4s cubic-bezier(.2,.9,.2,1), opacity .3s, padding .3s, margin .3s }
+.pal-wrap.open #bookPal { max-height: 160px; opacity: 1; padding: 8px 12px; margin-top: 8px; border-color: rgba(255,255,255,.16) }
+#bookPal > div { display: flex; align-items: center; gap: 6px; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; min-height: 40px; padding: 3px 0; scrollbar-width: none }
+#bookPal > div::-webkit-scrollbar { display: none }
+#bookPal span { flex: none; width: 44px; font-size: 10.5px; color: #fff; opacity: .75 }
+#bookPal button { flex: 0 0 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; box-shadow: 0 0 0 1px rgba(255,255,255,.35); transition: flex-basis .28s cubic-bezier(.2,.9,.2,1), height .28s cubic-bezier(.2,.9,.2,1) }
+#bookPal button.orig { background: linear-gradient(135deg, rgba(255,255,255,.85) 45%, #b33 46%, #b33 54%, rgba(255,255,255,.85) 55%) }
+#bookPal button.near { flex-basis: 26px; height: 26px }
+#bookPal button.focus, #bookPal button[aria-pressed=true] { flex-basis: 32px; height: 32px; box-shadow: 0 0 0 1.5px rgba(20,20,22,.9), 0 0 0 3px #fff }
+
+/* ===== normal page: rooms + colours buttons side by side; light see-through bars ===== */
+#rooms { display: none !important }
+.pal-btns { display: flex; gap: 8px; margin: 10px 0 0 }
+.pal-btns[hidden], .pal-btns .pal-btn[hidden] { display: none }
+.pal-btn { background: rgba(22,22,25,.38); border-color: rgba(255,255,255,.14) }
+.pal-btn[aria-expanded=true] { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.3) }
+.pal-btn[aria-expanded=true] i { transform: rotate(-135deg) translateY(-1px) }
+.pal-wrap { margin: 0 }
+.pal-wrap #pal, .pal-wrap.open #pal, .pal-wrap #bookPal, .pal-wrap.open #bookPal { background: rgba(22,22,25,.26); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px) }
+.rooms-pal { display: flex; align-items: flex-start; justify-content: safe center; gap: 8px; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; scrollbar-width: none; max-height: 0; opacity: 0; padding: 0 12px; margin: 0; border-radius: 20px; background: rgba(22,22,25,.26); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid transparent; transition: max-height .4s cubic-bezier(.2,.9,.2,1), opacity .3s, padding .3s, margin .3s }
+.rooms-pal::-webkit-scrollbar { display: none }
+.rooms-pal.open { max-height: 140px; opacity: 1; padding: 10px 14px 28px; margin-top: 8px; border-color: rgba(255,255,255,.14) }
+.rooms-pal button { position: relative; flex: none; width: 44px; border: 0; padding: 0; background: none; cursor: pointer; transition: width .32s cubic-bezier(.2,.9,.2,1) }
+.rooms-pal img { display: block; width: 100%; height: 44px; object-fit: cover; border-radius: 11px; opacity: .82; box-shadow: 0 0 0 1px rgba(255,255,255,.28); transition: height .32s cubic-bezier(.2,.9,.2,1), opacity .3s, box-shadow .2s }
+.rooms-pal button.near { width: 52px } .rooms-pal button.near img { height: 52px; opacity: .92 }
+.rooms-pal button.focus { width: 70px } .rooms-pal button.focus img { height: 70px; opacity: 1; border-radius: 14px; box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 8px 20px rgba(0,0,0,.35) }
+.rooms-pal button.focus::before { content: attr(aria-label); position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: 10.5px; line-height: 1.2; white-space: nowrap; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6) }
+.rooms-pal button.focus:not([aria-pressed=true])::before { content: attr(aria-label) " · " attr(data-go); font-weight: 600 }
+@media (hover: hover) { .rooms-pal button:not(.focus):hover { width: 56px } .rooms-pal button:not(.focus):hover img { height: 56px; opacity: 1 } }
+/* full screen bars: lighter, so the room shows through */
+.im-rooms.glass, .im-cols.glass { background: rgba(22,22,25,.22); -webkit-backdrop-filter: blur(10px) saturate(1.15); backdrop-filter: blur(10px) saturate(1.15); border-color: rgba(255,255,255,.14) }
+.im-rooms img { opacity: .85 } .im-rooms button.focus img, .im-rooms button.near img { opacity: 1 }
+/* points on the blind: a soft see-through pulse instead of a hard ring */
+.im-dot { width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 0; background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); box-shadow: 0 0 0 1px rgba(255,255,255,.35) }
+.im-dot::after { width: 7px; height: 7px; background: rgba(255,255,255,.85); box-shadow: 0 0 6px rgba(255,255,255,.6); animation: imcore 2.6s ease-in-out infinite }
+.im-dot::before { inset: 0; border: 0; background: rgba(255,255,255,.28); animation: impulse 2.6s cubic-bezier(.2,.6,.3,1) infinite }
+.im-dot:nth-of-type(2n)::before, .im-dot:nth-of-type(2n)::after { animation-delay: .9s }
+@keyframes impulse { 0% { transform: scale(.6); opacity: .55 } 70% { transform: scale(2.1); opacity: 0 } 100% { transform: scale(2.1); opacity: 0 } }
+@keyframes imcore { 0%, 100% { transform: scale(1); opacity: .85 } 50% { transform: scale(.78); opacity: .6 } }
+@media (prefers-reduced-motion: reduce) { .im-dot::before, .im-dot::after { animation: none } }
+
+/* villa walk (2026-12-04): soft, see-through, calm */
+.vl-ov, .vl-doors, .vl-turn, .vl-back, .vl-mapb, .vl-map, .vl-veil { display: none }
+body.villa .vl-doors, body.villa .vl-mapb, body.villa .vl-veil { display: block }
+body.villa .vl-turn:not([hidden]), body.villa .vl-back:not([hidden]) { display: flex }
+body.villa .vl-ov:not([hidden]) { display: block }
+body.villa .vl-map:not([hidden]) { display: grid }
+.vl-ov { position: absolute; inset: 0; z-index: 3; overflow: hidden; opacity: 0; transition: opacity .55s ease, transform .6s cubic-bezier(.2,.7,.2,1); touch-action: pan-y }
+.vl-ov img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none }
+.vl-veil { position: absolute; inset: 0; z-index: 9; pointer-events: none; background: rgba(18,18,20,.0); transition: background .32s ease }
+.vl-veil.on { background: rgba(18,18,20,.55) }
+#stage.vl-walking #gl, #stage.vl-walking .vl-ov { transform: scale(1.08); transition: transform .34s ease-in }
+#stage #gl { transform-origin: 50% 50% }
+.vl-doors { position: absolute; inset: 0; z-index: 6; pointer-events: none }
+.vl-door { position: absolute; pointer-events: auto; width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); box-shadow: 0 0 0 1px rgba(255,255,255,.32); cursor: pointer }
+.vl-door::after { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: rgba(255,246,228,.9); box-shadow: 0 0 8px rgba(255,236,200,.7); animation: imcore 2.8s ease-in-out infinite; animation-delay: inherit }
+.vl-door::before { content: attr(data-n); position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translate(-50%, 4px); white-space: nowrap; font: 600 12px/1 Almarai, Montserrat, system-ui, sans-serif; color: #fff; padding: 8px 11px; border-radius: 14px; background: rgba(22,22,25,.38); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(255,255,255,.14); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s }
+.vl-door.flip::before { left: auto; right: -6px; transform: translate(0, 4px) }
+.vl-door.on::before { opacity: 1; transform: translate(-50%, 0) }
+.vl-door.flip.on::before { transform: none }
+.vl-door.on { background: rgba(255,255,255,.26); box-shadow: 0 0 0 1px rgba(255,255,255,.6) }
+.vl-doors .vl-door { animation: vlring 2.8s cubic-bezier(.2,.6,.3,1) infinite }
+@keyframes vlring { 0% { box-shadow: 0 0 0 1px rgba(255,255,255,.32), 0 0 0 0 rgba(255,255,255,.30) } 70% { box-shadow: 0 0 0 1px rgba(255,255,255,.32), 0 0 0 18px rgba(255,255,255,0) } 100% { box-shadow: 0 0 0 1px rgba(255,255,255,.32), 0 0 0 18px rgba(255,255,255,0) } }
+.vl-turn { position: absolute; z-index: 6; top: 50%; width: 40px; height: 40px; margin-top: -20px; border: 0; border-radius: 50%; padding: 0; align-items: center; justify-content: center; color: #fff; background: rgba(22,22,25,.22); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px rgba(255,255,255,.18); transition: opacity .4s }
+.vl-turn.l { left: 10px } .vl-turn.r { right: 10px }
+.vl-back, .vl-mapb { position: absolute; z-index: 8; align-items: center; gap: 7px; border: 0; color: #fff; font: 600 12px/1 Almarai, Montserrat, system-ui, sans-serif; padding: 9px 13px; border-radius: 18px; background: rgba(22,22,25,.26); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(255,255,255,.16); transition: opacity .4s }
+.vl-mapb { display: none; top: 62px; inset-inline-end: 12px }
+body.villa .vl-mapb { display: flex }
+.vl-back { top: 104px; inset-inline-end: 12px }
+#stage:not(.full) .vl-mapb { top: 12px } #stage:not(.full) .vl-back { top: 54px }
+.vl-map { position: absolute; z-index: 10; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(330px, 86%); gap: 8px; padding: 14px; border-radius: 22px; color: #fff; background: rgba(22,22,25,.42); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 18px 40px rgba(0,0,0,.25) }
+.vl-map > b { font: 600 11px/1 Almarai, Montserrat, system-ui, sans-serif; color: rgba(255,255,255,.7); margin-top: 2px }
+.vl-grid { display: grid; grid-template-columns: 1fr 1.15fr 1fr; grid-auto-rows: 52px; gap: 6px }
+.vl-grid.one { grid-auto-rows: 44px }
+.vl-cell { border: 0; border-radius: 12px; padding: 4px; color: #fff; font: 600 11px/1.3 Almarai, Montserrat, system-ui, sans-serif; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); transition: background .25s }
+.vl-cell.here { background: rgba(255,246,228,.26); box-shadow: inset 0 0 0 1px rgba(255,246,228,.7) }
+.vl-exit { margin-top: 4px; border: 0; border-radius: 14px; padding: 10px; color: rgba(255,255,255,.85); font: 600 12px/1 Almarai, Montserrat, system-ui, sans-serif; background: rgba(255,255,255,.06) }
+body.villa.vl-ovon .im-dot, body.villa.vl-ovon #imGo { display: none !important }
+body.imm.idle .vl-turn, body.imm.idle .vl-back, body.imm.idle .vl-mapb { opacity: 0; pointer-events: none }
+@media (prefers-reduced-motion: reduce) { .vl-doors .vl-door, .vl-door::after { animation: none } .vl-ov { transition: opacity .3s } }
+.vl-door.flipl::before { left: -6px; transform: translate(0, 4px) }
+.vl-door.flipl.on::before { transform: none }
+.vl-grid { direction: ltr }
+.vl-door { background: rgba(255,255,255,.16); filter: drop-shadow(0 0 6px rgba(0,0,0,.22)) }
+.vl-map { background: rgba(22,22,25,.30) }
 /* dark "glass" skin for the viewer page (2026-12-04). Only colours, radius and spacing: no structure changes. */
 :root { --ink: #F4F2EE; --body: #E6E4DF; --muted: #9B9A96; --line: rgba(255,255,255,.14); --surface: #1C1C1F; --bg: #111113; --r: 12px; --on: #111113; color-scheme: dark }
 html { background: #111113 }
@@ -1213,13 +1302,13 @@ void main(){
   const mark = (row, pick) => { const bs = [...row.querySelectorAll('button')]; bs.forEach((b) => b.classList.remove('focus', 'near')); const f = pick(bs); if (!f) return; f.classList.add('focus'); const i = bs.indexOf(f); for (const n of [bs[i - 1], bs[i + 1]]) if (n) n.classList.add('near'); return f; };
   const centre = (row, b, smooth) => { if (!b || row.scrollWidth <= row.clientWidth + 2) return; const rr = row.getBoundingClientRect(), br = b.getBoundingClientRect(); row.scrollBy({ left: br.left + br.width / 2 - (rr.left + rr.width / 2), behavior: smooth ? 'smooth' : 'auto' }); };
   const rooms = () => document.querySelector('.im-rooms');
-  const fixRooms = (smooth) => { const r = rooms(); if (!r || r.hidden) return; const f = mark(r, (bs) => bs.find((b) => b.getAttribute('aria-label') === focusRoom) || bs.find((b) => b.getAttribute('aria-pressed') === 'true')); if (f) f.dataset.go = en() ? 'Tap again to enter' : 'اضغط تاني للدخول'; if (smooth !== null) centre(r, f, smooth); };
+  const fixRooms = (smooth) => { for (const r of document.querySelectorAll('.im-rooms, #roomsPal')) fixRoom(r, smooth); }; const fixRoom = (r, smooth) => { if (!r || r.hidden) return; const f = mark(r, (bs) => bs.find((b) => b.getAttribute('aria-label') === focusRoom) || bs.find((b) => b.getAttribute('aria-pressed') === 'true')); if (f) f.dataset.go = en() ? 'Tap again to enter' : 'اضغط تاني للدخول'; if (smooth !== null) centre(r, f, smooth); };
   const fixPressed = (row, smooth) => { const f = mark(row, (bs) => bs.find((b) => b.getAttribute('aria-pressed') === 'true')); if (smooth !== null) centre(row, f, smooth); };
-  const fixAll = (smooth) => { fixRooms(smooth); document.querySelectorAll('.im-cols .sw, #pal > div:not(.mats), .im-list').forEach((r) => { if (r.classList.contains('im-list')) { const f = mark(r, (bs) => bs.find((b) => b.getAttribute('aria-pressed') === 'true')); return; } fixPressed(r, smooth); }); };
+  const fixAll = (smooth) => { fixRooms(smooth); document.querySelectorAll('.im-cols .sw, #pal > div:not(.mats), #bookPal > div, .im-list').forEach((r) => { if (r.classList.contains('im-list')) { const f = mark(r, (bs) => bs.find((b) => b.getAttribute('aria-pressed') === 'true')); return; } fixPressed(r, smooth); }); };
   // keep the marks when the panels are redrawn
   let busy = false; new MutationObserver(() => { if (busy) return; busy = true; requestAnimationFrame(() => { fixAll(null); busy = false; }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-pressed'] });
   document.addEventListener('click', (e) => {
-    const b = e.target.closest && e.target.closest('.im-rooms button'); if (!b) return;
+    const b = e.target.closest && e.target.closest('.im-rooms button, #roomsPal button'); if (!b) return;
     const name = b.getAttribute('aria-label');
     if (b.getAttribute('aria-pressed') === 'true' && focusRoom === null) { focusRoom = name; }
     if (focusRoom !== name) { e.preventDefault(); e.stopImmediatePropagation(); focusRoom = name; fixRooms(true); setTimeout(() => fixRooms(true), 340); return; }
@@ -1243,6 +1332,144 @@ void main(){
   new MutationObserver(() => { short(); label(); }).observe(pal, { childList: true });
   btn.onclick = () => { const open = !wrap.classList.contains('open'); wrap.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); if (open) setTimeout(() => { pal.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); document.querySelectorAll('#pal > div:not(.mats)').forEach((r) => { const f = r.querySelector('.focus'); if (f && r.scrollWidth > r.clientWidth) { const rr = r.getBoundingClientRect(), br = f.getBoundingClientRect(); r.scrollBy({ left: br.left + br.width / 2 - (rr.left + rr.width / 2) }); } }); }, 60); };
   btn.setAttribute('aria-expanded', 'false'); label(); short();
+})();
+
+(() => { // 3D catalogue: same colours button and bar instead of the two sliders
+  const V = window.__v, lw = document.getElementById('lWallB'), lf = document.getElementById('lFurnB'); if (!lw || !lf || !V) return;
+  const en = () => V.lang === 'en';
+  const wrap = document.createElement('div'); wrap.className = 'pal-wrap book-cols';
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pal-btn';
+  const ic = document.querySelector('.im-bar button[data-k="colors"] svg'); btn.innerHTML = (ic ? ic.outerHTML : '') + '<span></span><i></i>';
+  const box = document.createElement('div'); box.id = 'bookPal'; box.className = 'pal';
+  wrap.append(btn, box); (document.querySelector('.pal-wrap') || document.getElementById('tools')).after(wrap);
+  const now = { w: 0, f: 0 };
+  const row = (k, L, input) => { const d = document.createElement('div'), sp = document.createElement('span'); sp.textContent = k === 'w' ? (en() ? 'Walls' : 'الحيطة') : (en() ? 'Furniture' : 'الفرش'); d.append(sp, ...[null, ...L].map((c, i) => { const b = document.createElement('button'); b.type = 'button'; if (c) b.style.background = c; else b.className = 'orig'; b.setAttribute('aria-label', c || (en() ? 'Original' : 'الأصلي')); b.setAttribute('aria-pressed', now[k] === i); b.onclick = () => { now[k] = i; input.value = i ? Math.round(1 + (i - 1) / Math.max(1, L.length - 1) * 89) : 0; input.dispatchEvent(new Event('input', { bubbles: true })); draw(); }; return b; })); return d; };
+  const draw = () => { box.replaceChildren(row('w', V.WALLS || [], document.getElementById('bwall')), row('f', V.FURNS || [], document.getElementById('bfurn'))); btn.querySelector('span').textContent = en() ? 'Wall & furniture colours' : 'ألوان الحيطة والفرش'; };
+  const sync = () => { const on = !lw.hidden; wrap.hidden = !on; document.body.classList.toggle('book-on', on); if (on && !box.children.length) draw(); };
+  new MutationObserver(sync).observe(lw, { attributes: true, attributeFilter: ['hidden'] });
+  btn.onclick = () => { if (!box.children.length) draw(); const o = !wrap.classList.contains('open'); wrap.classList.toggle('open', o); btn.setAttribute('aria-expanded', o); };
+  sync();
+})();
+
+(() => { // normal page: a rooms button next to the colours button; both open a light see-through bar
+  const V = window.__v, pal = document.getElementById('pal'), wrap = document.querySelector('.pal-wrap'), base = document.getElementById('rooms'); if (!V || !pal || !wrap) return;
+  const en = () => V.lang === 'en';
+  const cBtn = wrap.querySelector('.pal-btn');
+  const row = document.createElement('div'); row.className = 'pal-btns';
+  const rBtn = document.createElement('button'); rBtn.type = 'button'; rBtn.className = 'pal-btn';
+  const ic = document.querySelector('.im-bar button[data-k="rooms"] svg'); rBtn.innerHTML = (ic ? ic.outerHTML : '') + '<span></span><i></i>';
+  wrap.before(row); row.append(rBtn, cBtn);
+  const box = document.createElement('div'); box.id = 'roomsPal'; box.className = 'rooms-pal'; row.after(box);
+  const label = () => { rBtn.querySelector('span').textContent = en() ? 'Rooms' : 'الغرف'; cBtn.querySelector('span').textContent = en() ? 'Colours' : 'الألوان'; };
+  const draw = () => { box.replaceChildren(...V.rooms.map((r) => { const b = document.createElement('button'), im = document.createElement('img'); b.type = 'button'; im.src = 'rooms/' + r.id + '_t.jpg'; im.alt = ''; im.draggable = false; b.append(im); b.setAttribute('aria-label', r[V.lang]); b.setAttribute('aria-pressed', r === V.room && V.view === 'room'); b.onclick = () => { V.setRoom(r); if (V.view !== 'room') V.goView('room'); V.focusWin && V.focusWin(); setTimeout(draw, 60); }; return b; })); };
+  const setOpen = (which) => { const ro = which === 'rooms', co = which === 'colors'; row.classList.toggle('r-open', ro); box.classList.toggle('open', ro); wrap.classList.toggle('open', co); rBtn.setAttribute('aria-expanded', ro); cBtn.setAttribute('aria-expanded', co); if (ro) { draw(); setTimeout(() => box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60); } };
+  rBtn.onclick = () => setOpen(box.classList.contains('open') ? null : 'rooms');
+  cBtn.onclick = () => setOpen(wrap.classList.contains('open') ? null : 'colors');
+  const sync = () => { const v = V.view, roomish = v === 'room' || v === 'wall'; row.hidden = !roomish; rBtn.hidden = !roomish; cBtn.hidden = pal.hidden; if (!roomish) setOpen(null); else if (pal.hidden && wrap.classList.contains('open')) setOpen(null); label(); };
+  new MutationObserver(sync).observe(pal, { attributes: true, attributeFilter: ['hidden'] });
+  if (base) new MutationObserver(sync).observe(base, { attributes: true, attributeFilter: ['hidden'] });
+  const prev = V.onRender; let lastV = null; setInterval(() => { if (V.view !== lastV) { lastV = V.view; sync(); } }, 300);
+  sync();
+})();
+
+(() => { // villa walk (2026-12-04): the lobby is the hub, turn left / right, pulsing door points (tap = name, tap again = walk), a small map, back to the lobby
+  const V = window.__v, st = document.getElementById('stage'), $ = (i) => document.getElementById(i);
+  if (!V || !st) return;
+  const ar = () => V.lang === 'ar', T = (a, e) => (ar() ? a : e), body = document.body;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const OFFICE = ['ceo11', 'meet11', 'recep11'];
+  const VIEWS = { L: { img: 'rooms/villa_L.webp', w: 1152, h: 2048, ar: 'البهو · ناحية الليفينج', en: 'Lobby · living side' }, R: { img: 'rooms/villa_R.webp', w: 1152, h: 2048, ar: 'البهو · ناحية السفرة', en: 'Lobby · dining side' } };
+  const DOORS = {
+    lobby11: [{ x: .17, y: .72, to: 'gallery11', ar: 'السلم · الدور الأول', en: 'Stairs · first floor' }, { x: .80, y: .635, to: 'R' }],
+    L: [{ x: .44, y: .59, to: 'living11' }, { x: .77, y: .61, to: 'gallery11', ar: 'السلم · الدور الأول', en: 'Stairs · first floor' }, { x: .16, y: .50, to: 'salon11' }],
+    R: [{ x: .55, y: .61, to: 'dining11' }, { x: .80, y: .60, to: 'study11' }],
+    gallery11: [{ x: .14, y: .45, to: 'master11' }, { x: .855, y: .67, to: 'sea11' }, { x: .2, y: .70, to: 'lobby11', ar: 'انزل للبهو', en: 'Down to the lobby' }],
+  };
+  const TURN = { lobby11: { l: 'L', r: 'R' }, L: { r: 'lobby11' }, R: { l: 'lobby11' } };
+  const UP = { master11: 'gallery11', sea11: 'gallery11', gallery11: 'lobby11', salon11: 'L', living11: 'L', dining11: 'R', study11: 'R' };
+  const room = (id) => V.rooms.find((r) => r.id === id);
+  const nameOf = (to, d) => (d && d.ar ? T(d.ar, d.en) : VIEWS[to] ? T(VIEWS[to].ar, VIEWS[to].en) : room(to) ? room(to)[V.lang] : to);
+  let on = false, at = 'lobby11', ovKey = null, armed = null, lastRoom = null, typed = false;
+
+  const ov = mk('div', 'vl-ov'), ovImg = mk('img'); ovImg.alt = ''; ovImg.draggable = false; ov.append(ovImg); ov.hidden = true;
+  const veil = mk('div', 'vl-veil'), doorsBox = mk('div', 'vl-doors');
+  const tl = mk('button', 'vl-turn l', '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'), tr = mk('button', 'vl-turn r', '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+  const backB = mk('button', 'vl-back', '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 14l-5-5 5-5M4 9h10a6 6 0 010 12h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>');
+  const mapB = mk('button', 'vl-mapb', '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span></span>');
+  const map = mk('div', 'vl-map'); map.hidden = true;
+  st.append(ov, doorsBox, tl, tr, backB, mapB, map, veil);
+  [doorsBox, tl, tr, backB, mapB, map].forEach((e) => e.addEventListener('pointerdown', (ev) => ev.stopPropagation()));
+  tl.setAttribute('aria-label', T('لف شمال', 'Turn left')); tr.setAttribute('aria-label', T('لف يمين', 'Turn right'));
+
+  // ---------- small map: two floors, you-are-here
+  const PLAN = [['salon11', 0, 0, 1, 1], ['living11', 0, 1, 1, 1], ['lobby11', 1, 0, 1, 2], ['dining11', 2, 0, 1, 1], ['study11', 2, 1, 1, 1]], PLAN1 = [['master11', 0, 0], ['gallery11', 1, 0], ['sea11', 2, 0]];
+  function drawMap() {
+    const here = VIEWS[at] ? 'lobby11' : at, cell = (id, x, y, w, h) => { const b = mk('button', 'vl-cell' + (id === here ? ' here' : '')); b.style.gridColumn = (x + 1) + ' / span ' + w; b.style.gridRow = (y + 1) + ' / span ' + h; b.textContent = nameOf(id); b.onclick = () => { map.hidden = true; go(id); }; return b; };
+    const g0 = mk('div', 'vl-grid'), g1 = mk('div', 'vl-grid one'); PLAN.forEach((p) => g0.append(cell(...p))); PLAN1.forEach(([id, x, y]) => g1.append(cell(id, x, y, 1, 1)));
+    const x = mk('button', 'vl-exit'); x.textContent = T('خروج من الجولة', 'Leave the tour'); x.onclick = stop;
+    map.replaceChildren(mk('b', '', T('الدور الأول', 'First floor')), g1, mk('b', '', T('الدور الأرضي', 'Ground floor')), g0, x);
+  }
+  mapB.onclick = (e) => { e.stopPropagation(); map.hidden = !map.hidden; if (!map.hidden) drawMap(); };
+  document.addEventListener('pointerdown', (e) => { if (!map.hidden && !map.contains(e.target) && e.target !== mapB && !mapB.contains(e.target)) map.hidden = true; if (armed && !e.target.closest('.vl-door')) disarm(); }, true);
+
+  // ---------- door points
+  const disarm = () => { armed = null; doorsBox.querySelectorAll('.vl-door.on').forEach((d) => d.classList.remove('on')); };
+  function drawDoors() {
+    doorsBox.replaceChildren(...(DOORS[at] || []).map((d, i) => { const b = mk('button', 'vl-door'); b.dataset.i = i; b.dataset.n = nameOf(d.to, d); b.setAttribute('aria-label', b.dataset.n); b.style.animationDelay = (i * .7) + 's';
+      b.onclick = (e) => { e.stopPropagation(); if (armed === b) { disarm(); go(d.to); } else { disarm(); armed = b; b.classList.add('on'); } }; return b; }));
+    const t = TURN[at] || {}; tl.hidden = !t.l; tr.hidden = !t.r; const up = UP[at]; backB.hidden = !up; if (up) backB.lastChild.textContent = nameOf(up);
+    mapB.lastChild.textContent = nameOf(VIEWS[at] ? at : at);
+  }
+  function placeDoors() {
+    requestAnimationFrame(placeDoors); if (!on) return;
+    if (!ovKey && V.room && V.room.id !== lastRoom) { lastRoom = V.room.id; if (V.room.id !== at && !VIEWS[at]) { at = V.room.id; drawDoors(); } }
+    const W = st.clientWidth, H = st.clientHeight, list = DOORS[at] || [];
+    let toXY;
+    if (VIEWS[at]) { const v = VIEWS[at], s = Math.max(W / v.w, H / v.h), dx = (W - v.w * s) / 2, dy = (H - v.h * s) / 2; toXY = (x, y) => [x * v.w * s + dx, y * v.h * s + dy]; }
+    else { const c = V.crop; if (!c || !V.room || V.room.id !== at) return; toXY = (x, y) => [(x - c[0]) / c[2] * W, (y - c[1]) / c[3] * H]; }
+    doorsBox.querySelectorAll('.vl-door').forEach((b) => { const d = list[+b.dataset.i]; if (!d) return; let [x, y] = toXY(d.x, d.y); x = Math.min(W - 26, Math.max(26, x)); const ok = y > 60 && y < H - 90; b.style.display = ok ? '' : 'none'; b.style.left = x + 'px'; b.style.top = y + 'px'; b.classList.toggle('flip', x > W * .62); b.classList.toggle('flipl', x < W * .3); });
+  }
+  requestAnimationFrame(placeDoors);
+
+  // ---------- moving
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  function dreamOnce() { if (typed) return; typed = true; const b = [...document.querySelectorAll('#types button')].find((x) => /دريم|Dream/.test(x.textContent)); if (b) b.click(); }
+  async function go(to, dir) {
+    disarm(); map.hidden = true; if (to === at) return;
+    if (VIEWS[to]) { // turn inside the lobby: slide the new view in from the side we turn to
+      const from = at, d = dir || (TURN[from] && TURN[from].l === to ? -1 : 1); ovImg.src = VIEWS[to].img; ov.hidden = false; ov.style.transition = 'none'; ov.style.opacity = 0; ov.style.transform = 'translateX(' + (d * -14) + '%) scale(1.04)';
+      await new Promise((r) => (ovImg.complete ? r() : (ovImg.onload = r))); ov.getBoundingClientRect(); ov.style.transition = ''; ov.style.opacity = 1; ov.style.transform = 'none';
+      ovKey = to; at = to; body.classList.add('vl-ovon'); drawDoors(); return;
+    }
+    const r = room(to); if (!r) return;
+    if (ovKey && TURN[ovKey] && (TURN[ovKey].l === to || TURN[ovKey].r === to) && V.room && V.room.id === to) { // turning back to the lobby picture
+      const d = TURN[ovKey].l === to ? -1 : 1; ov.style.opacity = 0; ov.style.transform = 'translateX(' + (d * 14) + '%) scale(1.04)'; ovKey = null; at = to; body.classList.remove('vl-ovon'); drawDoors(); await wait(520); if (!ovKey) ov.hidden = true; return;
+    }
+    st.classList.add('vl-walking'); veil.classList.add('on'); await wait(330);
+    ovKey = null; ov.hidden = true; ov.style.opacity = 0; body.classList.remove('vl-ovon');
+    V.setRoom(r); if (V.view !== 'room') V.goView('room'); V.focusWin(); at = to; lastRoom = to; if (to === 'lobby11' || to === 'gallery11') dreamOnce(); drawDoors();
+    await wait(120); st.classList.remove('vl-walking'); veil.classList.remove('on');
+  }
+  tl.onclick = () => { const t = TURN[at]; if (t && t.l) go(t.l, -1); };
+  tr.onclick = () => { const t = TURN[at]; if (t && t.r) go(t.r, 1); };
+  backB.onclick = () => { const u = UP[at]; if (u) go(u); };
+  let sx = null; ov.addEventListener('pointerdown', (e) => { e.stopPropagation(); sx = [e.clientX, e.clientY]; });
+  ov.addEventListener('pointerup', (e) => { if (!sx) return; const dx = e.clientX - sx[0], dy = e.clientY - sx[1]; sx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) (dx < 0 ? tr : tl).click(); });
+
+  // ---------- only villa rooms in the room rows while walking
+  setInterval(() => { if (!on) return; const off = new Set(OFFICE.map((id) => room(id)).filter(Boolean).flatMap((r) => [r.ar, r.en])); document.querySelectorAll('#roomsPal button, .im-rooms button').forEach((b) => { b.style.display = off.has(b.getAttribute('aria-label')) ? 'none' : ''; }); }, 400);
+
+  // ---------- start / stop
+  function start() {
+    if (on) return; const go0 = () => { if (!V.rooms.length || !room('lobby11')) return setTimeout(go0, 150);
+      on = true; body.classList.add('villa'); at = ''; const r = room('lobby11'); V.setRoom(r); if (V.view !== 'room') V.goView('room'); V.focusWin(); at = 'lobby11'; lastRoom = 'lobby11'; dreamOnce(); drawDoors();
+      if (!body.classList.contains('imm')) setTimeout(() => { const b = $('imGo'); if (b && !b.hidden) b.click(); }, 120);
+    }; go0();
+  }
+  function stop() { on = false; map.hidden = true; ov.hidden = true; ovKey = null; body.classList.remove('villa', 'vl-ovon'); document.querySelectorAll('#roomsPal button, .im-rooms button').forEach((b) => { b.style.display = ''; }); if (/villa/.test(location.search + location.hash)) history.replaceState(history.state, '', location.pathname); }
+  window.__villa = { start, stop, go, get at() { return at; } };
+  const tour = $('v-tour'); if (tour) { tour.href = '?villa=1'; tour.addEventListener('click', (e) => { e.preventDefault(); history.replaceState(history.state, '', '?villa=1'); start(); }); }
+  if (/[?&]villa=1|#villa/.test(location.search + location.hash)) start();
 })();
 </script>
 </body>
