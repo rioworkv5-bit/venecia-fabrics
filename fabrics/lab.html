@@ -437,6 +437,24 @@ body.imm.idle .vl-strip { opacity: 0; pointer-events: none }
 .vl-turn { display: none !important }
 body.imm.idle .vl-strip { opacity: 1; pointer-events: auto }
 .vl-strip { display: none !important }
+
+/* 3D catalogue full screen: see-through bar, fabric row on demand, colours row, pulsing part points */
+.bk-bar, .bk-cols, .bk-dot { display: none }
+body.bk-full .bk-bar { display: flex; position: absolute; z-index: 7; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); justify-content: space-around; padding: 8px 6px; border-radius: 26px; background: rgba(22,22,25,.22); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(255,255,255,.14) }
+.bk-bar button { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; color: rgba(255,255,255,.85); font: 600 11px/1.2 Almarai, Montserrat, system-ui, sans-serif; padding: 4px 10px; border-radius: 16px }
+.bk-bar button[aria-pressed="true"] { color: #fff; background: rgba(255,255,255,.14) }
+.bk-bar svg { width: 22px; height: 22px }
+body.bk-full .stage.full #pick, body.bk-full .stage.full #grp, body.bk-full .stage.full #favP { opacity: 0; pointer-events: none; transform: translateY(12px); transition: opacity .3s, transform .3s }
+body.bk-full.bk-fab .stage.full #pick, body.bk-full.bk-fab .stage.full #grp, body.bk-full.bk-fab .stage.full #favP { opacity: 1; pointer-events: auto; transform: none }
+body.bk-full .stage.full #pick { bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 74px) }
+body.bk-full .stage.full #grp { bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 164px) }
+body.bk-full .bk-cols:not([hidden]) { display: block; position: absolute; z-index: 7; left: 10px; right: 10px; bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 76px); padding: 8px; border-radius: 22px; background: rgba(22,22,25,.24); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(255,255,255,.12) }
+.bk-cols #bookPal { display: grid !important; max-height: none !important; opacity: 1 !important; margin: 0 !important }
+.bk-cols #bookPal span { color: rgba(255,255,255,.8) }
+body.bk-full .bk-dot { display: block; position: absolute; z-index: 5; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); box-shadow: 0 0 0 1px rgba(255,255,255,.35); filter: drop-shadow(0 0 6px rgba(0,0,0,.2)); animation: vlring 2.6s cubic-bezier(.2,.6,.3,1) infinite }
+.bk-dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: rgba(255,255,255,.88); box-shadow: 0 0 6px rgba(255,255,255,.6); animation: imcore 2.6s ease-in-out infinite; animation-delay: inherit }
+@media (prefers-reduced-motion: reduce) { .bk-dot, .bk-dot::after { animation: none } }
+.bk-bar svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
 /* dark "glass" skin for the viewer page (2026-12-04). Only colours, radius and spacing: no structure changes. */
 :root { --ink: #F4F2EE; --body: #E6E4DF; --muted: #9B9A96; --line: rgba(255,255,255,.14); --surface: #1C1C1F; --bg: #111113; --r: 12px; --on: #111113; color-scheme: dark }
 html { background: #111113 }
@@ -1064,7 +1082,7 @@ void main(){
     } catch (e) { console.error(e); PM = null; }
   }
   const fromHash = () => { const f = data.find((x) => '#' + x.code === location.hash); if (f) { cur = f; render(); } else if (location.hash === '#room') $('v-room').click(); else if (location.hash === '#your-home') $('v-yours').click(); else if (location.hash === '#catalogue') $('v-book').click(); else if (location.hash === '#wall') $('v-wall').click(); else if (location.hash === '#film') $('v-film').click(); else if (!location.hash && !fromHash.done && !new URLSearchParams(location.search).get('s')) $('v-room').click(); fromHash.done = 1; };
-  window.__v = { get cur() { return cur; }, get room() { return room; }, get crop() { return crop; }, get view() { return view; }, get drop() { return drop; }, setDrop: (v) => { setDrop(v); dropTo = null; dirty = true; }, get data() { return data; }, get favs() { return favs; }, get lang() { return lang; }, get rooms() { return rooms; }, get night() { return night; }, get style() { return style; }, get wallCol() { return wallCol; }, get furnCol() { return furnCol; }, get tintOk() { return !!(room && tints[room.id]); }, WALLS, FURNS, FSCH,
+  window.__v = { get cur() { return cur; }, get room() { return room; }, get crop() { return crop; }, get view() { return view; }, get drop() { return drop; }, get book() { return book; }, setDrop: (v) => { setDrop(v); dropTo = null; dirty = true; }, get data() { return data; }, get favs() { return favs; }, get lang() { return lang; }, get rooms() { return rooms; }, get night() { return night; }, get style() { return style; }, get wallCol() { return wallCol; }, get furnCol() { return furnCol; }, get tintOk() { return !!(room && tints[room.id]); }, WALLS, FURNS, FSCH,
     pick, togFav, inBlind, focusWin: () => { if (!isRoom() || view === 'yours') return; const m = midWin(); rvTo = { z: document.body.classList.contains('imm') ? 1.12 : 1, x: m[0], y: room.fy ?? .5 }; dirty = true; }, redraw: () => { dirty = true; }, goView: (v) => { goView(v); render(); }, toggleNight: () => { night = !night; dirty = true; render(); }, setRoom: (r) => { room = sel = r; enterRoom(); render(); },
     inCart: () => inCart(cur.code, btype[0]), addCart: () => { addCart(cur.code, btype[0]); render(); }, onRender: null };
   addEventListener('hashchange', fromHash);
@@ -1501,6 +1519,45 @@ void main(){
   window.__villa = { start, stop, go, get at() { return at; } };
   const tour = $('v-tour'); if (tour) { tour.href = '?villa=1'; tour.addEventListener('click', (e) => { e.preventDefault(); history.replaceState(history.state, '', '?villa=1'); start(); }); }
   if (/[?&]villa=1|#villa/.test(location.search + location.hash)) start();
+})();
+
+(() => { // 3D catalogue in full screen (2026-12-04): the same see-through bar as the rooms: fabric, colours, and pulsing points on the blind that bring you close to each part
+  const V = window.__v, st = document.getElementById('stage'), $ = (i) => document.getElementById(i);
+  if (!V || !st) return;
+  const T = (a, e) => (V.lang === 'ar' ? a : e), body = document.body;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const icon = (k) => { const s = document.querySelector('.im-bar button[data-k="' + k + '"] svg'); return s ? s.outerHTML : ''; };
+  const bar = mk('div', 'bk-bar'), bFab = mk('button', '', '<span></span>'), bCol = mk('button', '', '<span></span>'), bAll = mk('button', '', '<span></span>');
+  bFab.insertAdjacentHTML('afterbegin', icon('weave')); bCol.insertAdjacentHTML('afterbegin', icon('colors'));
+  bAll.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>');
+  bar.append(bFab, bCol, bAll); const colBox = mk('div', 'bk-cols'); colBox.hidden = true;
+  const dots = ['bracket', 'roll', 'cloth', 'rail'].map((k, i) => { const d = mk('button', 'bk-dot'); d.dataset.k = k; d.style.animationDelay = (i * .6) + 's'; return d; });
+  st.append(bar, colBox, ...dots);
+  [bar, colBox, ...dots].forEach((e) => e.addEventListener('pointerdown', (ev) => ev.stopPropagation()));
+  let on = false, fabOpen = false, homeBox = null;
+  const label = () => { bFab.lastChild.textContent = T('القماش', 'Fabric'); bCol.lastChild.textContent = T('الألوان', 'Colours'); bAll.lastChild.textContent = T('الستارة كلها', 'Whole blind'); const n = { bracket: ['الحامل', 'Bracket'], roll: ['الرول', 'Tube'], cloth: ['القماش', 'Fabric'], rail: ['الشريط السفلي', 'Bottom rail'] }; dots.forEach((d) => d.setAttribute('aria-label', T(...n[d.dataset.k]))); };
+  const setFab = (o) => { fabOpen = o; body.classList.toggle('bk-fab', o); bFab.setAttribute('aria-pressed', o); if (o) setCol(false); };
+  const setCol = (o) => { const bp = $('bookPal'); if (o && bp) { if (!homeBox) homeBox = bp.parentElement; if (!bp.children.length) { const b = document.querySelector('.book-cols .pal-btn'); if (b) { b.click(); b.click(); } } colBox.append(bp); setFab(false); } else if (bp && homeBox && bp.parentElement === colBox) homeBox.append(bp); colBox.hidden = !o; bCol.setAttribute('aria-pressed', o); };
+  bFab.onclick = () => setFab(!fabOpen);
+  bCol.onclick = () => setCol(colBox.hidden);
+  bAll.onclick = () => { const b = V.book; if (b) b.focus(null); };
+  dots.forEach((d) => { d.onclick = () => { const b = V.book; if (b) b.focus(d.dataset.k); setFab(false); setCol(false); }; });
+  // points: the blind's box in the 3D scene, projected on the screen
+  let box3 = null, v3 = null;
+  function place() {
+    requestAnimationFrame(place);
+    const now = st.classList.contains('full') && V.view === 'book';
+    if (now !== on) { on = now; body.classList.toggle('bk-full', on); if (!on) { setFab(false); setCol(false); } else label(); }
+    const bk = V.book, pf = bk && bk._ && bk._.part; if (!on || !window.THREE || !pf) return; const p = pf(); if (!p || !p.blind || !p.cam) return;
+    if (!box3) { box3 = new THREE.Box3(); v3 = new THREE.Vector3(); }
+    p.blind.updateMatrixWorld(); let top = -1e9, railB = null, z = -1e9; const mb = new THREE.Box3();
+    p.blind.traverse((o) => { if (!o.isMesh || !o.visible) return; mb.setFromObject(o); top = Math.max(top, mb.max.y); z = Math.max(z, mb.max.z); const w = mb.max.x - mb.min.x; if (mb.max.y - mb.min.y < .08 && w > 1 && mb.max.y < top - .3 && (!railB || mb.min.y < railB.min.y)) railB = mb.clone(); });
+    if (!railB) return; box3.copy(railB); box3.max.y = top;
+    const W = st.clientWidth, H = st.clientHeight, a = box3.min, b = box3.max;
+    const P = { bracket: [b.x - (b.x - a.x) * .03, b.y - (b.y - a.y) * .02], roll: [a.x + (b.x - a.x) * .25, b.y - (b.y - a.y) * .03], cloth: [(a.x + b.x) / 2, (a.y + b.y) / 2], rail: [a.x + (b.x - a.x) * .3, a.y + (b.y - a.y) * .02] };
+    for (const d of dots) { const [x, y] = P[d.dataset.k]; v3.set(x, y, z).project(p.cam); const sx = (v3.x + 1) / 2 * W, sy = (1 - v3.y) / 2 * H, ok = v3.z < 1 && sx > 20 && sx < W - 20 && sy > 70 && sy < H - 170; d.style.display = ok ? '' : 'none'; d.style.left = sx + 'px'; d.style.top = sy + 'px'; }
+  }
+  requestAnimationFrame(place);
 })();
 </script>
 </body>
