@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#111113">
 <meta property="og:title" content="Venecia Fabrics">
 <link rel="icon" href="../img/icon.png">
 <link rel="apple-touch-icon" href="../img/icon.png">
@@ -125,6 +125,133 @@ html[lang="en"] .btn { text-transform: uppercase; font-size: 14px }
 }
 @media (prefers-reduced-motion: no-preference) { .btn, .chip { transition: background .15s, border-color .15s } }
 </style>
+<style>
+/* test page: "inside the place" mode on top of the current viewer */
+#imGo { position: absolute; z-index: 6; inset-inline-end: 12px; top: 12px; height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: rgba(22,22,25,.62); color: #fff; font: inherit; font-size: 13px; display: flex; align-items: center; gap: 8px; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); cursor: pointer }
+#imGo svg, .im svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none }
+body.imm #imGo, body.imm #pick, body.imm #zoomb, body.imm #favP, body.imm #hint, body.imm #grp, body.imm .tag { display: none !important }
+.im { display: none }
+body.imm .im { display: flex }
+.glass { background: rgba(22,22,25,.56); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); border: 1px solid rgba(255,255,255,.16); color: #fff }
+.im button, .ov button { font: inherit; color: inherit; cursor: pointer }
+.im-top { position: absolute; z-index: 8; top: max(12px, env(safe-area-inset-top, 0px)); left: 12px; right: 12px; align-items: center; justify-content: space-between; pointer-events: none }
+.im-top > * { pointer-events: auto }
+.pillb { height: 44px; border-radius: 22px; padding: 0 16px 0 12px; display: flex; align-items: center; gap: 6px; font-size: 14px }
+[dir=rtl] .pillb { padding: 0 12px 0 16px }
+[dir=rtl] .pillb svg.arr { transform: scaleX(-1) }
+.roundb { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0 }
+.im-code { padding: 0 16px; height: 36px; border-radius: 18px; align-items: center; gap: 8px; font-size: 12.5px; display: flex }
+.im-code b { font-weight: 500; letter-spacing: .06em; font-size: 14px; direction: ltr }
+.im-rail { position: absolute; z-index: 7; inset-inline-end: 12px; top: 96px; max-height: calc(100% - 330px); flex-direction: column; padding: 6px; border-radius: 28px; transition: opacity .4s }
+.im-head { position: relative; width: 44px; height: 44px; flex: none; border: 0; padding: 0; background: none; border-radius: 50% }
+.im-head b, .im-head s { position: absolute; inset: 4px; border-radius: 50%; background-size: cover; background-position: center; box-shadow: 0 0 0 1.5px #fff, 0 2px 8px rgba(0,0,0,.35); transition: transform .5s cubic-bezier(.2,.9,.2,1), opacity .35s }
+.im-head s { background: rgba(255,255,255,.22); box-shadow: 0 0 0 1px rgba(255,255,255,.5) }
+.im-rail.shut .im-head s:nth-child(1) { transform: translate(0, 9px) scale(.8) }
+.im-rail.shut .im-head s:nth-child(2) { transform: translate(0, 5px) scale(.9) }
+.im-rail:not(.shut) .im-head s { opacity: 0 }
+.im-list { display: flex; flex-direction: column; align-items: center; gap: 10px; overflow-y: auto; scrollbar-width: none; max-height: 60vh; padding: 10px 0 6px; margin-top: 4px; border-top: 1px solid rgba(255,255,255,.22); transition: max-height .55s cubic-bezier(.2,.9,.2,1), padding .55s cubic-bezier(.2,.9,.2,1), margin .55s, border-color .4s }
+.im-list::-webkit-scrollbar { display: none }
+.im-rail.shut .im-list { max-height: 0; padding: 0; margin: 0; border-color: transparent; overflow: hidden }
+.im-list button { width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0; background-size: cover; background-position: center; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.3); transition: transform .5s cubic-bezier(.2,.9,.2,1), opacity .35s; transition-delay: calc(min(var(--i), 14) * 22ms) }
+.im-rail.shut .im-list button { transform: translateY(-26px) scale(.4); opacity: 0; transition-delay: calc((14 - min(var(--i), 14)) * 12ms) }
+.im-list button[aria-pressed=true] { box-shadow: 0 0 0 2px rgba(20,20,22,.95), 0 0 0 3.5px #fff }
+.im-list i { height: 1px; width: 26px; background: rgba(255,255,255,.3); flex: none }
+@media (prefers-reduced-motion: reduce) { .im-list, .im-list button, .im-head b, .im-head s { transition: none } }
+.im-bar { position: absolute; z-index: 7; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); border-radius: 26px; padding: 8px 6px; justify-content: space-around; transition: opacity .4s }
+.im-bar button { background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; padding: 6px 4px; min-width: 58px; opacity: .92 }
+.im-bar button[aria-pressed=true] svg { fill: #fff }
+.im-bar button.on { opacity: 1 }
+.im-bar button.on svg { stroke-width: 2.2 }
+.im-rooms { position: absolute; z-index: 7; left: 12px; right: 12px; bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 82px); border-radius: 20px; padding: 10px; gap: 10px; overflow-x: auto; scrollbar-width: none }
+body.imm .im-rooms[hidden] { display: none }
+.im-rooms button { flex: none; width: 92px; background: none; border: 0; padding: 0; font-size: 11px; display: flex; flex-direction: column; gap: 5px; align-items: center; opacity: .8 }
+.im-rooms button[aria-pressed=true] { opacity: 1 }
+.im-rooms img { width: 92px; height: 66px; object-fit: cover; border-radius: 10px; display: block }
+.im-rooms button[aria-pressed=true] img { box-shadow: 0 0 0 2px #fff }
+.im-dot { position: absolute; z-index: 5; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 1px solid rgba(255,255,255,.95); background: rgba(0,0,0,.22); align-items: center; justify-content: center; padding: 0; transition: opacity .4s }
+.im-dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fff }
+.im-dot::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); animation: imp 2.4s ease-out infinite }
+@keyframes imp { 0% { transform: scale(.7); opacity: 1 } 100% { transform: scale(1.25); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .im-dot::before { animation: none } }
+body.imm.idle .im-rail, body.imm.idle .im-bar, body.imm.idle .im-dot, body.imm.idle .im-rooms { opacity: 0; pointer-events: none }
+.im-lens { position: fixed; z-index: 3500; width: 176px; height: 176px; margin: -220px 0 0 -88px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 12px 40px rgba(0,0,0,.5); background-color: #888; background-repeat: repeat; pointer-events: none; display: none }
+.im-lens span { position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; padding: 5px 12px; border-radius: 14px; direction: ltr; letter-spacing: .06em }
+.im-toast { position: fixed; z-index: 4000; left: 50%; top: 76px; transform: translateX(-50%); padding: 10px 18px; border-radius: 20px; font-size: 13px; white-space: nowrap; opacity: 0; transition: opacity .3s; pointer-events: none }
+.im-toast.on { opacity: 1 }
+
+/* overlays: weave inspection + blind parts */
+.ov { position: fixed; inset: 0; z-index: 3000; background: #111; color: #fff; display: none; overflow: hidden; touch-action: none; font-family: inherit }
+.ov.on { display: block }
+.ov .lightbg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, #fffaf0, #f3dfb8) }
+.ov .tex { position: absolute; inset: 0; background-repeat: repeat; background-position: center }
+.ov .glow { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, rgba(255,244,214,.95), rgba(255,236,190,.35)); mix-blend-mode: screen; opacity: 0; pointer-events: none }
+.ov .pimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #9c9c9c }
+.ov .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.42) 0, rgba(0,0,0,0) 17%, rgba(0,0,0,0) 58%, rgba(0,0,0,.6) 100%); pointer-events: none }
+.ov .im-top { display: flex }
+.ov .card { position: absolute; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); border-radius: 26px; padding: 16px 18px 14px }
+.ov .card h3 { font-weight: 300; font-size: 24px; margin: 2px 0 0 }
+.ov .card h3 b { font-weight: 300; letter-spacing: .05em; direction: ltr; display: inline-block }
+.ov .card small { font-size: 12px; opacity: .72 }
+.ov .rowx { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+[dir=ltr] .ov .rowx .roundb svg { transform: scaleX(-1) }
+.ov .lt { display: flex; align-items: center; gap: 10px; font-size: 12px; margin-top: 14px }
+.ov .lt input { flex: 1; accent-color: #fff }
+.ov .sws { display: flex; gap: 9px; overflow-x: auto; margin-top: 14px; padding: 4px 2px; scrollbar-width: none; direction: ltr }
+.ov .sws button { width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 0; background-size: cover; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.3) }
+.ov .sws button[aria-pressed=true] { box-shadow: 0 0 0 2px rgba(20,20,22,.95), 0 0 0 3.5px #fff }
+.ov .acts2 { display: flex; gap: 8px; margin-top: 14px }
+.ov .acts2 > * { flex: 1; height: 46px; border-radius: 3px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; text-decoration: none; border: 1px solid rgba(255,255,255,.6); background: none; color: #fff }
+.ov .acts2 .solid { background: #fff; color: #161619; border-color: #fff }
+.ov .acts2 .ico { flex: 0 0 46px }
+.ov .acts2 [aria-pressed=true] svg { fill: #fff }
+.ov .chipsx { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap }
+.ov .chipsx button { font-size: 12.5px; padding: 8px 14px; border-radius: 18px; border: 1px solid rgba(255,255,255,.3); background: none; opacity: .8 }
+.ov .chipsx button[aria-pressed=true] { background: #fff; color: #161619; border-color: #fff; opacity: 1 }
+.ov svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none }
+@media (orientation: landscape) and (max-height: 520px) {
+  .ov .card { left: auto; inset-inline-end: 12px; width: 340px }
+  .im-bar { left: auto; right: auto; inset-inline-start: 12px; width: 360px }
+  .im-rooms { left: auto; right: auto; inset-inline-start: 12px; width: 360px }
+  .im-rail { top: 64px } .im-list { max-height: calc(100vh - 150px) }
+}
+/* dark "glass" skin for the viewer page (2026-12-04). Only colours, radius and spacing: no structure changes. */
+:root { --ink: #F4F2EE; --body: #E6E4DF; --muted: #9B9A96; --line: rgba(255,255,255,.14); --surface: #1C1C1F; --bg: #111113; --r: 12px; --on: #111113; color-scheme: dark }
+html { background: #111113 }
+.vh { background: rgba(17,17,19,.86) !important; border-bottom: 1px solid rgba(255,255,255,.1) !important; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); position: sticky; top: 0; z-index: 50 }
+.vh img { filter: invert(1) brightness(1.6) }
+.vh a { color: #E6E4DF !important }
+.vh button { background: none !important; color: #E6E4DF !important; border-color: rgba(255,255,255,.2) !important; border-radius: 18px !important }
+.hb { color: #E6E4DF !important }
+.hb i { background: #F4F2EE !important; color: #111113 !important }
+.sh b, .filebtn, .views button[aria-selected="true"], .seg button[aria-pressed="true"], .types button[aria-pressed="true"], .pal .mats button[aria-pressed="true"], .btn.solid { color: var(--on) !important }
+.filebtn.line { color: var(--ink) !important }
+.types button, .views button, .views a { border-radius: 22px !important; background: rgba(255,255,255,.05) !important }
+.types button[aria-pressed="true"], .views button[aria-selected="true"] { background: var(--ink) !important }
+.stage { border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.45) }
+.stage.full { border-radius: 0; box-shadow: none }
+.stage video, .stage > img { background: #1C1C1F !important }
+#favP, .zoomb button, #bfull, #grp button, #moves, #liveX, .onpic { background: rgba(22,22,25,.6) !important; color: #fff !important; -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3) }
+#favP, .zoomb button, #bfull, #liveX { border: 1px solid rgba(255,255,255,.16) !important; box-shadow: none !important }
+#grp button[aria-pressed="true"] { background: #F4F2EE !important; color: #111113 !important }
+.onpic .chip { background: none !important }
+.tag { background: rgba(22,22,25,.6) !important; color: #fff !important; border-color: rgba(255,255,255,.16) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px) }
+.tag.pk.on { background: #F4F2EE !important; color: #111113 !important }
+#mine { background: #18181B !important; color: #E6E4DF !important; border-radius: 22px 22px 0 0 !important }
+#mine .mh { background: #18181B !important; border-bottom-color: rgba(255,255,255,.12) !important }
+#mine .mh button { color: #9B9A96 !important }
+#mine .mh button[aria-selected="true"] { color: #fff !important; box-shadow: inset 0 -2px #fff !important }
+#mine .mh .x { color: #fff !important }
+#mine .ac button { background: none !important; color: #fff !important; border-color: rgba(255,255,255,.25) !important; border-radius: 22px !important }
+#bpart { background: #F4F2EE !important; color: #111113 !important }
+input[type="range"] { accent-color: #F4F2EE !important }
+.chip.fav::after { color: #fff !important; text-shadow: 0 0 3px #000, 0 0 3px #000 !important }
+.vf input { color: var(--body) }
+.btn, .filebtn { border-radius: 24px !important }
+.chip { border-radius: 14px !important }
+.rooms button { border-radius: 14px !important; overflow: hidden }
+#imGo { border: 1px solid rgba(255,255,255,.16) }
+</style>
+
 
 <div class="wrap">
   <div class="top">
@@ -578,7 +705,7 @@ void main(){
     const film = $('film'); film.hidden = view !== 'film'; $('gl').hidden = view === 'film' || view === 'book' || !gl;
     if (view === 'film') { const s = 'video/' + cur.code + '.mp4'; if (film.getAttribute('src') !== s) { film.poster = 'video/' + cur.code + '.jpg'; film.src = s; } film.play().catch(() => {}); } else film.pause();
     if (!gl || !PM) { const i = $('fallback'); i.hidden = view === 'film' || view === 'book'; i.src = 'tex/' + cur.code + '-macro.webp'; i.alt = cur.code; }
-    dirty = true;
+    dirty = true; if (window.__v && window.__v.onRender) window.__v.onRender();
   }
   const lastOf = {};
   function pick(f) { if (view === 'book') firstTouch();
@@ -712,6 +839,9 @@ void main(){
     } catch (e) { console.error(e); PM = null; }
   }
   const fromHash = () => { const f = data.find((x) => '#' + x.code === location.hash); if (f) { cur = f; render(); } else if (location.hash === '#room') $('v-room').click(); else if (location.hash === '#your-home') $('v-yours').click(); else if (location.hash === '#catalogue') $('v-book').click(); else if (location.hash === '#wall') $('v-wall').click(); else if (location.hash === '#film') $('v-film').click(); else if (!location.hash && !fromHash.done && !new URLSearchParams(location.search).get('s')) $('v-room').click(); fromHash.done = 1; };
+  window.__v = { get cur() { return cur; }, get room() { return room; }, get crop() { return crop; }, get view() { return view; }, get drop() { return drop; }, get data() { return data; }, get favs() { return favs; }, get lang() { return lang; }, get rooms() { return rooms; }, get night() { return night; }, get style() { return style; },
+    pick, togFav, inBlind, focusWin: () => { if (!isRoom() || view === 'yours') return; const m = midWin(); rvTo = { z: 1, x: m[0], y: room.fy ?? .5 }; dirty = true; }, redraw: () => { dirty = true; }, goView: (v) => { goView(v); render(); }, toggleNight: () => { night = !night; dirty = true; render(); }, setRoom: (r) => { room = sel = r; enterRoom(); render(); },
+    inCart: () => inCart(cur.code, btype[0]), addCart: () => { addCart(cur.code, btype[0]); render(); }, onRender: null };
   addEventListener('hashchange', fromHash);
   render();
   Promise.all(['data.json', 'rooms.json'].map((u) => fetch(u).then((r) => r.json()))).then(([d, rj]) => { data = d; rooms = rj.rooms; walls = rj.walls; sel = rooms[0]; room = pickWall(); cur = data.find((f) => f.code === '35100-03') || data[0]; $('stage').classList.add('room', 'wall'); if (gl && PR) { room = pickWall(); enterRoom(); } fromHash(); render(); requestAnimationFrame(loop); });
@@ -723,5 +853,169 @@ void main(){
   const b = document.getElementById('vlang'), put = () => { document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; document.querySelector('.vh').style.direction = l === 'ar' ? 'rtl' : 'ltr'; b.textContent = l === 'ar' ? 'English' : 'العربية'; document.querySelectorAll('[data-en]').forEach((e) => { e.dataset.ar ??= e.textContent; e.textContent = l === 'en' ? e.dataset.en : e.dataset.ar; }); };
   b.onclick = () => { l = l === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('venecia-lang', l); } catch (e) {} put(); if (window.__setLang) window.__setLang(l); }; put();
 })();</script>
+<script>
+(() => { // test page: "inside the place" mode. Uses the hooks in window.__v added by make_lab.py
+  const V = window.__v, st = document.getElementById('stage'), $ = (i) => document.getElementById(i);
+  if (!V || !st) return;
+  const ar = () => V.lang === 'ar';
+  const S = {
+    full: ['ملء الشاشة', 'Full screen'], back: ['رجوع', 'Back'], room: ['الغرفة', 'Room'], home: ['الرئيسية', 'Home'],
+    fav: ['مفضلة', 'Favourite'], add: ['أضف للطلب', 'Add to order'], weave: ['عاين الخامة', 'Inspect weave'], night: ['ليل', 'Night'], day: ['نهار', 'Day'], rooms: ['الغرف', 'Rooms'],
+    favOn: ['أُضيف للمفضلة', 'Added to favourites'], favOff: ['حُذف من المفضلة', 'Removed from favourites'], added: ['أُضيف للطلب', 'Added to your order'], inOrder: ['في الطلب ✓', 'In your order ✓'],
+    hold: ['اضغط مطوّلًا على الستارة لترى النسيج', 'Press and hold the blind to see the weave'],
+    front: ['ضوء أمامي', 'Front light'], backl: ['ضوء خلفي', 'Back light'], approx: ['محاكاة تقريبية للضوء', 'Approximate light simulation'],
+    open: ['نسيج مفتوح', 'Open weave'], closed: ['نسيج مقفول', 'Closed weave'], sample: ['اطلب عينة', 'Order a sample'],
+    bracket: ['الحامل', 'Bracket'], roll: ['الماسورة', 'Tube'], rail: ['القاعدة', 'Bottom rail'], cloth: ['القماش', 'Fabric'],
+    dBracket: ['حامل جانبي يثبّت الستارة في الحائط أو السقف.', 'Side bracket that fixes the blind to the wall or ceiling.'],
+    dRoll: ['القماش ملفوف على الماسورة، ويُفرد ويُلفّ منها.', 'The fabric is rolled on the tube.'],
+    dRail: ['قاعدة سفلية تشدّ القماش وتحفظ استقامته.', 'Bottom rail that keeps the fabric straight.'],
+  };
+  const s = (k) => S[k][ar() ? 0 : 1];
+  const IC = {
+    arr: '<svg class="arr" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+    home: '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
+    full: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+    bag: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2M12 12v4M10 14h4"/></svg>',
+    lens: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5"/></svg>',
+    moon: '<svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/></svg>',
+    rooms: '<svg viewBox="0 0 24 24"><path d="M4 5h7v7H4zM13 5h7v4h-7zM13 11h7v8h-7zM4 14h7v5H4z"/></svg>',
+    prev: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  };
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (tag === 'button') e.type = 'button'; return e; };
+  const stop = (e) => e.stopPropagation();
+
+  // ---------- levels and history: 0 page, 1 inside the room, 2 weave / part
+  let lvl = 0, over = null, goingHome = false;
+  const fixHash = () => { try { history.replaceState(null, '', '#' + V.cur.code); } catch (e) {} };
+  const up = () => { try { history.pushState({ lv: lvl }, '', location.hash); } catch (e) {} };
+  const back = () => history.back();
+  const home = () => { if (!lvl) return; goingHome = true; history.go(-lvl); };
+  addEventListener('popstate', () => {
+    if (goingHome) { goingHome = false; closeOver(); leave(); lvl = 0; scrollTo({ top: 0 }); }
+    else if (lvl === 2) { closeOver(); lvl = 1; }
+    else if (lvl === 1) { leave(); lvl = 0; }
+    fixHash();
+  });
+
+  // ---------- the layer inside the stage
+  const go = el('button', '', IC.full + '<span></span>'); go.id = 'imGo'; st.append(go);
+  const top = el('div', 'im im-top'), bBack = el('button', 'glass pillb', ''), bHome = el('button', 'glass roundb', IC.home), code = el('div', 'glass im-code');
+  top.append(bBack, code, bHome); st.append(top);
+  // fabric palette: gathered into one button (the chosen cloth on a small stack); a tap spreads it, a choice or a tap elsewhere gathers it again
+  const rail = el('div', 'im im-rail glass shut'), head = el('button', 'im-head'), list = el('div', 'im-list'); head.innerHTML = '<s></s><s></s><b></b>'; rail.append(head, list); st.append(rail);
+  let shutT = 0; const spread = (on) => { clearTimeout(shutT); rail.classList.toggle('shut', !on); head.setAttribute('aria-expanded', on); if (on) { const p = list.querySelector('[aria-pressed=true]'); if (p) list.scrollTop = Math.max(0, p.offsetTop - list.clientHeight / 2); } };
+  head.onclick = () => spread(rail.classList.contains('shut')); st.addEventListener('pointerdown', (e) => { if (!rail.contains(e.target)) spread(false); }, true);
+  const bar = el('div', 'im im-bar glass'); st.append(bar);
+  const roomsBox = el('div', 'im im-rooms glass'); roomsBox.hidden = true; st.append(roomsBox);
+  const mk = (ic, k) => { const b = el('button', '', IC[ic] + '<span></span>'); b.dataset.k = k; bar.append(b); return b; };
+  const bFav = mk('heart', 'fav'), bAdd = mk('bag', 'add'), bWeave = mk('lens', 'weave'), bNight = mk('moon', 'night'), bRooms = mk('rooms', 'rooms');
+  const dots = ['bracket', 'cloth', 'rail'].map((k) => { const d = el('button', 'im im-dot'); d.dataset.k = k; st.append(d); return d; });
+  const lens = el('div', 'im-lens', '<span class="glass"></span>'); document.body.append(lens);
+  const toastE = el('div', 'im-toast glass'); document.body.append(toastE);
+  let toastT = 0; const toast = (m, ms = 1800) => { toastE.textContent = m; toastE.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastE.classList.remove('on'), ms); };
+  for (const e of [go, top, rail, bar, roomsBox, ...dots]) for (const ev of ['pointerdown', 'pointerup', 'click', 'dblclick']) e.addEventListener(ev, stop);
+
+  let idleT = 0; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); if (lvl === 1) idleT = setTimeout(() => { if (lvl === 1 && roomsBox.hidden) document.body.classList.add('idle'); }, 7000); };
+  document.addEventListener('pointerdown', wake, true);
+
+  function enter() {
+    if (lvl) return; if (V.view !== 'room' && V.view !== 'wall') V.goView('room');
+    lvl = 1; up(); st.classList.add('full'); document.body.classList.add('imm'); document.documentElement.style.overflow = 'hidden'; V.redraw(); V.focusWin(); paint(); wake();
+    let seen = false; try { seen = sessionStorage.getItem('venecia-hold') === '1'; sessionStorage.setItem('venecia-hold', '1'); } catch (e) {}
+    if (!seen) setTimeout(() => { if (lvl === 1) toast(s('hold'), 3800); }, 900);
+  }
+  function leave() { st.classList.remove('full'); document.body.classList.remove('imm', 'idle'); document.documentElement.style.overflow = ''; roomsBox.hidden = true; lens.style.display = 'none'; V.redraw(); }
+  go.onclick = enter; bBack.onclick = back; bHome.onclick = home;
+
+  const doFav = () => { const was = V.favs.includes(V.cur.code); V.togFav(V.cur.code); toast(s(was ? 'favOff' : 'favOn')); };
+  const doAdd = () => { if (V.inCart()) toast(s('inOrder')); else { V.addCart(); toast(s('added')); } paint(); };
+  bFav.onclick = doFav; bAdd.onclick = doAdd; bWeave.onclick = () => openWeave(); bNight.onclick = () => V.toggleNight();
+  bRooms.onclick = () => { if (V.view !== 'room') V.goView('room'); roomsBox.hidden = !roomsBox.hidden; paint(); };
+
+  function paint() {
+    const c = V.cur; if (!c) return;
+    go.lastChild.textContent = s('full'); go.hidden = !(V.view === 'room' || V.view === 'wall');
+    bBack.innerHTML = IC.arr + '<span>' + s('back') + '</span>'; bHome.setAttribute('aria-label', s('home'));
+    code.innerHTML = '<b></b><span></span>'; code.firstChild.textContent = c.code; code.lastChild.textContent = s(c.open ? 'open' : 'closed');
+    const fav = V.favs.includes(c.code);
+    for (const b of bar.children) b.lastChild.textContent = s(b.dataset.k === 'night' ? (V.night ? 'day' : 'night') : b.dataset.k);
+    bFav.setAttribute('aria-pressed', fav); bAdd.classList.toggle('on', V.inCart()); bNight.classList.toggle('on', V.night); bRooms.classList.toggle('on', !roomsBox.hidden);
+    let last = null, n = 0; head.querySelector('b').style.backgroundImage = 'url(tex/' + c.code + '-chip.jpg)'; head.setAttribute('aria-label', (V.lang === 'en' ? 'Fabrics, now ' : 'الأقمشة، الحالي ') + c.code); list.replaceChildren(...V.data.flatMap((f) => { const b = el('button'); b.style.setProperty('--i', n++); b.style.backgroundImage = 'url(tex/' + f.code + '-chip.jpg)'; b.setAttribute('aria-label', f.code); b.setAttribute('aria-pressed', f === c); b.onclick = () => { V.pick(f); clearTimeout(shutT); shutT = setTimeout(() => spread(false), 1400); }; const out = last && last !== f.collection ? [el('i'), b] : [b]; last = f.collection; return out; }));
+    roomsBox.replaceChildren(...V.rooms.map((r) => { const b = el('button'), i = el('img'); i.src = 'rooms/' + r.id + '_t.jpg'; i.alt = ''; b.append(i, r[V.lang]); b.setAttribute('aria-pressed', r === V.room); b.onclick = () => { V.setRoom(r); V.focusWin(); roomsBox.hidden = true; paint(); }; return b; }));
+    if (over) over.paint();
+  }
+  V.onRender = paint;
+
+  // ---------- points on the blind
+  const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  function place() {
+    requestAnimationFrame(place); if (lvl !== 1) return;
+    const r = V.room, c = V.crop; if (!r || !r.blinds || !c) return;
+    const q = r.blinds[0].quad.map(([x, y]) => [x / r.w, y / r.h]), d = Math.max(.08, Math.min(1, V.drop)), W = st.clientWidth, H = st.clientHeight;
+    const at = (u, v) => { const a = lerp(q[0], q[1], u), b = lerp(q[3], q[2], u), p = lerp(a, b, v); return [(p[0] - c[0]) / c[2] * W, (p[1] - c[1]) / c[3] * H]; };
+    const P = { bracket: at(.965, .012), cloth: at(.5, d * .5), rail: at(.3, d - .012) }, roller = V.style === 'roller';
+    for (const e of dots) { const p = P[e.dataset.k], ok = (roller || e.dataset.k === 'cloth') && p[0] > 20 && p[0] < W - 20 && p[1] > 70 && p[1] < H - 110; e.style.display = ok ? '' : 'none'; e.style.left = p[0] + 'px'; e.style.top = p[1] + 'px'; }
+  }
+  requestAnimationFrame(place);
+  dots.forEach((e) => { e.onclick = () => (e.dataset.k === 'cloth' ? openWeave() : openPart(e.dataset.k)); });
+
+  // ---------- the lens: press and hold on the blind
+  let hold = 0, lensOn = false, hp = null;
+  const lensAt = (x, y) => { lens.style.left = x + 'px'; lens.style.top = Math.max(230, y) + 'px'; lens.style.backgroundImage = 'url(tex/' + V.cur.code + '-macro.webp)'; lens.style.backgroundSize = '620px'; lens.style.backgroundPosition = (-x * 1.9) + 'px ' + (-y * 1.9) + 'px'; lens.firstChild.textContent = V.cur.code; };
+  document.addEventListener('pointerdown', (e) => {
+    if (lvl !== 1 || !e.isPrimary || e.target !== $('gl')) return;
+    const r = st.getBoundingClientRect(); if (!V.inBlind((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height)) return;
+    hp = [e.clientX, e.clientY]; clearTimeout(hold); hold = setTimeout(() => { lensOn = true; lens.style.display = 'block'; lensAt(hp[0], hp[1]); if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {} }, 430);
+  }, true);
+  document.addEventListener('pointermove', (e) => {
+    if (lensOn) { e.stopPropagation(); lensAt(e.clientX, e.clientY); return; }
+    if (hp && Math.hypot(e.clientX - hp[0], e.clientY - hp[1]) > 9) { clearTimeout(hold); hp = null; }
+  }, true);
+  const endLens = () => { clearTimeout(hold); hp = null; if (lensOn) { lensOn = false; lens.style.display = 'none'; } };
+  document.addEventListener('pointerup', endLens, true); document.addEventListener('pointercancel', endLens, true);
+  st.addEventListener('contextmenu', (e) => { if (lvl) e.preventDefault(); });
+
+  // ---------- overlays
+  const ovTop = (label) => { const t = el('div', 'im-top'), b = el('button', 'glass pillb', IC.arr + '<span></span>'), h = el('button', 'glass roundb', IC.home); b.lastChild.textContent = label; b.onclick = back; h.onclick = home; t.append(b, el('span'), h); return t; };
+  function closeOver() { if (over) { over.root.remove(); over = null; } }
+  const actions = () => { const d = el('div', 'acts2'), f = el('button', 'ico', IC.heart), a = el('button', '', IC.bag + '<span></span>'), o = el('a', 'solid'); f.onclick = doFav; a.onclick = doAdd; o.target = '_blank'; o.rel = 'noopener'; d.append(f, a, o); d.paint = () => { f.setAttribute('aria-pressed', V.favs.includes(V.cur.code)); f.setAttribute('aria-label', s('fav')); a.lastChild.textContent = s(V.inCart() ? 'inOrder' : 'add'); o.textContent = s('sample'); o.href = $('ask').href; }; return d; };
+
+  function openWeave() {
+    if (lvl !== 1) return; lvl = 2; up();
+    const root = el('div', 'ov on'), lb = el('div', 'lightbg'), tex = el('div', 'tex'), glow = el('div', 'glow'), shade = el('div', 'shade'), card = el('div', 'card glass');
+    const head = el('div', 'rowx', '<div><small></small><h3><b></b></h3></div><small class="ap"></small>'), lt = el('label', 'lt', '<span></span><input type="range" min="0" max="100" value="0"><span></span>'), sws = el('div', 'sws'), act = actions();
+    card.append(head, lt, sws, act); root.append(lb, tex, glow, shade, ovTop(s('room')), card); document.body.append(root);
+    let z = 1, px = 0, py = 0; const pts = new Map(); let dist = 0, tap = 0;
+    const base = () => Math.max(innerWidth, innerHeight) * .9;
+    const put = () => { const k = +lt.children[1].value / 100, op = V.cur.open; tex.style.backgroundSize = base() * z + 'px'; tex.style.backgroundPosition = 'calc(50% + ' + px + 'px) calc(50% + ' + py + 'px)'; tex.style.mixBlendMode = k > 0 ? 'multiply' : 'normal'; lb.style.opacity = k; tex.style.filter = 'contrast(' + (1 + k * (op ? .9 : .25)) + ') brightness(' + (1 + k * (op ? .12 : -.32)) + ')'; glow.style.opacity = k * (op ? .5 : .04); };
+    lt.children[1].oninput = put;
+    root.addEventListener('wheel', (e) => { e.preventDefault(); z = Math.max(1, Math.min(4, z * (e.deltaY < 0 ? 1.12 : .89))); put(); }, { passive: false });
+    tex.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, [e.clientX, e.clientY]); dist = 0; try { tex.setPointerCapture(e.pointerId); } catch (_) {} const n = performance.now(); if (pts.size === 1 && n - tap < 320) { z = z > 1.6 ? 1 : 2.6; if (z === 1) px = py = 0; put(); } tap = n; });
+    tex.addEventListener('pointermove', (e) => { const o = pts.get(e.pointerId); if (!o) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) { px += e.clientX - o[0]; py += e.clientY - o[1]; } else if (pts.size === 2) { const a = [...pts.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (dist) z = Math.max(1, Math.min(4, z * d / dist)); dist = d; } put(); });
+    for (const k of ['pointerup', 'pointercancel']) tex.addEventListener(k, (e) => { pts.delete(e.pointerId); dist = 0; });
+    over = { root, paint: () => { const c = V.cur; head.querySelector('small').textContent = s(c.open ? 'open' : 'closed') + ' · ' + c.collection; head.querySelector('b').textContent = c.code; head.querySelector('.ap').textContent = s('approx'); lt.children[0].textContent = s('front'); lt.children[2].textContent = s('backl'); tex.style.backgroundImage = 'url(tex/' + c.code + '-macro.webp)'; root.querySelector('.pillb span').textContent = s('room');
+      sws.replaceChildren(...V.data.map((f) => { const b = el('button'); b.style.backgroundImage = 'url(tex/' + f.code + '-chip.jpg)'; b.setAttribute('aria-label', f.code); b.setAttribute('aria-pressed', f === c); b.onclick = () => V.pick(f); return b; })); act.paint(); put(); } };
+    over.paint();
+  }
+
+  const PARTS = ['bracket', 'roll', 'rail'];
+  function openPart(k) {
+    if (lvl !== 1) return; lvl = 2; up(); let i = Math.max(0, PARTS.indexOf(k));
+    const root = el('div', 'ov on'), img = el('img', 'pimg'), shade = el('div', 'shade'), card = el('div', 'card glass');
+    const head = el('div', 'rowx', '<div><small></small><h3></h3></div><div style="display:flex;gap:8px"></div>'), desc = el('small'), chips = el('div', 'chipsx'), act = actions();
+    const nx = el('button', 'glass roundb', IC.arr), pv = el('button', 'glass roundb', IC.prev); head.lastChild.append(pv, nx);
+    const step = (d) => { i = (i + d + PARTS.length) % PARTS.length; over.paint(); }; nx.onclick = () => step(1); pv.onclick = () => step(-1);
+    desc.style.cssText = 'display:block;margin-top:8px;line-height:1.7;font-size:13px'; img.alt = '';
+    card.append(head, desc, chips, act); root.append(img, shade, ovTop(s('room')), card); document.body.append(root);
+    over = { root, paint: () => { const p = PARTS[i], c = V.cur; img.src = 'parts/' + c.code + '-' + p + '.jpg'; { const sm = head.querySelector('small'); sm.dir = 'ltr'; sm.style.cssText = 'display:block;text-align:start;letter-spacing:.08em'; sm.textContent = c.code + '  ·  0' + (i + 1) + ' / 0' + PARTS.length; } head.querySelector('h3').textContent = s(p); desc.textContent = s('d' + p[0].toUpperCase() + p.slice(1)); root.querySelector('.pillb span').textContent = s('room');
+      chips.replaceChildren(...[...PARTS, 'cloth'].map((x) => { const b = el('button'); b.textContent = s(x); b.setAttribute('aria-pressed', x === p); b.onclick = () => { if (x === 'cloth') { closeOver(); lvl = 1; history.replaceState({ lv: 1 }, '', location.hash); openWeaveSame(); } else { i = PARTS.indexOf(x); over.paint(); } }; return b; })); act.paint(); } };
+    over.paint();
+  }
+  // from a part to the weave without adding a history step: Back still returns to the room
+  function openWeaveSame() { const u = up; lvl = 1; const h = history.pushState; history.pushState = () => {}; try { openWeave(); } finally { history.pushState = h; } }
+  paint();
+})();
+</script>
 </body>
 </html>

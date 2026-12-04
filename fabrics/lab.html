@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111113">
+<meta property="og:title" content="Venecia Fabrics">
+<link rel="icon" href="../img/icon.png">
+<link rel="apple-touch-icon" href="../img/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap">
+<title>Venecia Fabric Viewer</title>
+</head>
+<body>
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}
+.vh{background:#fff;border-bottom:1px solid #D1D1D1;direction:rtl}.vh div{max-width:1120px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:env(safe-area-inset-top,0px)}.vh img{height:24px;width:auto;display:block}.vh a{color:#161619;text-decoration:none;font:400 14px/44px Almarai,Tahoma,sans-serif;display:flex;align-items:center;min-height:44px}
+.vh nav{display:flex;gap:clamp(8px,2.6vw,18px);align-items:center}.vh nav a{font-size:14px}.vh nav a[aria-current]{font-weight:700;box-shadow:inset 0 -2px #000}@media (max-width:420px){.vh img{height:19px}.vh nav a{font-size:13px}.vh button{padding:0 8px}}.vh button{font:500 13px/1 Montserrat,Almarai,sans-serif;background:#fff;color:#161619;border:1px solid #D1D1D1;border-radius:2px;min-height:36px;padding:0 12px;cursor:pointer}#lang{display:none!important}
+@media (max-width:860px){.wrap{padding-top:16px!important}}</style><header class="vh"><div><a href="../fabrics/" aria-label="Venecia"><img src="../img/logo.png" alt="Venecia"></a><nav><button id="vlang" type="button"></button></nav></div></header>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one column, three numbered steps in the order a customer takes them: choose the cloth, see it, ask for a sample. */
+:root {
+  --ink: #000; --body: #161619; --muted: #666; --line: #D1D1D1; --surface: #F3F3F3; --bg: #fff;
+  --ar: "Almarai", "Segoe UI", Tahoma, sans-serif;
+  --en: "Montserrat", "Segoe UI", Arial, sans-serif;
+  --r: 2px;
+}
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--body); font: 400 15px/1.6 var(--ar); }
+html[lang="en"] body { font-family: var(--en) }
+button, input { font: inherit; color: inherit }
+button { cursor: pointer }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+.wrap { max-width: 1120px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 40px; display: grid; gap: 18px }
+.wrap > * { min-width: 0 }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px }
+h1 { font-size: clamp(20px, 2.4vw, 28px); line-height: 1.25; margin: 0; font-weight: 700; color: var(--ink); text-wrap: balance }
+.lang { border: 1px solid var(--line); background: var(--bg); border-radius: var(--r); padding: 6px 14px; min-height: 36px; font-weight: 500 }
+.step { display: grid; gap: 10px }
+.sh { display: flex; align-items: center; gap: 10px; min-height: 34px }
+.sh b { flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font: 600 14px/1 var(--en) }
+.sh h2 { font-size: 17px; margin: 0 }
+
+.sh .plain { margin-inline-start: auto; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 2px 0; min-height: 32px; font-size: 13px; color: var(--muted) } .sh .plain[aria-pressed="true"] { color: var(--ink); border-color: var(--ink) }
+.stage { position: relative; background: var(--surface); height: min(66vh, 680px); min-height: 400px; overflow: hidden; touch-action: none; user-select: none }
+.stage canvas, .stage video, .stage > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+.stage video, .stage > img { object-fit: contain; background: #E9E8E6 }
+.tag { position: absolute; top: 14px; background: var(--bg); padding: 4px 10px; border-radius: var(--r); font: 600 14px/1.4 var(--en); color: var(--ink); direction: ltr; pointer-events: none }
+.tag.a { left: 14px } .tag.b { right: 14px }
+.tag.pk { pointer-events: auto; cursor: pointer; min-height: 36px; display: flex; align-items: center; gap: 6px; border: 2px solid transparent; font-family: var(--ar), var(--en) } .tag.pk.on { border-color: var(--ink); background: var(--ink); color: var(--bg) } .tag.pk small { font-weight: 500; opacity: .8 }
+.wait { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: var(--muted); font-size: 14px }
+.hint { position: absolute; top: 14px; left: 14px; right: 14px; text-align: center; pointer-events: none; font-size: 13px }
+.hint span { display: inline-block;  background: rgba(0, 0, 0, .62); color: #fff; padding: 4px 12px; border-radius: var(--r) }
+.split { position: absolute; top: 0; bottom: 0; width: 44px; margin-left: -22px; cursor: ew-resize; background: none; border: 0; padding: 0 }
+.split::before { content: ""; position: absolute; left: 21px; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25) }
+.split::after { content: "\2194"; position: absolute; left: 4px; top: 50%; width: 36px; height: 36px; margin-top: -18px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; font: 600 18px/1 var(--en); border: 1px solid var(--line) }
+#moves { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(255, 255, 255, .94); border-color: transparent; z-index: 1 } .seg button + button { border-inline-start: 1px solid var(--line) } .seg.big button { min-height: 44px; padding-inline: 18px }
+.stage.full { position: fixed !important; inset: 0; z-index: 2000; width: 100vw; height: 100dvh !important; max-width: none !important; min-height: 0 !important; aspect-ratio: auto !important; background: #000 } .stage.full #pick { bottom: max(10px, env(safe-area-inset-bottom, 0px)) } .stage.full .hint { top: max(10px, env(safe-area-inset-top, 0px)) } #liveX { position: absolute; top: max(10px, env(safe-area-inset-top, 0px)); inset-inline-end: max(10px, env(safe-area-inset-right, 0px)); z-index: 4; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.94); font: 400 26px/1 Arial, sans-serif; color: #000; padding: 0 }
+.stage.room { height: auto; min-height: 0; max-width: 100%; aspect-ratio: 6 / 5; max-height: 86vh; touch-action: none } .stage.wall { aspect-ratio: 1700 / 960 }
+#book { position: absolute; inset: 0; background: #6d5d4c } #favP { position: absolute; z-index: 3; bottom: 92px; inset-inline-start: 10px; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.95); color: #000; font-size: 25px; line-height: 1; box-shadow: 0 1px 6px rgba(0,0,0,.22) } #favP[aria-pressed="true"] { color: #c0182b }
+.onpic .chip.fav::after { top: 2px; inset-inline-end: 3px; color: #c0182b; font-size: 12px }
+.hb { position: relative; display: inline-grid; place-items: center; width: 44px; min-height: 44px !important; padding: 0 !important; border: 0 !important; background: none !important; color: #161619 } .hb svg { width: 23px; height: 23px; display: block } .hb i { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #000; color: #fff; font: 600 11px/18px Montserrat, sans-serif; text-align: center; box-sizing: border-box }
+#mine { width: min(560px, 100%); max-width: 100%; max-height: 86dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 14px 14px 0 0; background: #fff; color: #161619; overflow: auto; font: inherit } #mine::backdrop { background: rgba(0,0,0,.45) } @media (min-width: 700px) { #mine { margin: auto; border-radius: 4px } }
+#mine .mh { position: sticky; top: 0; z-index: 1; background: #fff; display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #D1D1D1 } #mine .mh button { min-height: 44px; border: 0; background: none; font-size: 16px; padding: 0 10px; color: #666 } #mine .mh button[aria-selected="true"] { color: #000; font-weight: 700; box-shadow: inset 0 -2px #000 } #mine .mh .x { margin-inline-start: auto; font-size: 26px; color: #000 }
+#mine .mb { padding: 8px 16px calc(18px + env(safe-area-inset-bottom, 0px)) } #mine .it { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #E6E6E6 } #mine .it img { width: 64px; height: 64px; object-fit: cover; border: 1px solid #D1D1D1; display: block } html[dir="ltr"] #mine .it b { text-align: start } #mine .it b { display: block; direction: ltr; text-align: end; font: 600 16px/1.4 Montserrat, sans-serif } #mine .it small { color: #666; font-size: 14px } #mine .ac { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center } #mine .ac span { min-width: 22px; text-align: center } #mine .ac button { min-height: 44px; min-width: 44px; border: 1px solid #D1D1D1; background: #fff; color: #000; font-size: 14px; padding: 0 12px; border-radius: 2px } #mine .ac .end { margin-inline-start: auto } #mine .sz { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; font-size: 14px; color: #444; flex-wrap: wrap } #mine .sz input { width: 84px; min-height: 44px; border: 1px solid #D1D1D1; font-size: 16px; padding: 0 8px; border-radius: 2px; box-sizing: border-box } #mine .none { padding: 26px 0; text-align: center; color: #666 } #mine .btn { width: 100%; margin-top: 16px }
+#bpart { position: absolute; z-index: 2; top: 14px; left: 50%; transform: translateX(-50%); background: #fff; color: #000; padding: 6px 16px; border-radius: var(--r); font-size: 15px; font-weight: 700; pointer-events: none } #bfull { position: absolute; z-index: 2; top: 152px; inset-inline-end: 10px; width: 40px; height: 40px; border: 0; border-radius: var(--r); background: rgba(255,255,255,.94); color: #000; font-size: 20px; line-height: 1; padding: 0 } #book .bw { position: absolute; inset: 0; display: grid; place-items: center; color: #f3ece2; font-size: 14px; pointer-events: none }
+#grp { position: absolute; z-index: 2; bottom: 96px; inset-inline-end: 10px; display: flex; border-radius: var(--r); overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,.22) } #grp[hidden] { display: none } #grp button { min-height: 46px; padding: 4px 12px; border: 0; background: rgba(255,255,255,.95); color: #161619; font-size: 12.5px; line-height: 1.3; text-align: center } #grp b { display: block; font: 600 14px/1.25 var(--en); direction: ltr } #grp button[aria-pressed="true"] { background: #161619; color: #fff } .onpic.one { justify-content: safe center } .onpic.one .chip { flex-basis: 56px; max-width: 56px }
+.rooms { display: flex; gap: 10px; overflow-x: auto; padding-block: 2px 6px; scrollbar-width: thin }
+.rooms button { flex: 1 0 100px; max-width: 150px; background: none; border: 1px solid var(--line); border-radius: var(--r); padding: 4px 4px 6px; font-size: 13px; line-height: 1.35; color: var(--body) }
+.rooms img { display: block; width: 100%; aspect-ratio: 7 / 6; object-fit: cover; margin-bottom: 5px }
+.rooms button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 700; color: var(--ink) }
+.corner { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; background: none; border: 0; padding: 0; cursor: move; touch-action: none }
+.corner::before { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: rgba(255, 255, 255, .9); border: 2px solid #000 }
+.drop { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; background: var(--surface) }
+.drop p { margin: 0; max-width: 40ch; color: var(--body) } .drop p + p { font-size: 13px; color: var(--muted) }
+.filebtn { position: relative; display: inline-grid; place-items: center; min-height: 48px; padding: 8px 22px; background: var(--ink); color: #fff; border-radius: var(--r); font-weight: 500; cursor: pointer }
+.filebtn.line { background: var(--bg); color: var(--ink); border: 1px solid var(--ink); min-height: 40px }
+.filebtn input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer }
+.filebtn:focus-within { outline: 2px solid var(--ink); outline-offset: 2px }
+body { counter-reset: st } .step:not([hidden]) { counter-increment: st } .sh > b { font-size: 0 !important } .sh > b::before { content: counter(st); font-size: 15px }
+.views { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px } .views a { display: grid; place-items: center; text-align: center; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); min-height: 46px; padding: 4px 2px; color: var(--body); font-weight: 500; text-decoration: none } @media (max-width: 520px) { .views button, .views a { font-size: 12.5px !important; padding: 4px 2px !important } } #v-wall, #v-macro, #cmp, #fav { display: none !important }
+.types { display: flex !important; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px } .types::-webkit-scrollbar { display: none } .types button { flex: 0 0 auto; padding-inline: 16px !important }
+.views button { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); min-height: 46px; padding: 4px 6px; color: var(--body); font-weight: 500 }
+.views button[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700 }
+.views button:disabled { opacity: .45; cursor: default }
+.tools { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center }
+.tools:empty { display: none }
+.tools label { display: flex; align-items: center; gap: 10px; flex: 1 1 200px; min-width: 0; font-size: 14px }
+input[type="range"] { flex: 1; min-width: 0; accent-color: #000; height: 32px }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r) }
+.seg button { background: none; border: 0; padding: 4px 14px; min-height: 36px; font-size: 14px; color: var(--body) }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff }
+.code { font: 600 20px/1.2 var(--en); color: var(--ink); direction: ltr; unicode-bidi: isolate; white-space: nowrap }
+h2 { font-size: 14px; margin: 0 0 8px; color: var(--ink); font-weight: 700 }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-block: 2px 6px; scrollbar-width: thin; direction: ltr }
+.chips span { flex: 0 0 1px; background: var(--line); margin-inline: 4px }
+.chip { flex: 1 0 72px; max-width: 94px; background: none; border: 1px solid var(--line); border-radius: var(--r); padding: 4px 4px 5px; text-align: center; font: 500 11.5px/1.3 var(--en); color: var(--body) }
+.chip img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; margin-bottom: 4px }
+.chip[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 700; color: var(--ink) }
+.chip.second { border-style: dashed; border-color: var(--ink) }
+.none { color: var(--muted); margin: 0 }
+.types { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px } .types button { min-height: 46px; border: 1px solid var(--line); background: var(--bg); border-radius: var(--r); font-weight: 500; padding: 4px 6px; color: var(--body) } .types button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 700 }
+.tinfo summary { cursor: pointer; font-size: 14px; color: var(--muted); min-height: 40px; display: flex; align-items: center; gap: 6px } .tinfo summary::before { content: "+"; font: 600 16px/1 var(--en) } .tinfo[open] summary::before { content: "\2212" } .tinfo summary::-webkit-details-marker { display: none } #tsecs div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding: 11px 0; font-size: 14px } #tsecs i { font-style: normal; color: var(--muted) }
+#looks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100% } #looks button { padding: 4px 2px; font-size: 13px; line-height: 1.25 }
+.sh { flex-wrap: wrap } #ask { flex-basis: 100% } .chip { position: relative } .chip.fav::after { content: "\2665"; position: absolute; top: 5px; inset-inline-end: 7px; font-size: 13px; line-height: 1; color: #000; text-shadow: 0 0 3px #fff, 0 0 3px #fff }
+.vf { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-block: 6px 4px } .vf label { display: grid; gap: 4px; font-size: 13px; color: var(--muted) } .vf .wide, .vf .btn { grid-column: 1 / -1 } .vf input { min-height: 44px; border: 1px solid var(--line); border-radius: var(--r); padding: 0 10px; font-size: 16px; background: var(--bg); width: 100% }
+.zoomb { position: absolute; top: 56px; inset-inline-end: 10px; z-index: 1; display: grid; gap: 6px } .zoomb button { width: 40px; height: 40px; border: 0; border-radius: var(--r); background: rgba(255, 255, 255, .94); font: 500 22px/1 var(--en); color: #000 }
+.onpic { position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 1; background: rgba(255, 255, 255, .94); padding: 6px; gap: 6px; touch-action: pan-x } .onpic .chip { flex: 0 0 48px; max-width: 48px; font-size: 8px; white-space: nowrap; overflow: hidden; padding: 2px 2px 3px; background: #fff } .onpic .chip img { margin-bottom: 2px }
+.pal { display: grid; gap: 8px } .pal div { display: flex; align-items: center; gap: 9px; overflow-x: auto; padding: 4px 2px } .pal span { flex: 0 0 auto; min-width: 92px; font-size: 14px; color: var(--ink); font-weight: 700 }
+.pal button { flex: 0 0 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); padding: 0 } .pal button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px } .pal .mats button { flex: 0 0 auto; width: auto; border-radius: var(--r); padding: 0 12px; background: var(--bg); font-size: 14px; color: var(--body) } .pal .mats button[aria-pressed="true"] { background: var(--ink); color: #fff; outline: 0 } .pal button.orig { background: linear-gradient(135deg, #fff 45%, #b33 46%, #b33 54%, #fff 55%) }
+.acts { display: flex; flex-wrap: wrap; gap: 10px }
+.btn { flex: 1 1 160px; min-height: 48px; border-radius: var(--r); border: 1px solid var(--ink); background: var(--bg); color: var(--ink); font-weight: 500; padding: 8px 16px; text-align: center; text-decoration: none; display: grid; place-items: center }
+html[lang="en"] .btn { text-transform: uppercase; font-size: 14px }
+.btn.solid { background: var(--ink); color: #fff }
+.btn[aria-pressed="true"] { background: var(--surface) }
+.note { font-size: 13px; color: var(--muted); margin: 0 }
+@media (max-width: 860px) {
+  .wrap { padding-top: 54px; gap: 12px } .step { gap: 8px } .sh h2 { font-size: 16px } .code { font-size: 18px }
+  .stage { height: 54vh; min-height: 340px }
+  .stage.room { height: auto; aspect-ratio: 1 / 1; min-height: 0; max-height: none }
+  .stage.wall { aspect-ratio: 7 / 8 }
+  .views { gap: 6px } .views button { font-size: 14px; min-height: 44px }
+  .rooms button { flex: 0 0 104px }
+  .seg.big button { padding-inline: 16px }
+}
+@media (prefers-reduced-motion: no-preference) { .btn, .chip { transition: background .15s, border-color .15s } }
+</style>
+<style>
+/* test page: "inside the place" mode on top of the current viewer */
+#imGo { position: absolute; z-index: 6; inset-inline-end: 12px; top: 12px; height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: rgba(22,22,25,.62); color: #fff; font: inherit; font-size: 13px; display: flex; align-items: center; gap: 8px; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); cursor: pointer }
+#imGo svg, .im svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none }
+body.imm #imGo, body.imm #pick, body.imm #zoomb, body.imm #favP, body.imm #hint, body.imm #grp, body.imm .tag { display: none !important }
+.im { display: none }
+body.imm .im { display: flex }
+.glass { background: rgba(22,22,25,.56); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); border: 1px solid rgba(255,255,255,.16); color: #fff }
+.im button, .ov button { font: inherit; color: inherit; cursor: pointer }
+.im-top { position: absolute; z-index: 8; top: max(12px, env(safe-area-inset-top, 0px)); left: 12px; right: 12px; align-items: center; justify-content: space-between; pointer-events: none }
+.im-top > * { pointer-events: auto }
+.pillb { height: 44px; border-radius: 22px; padding: 0 16px 0 12px; display: flex; align-items: center; gap: 6px; font-size: 14px }
+[dir=rtl] .pillb { padding: 0 12px 0 16px }
+[dir=rtl] .pillb svg.arr { transform: scaleX(-1) }
+.roundb { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0 }
+.im-code { padding: 0 16px; height: 36px; border-radius: 18px; align-items: center; gap: 8px; font-size: 12.5px; display: flex }
+.im-code b { font-weight: 500; letter-spacing: .06em; font-size: 14px; direction: ltr }
+.im-rail { position: absolute; z-index: 7; inset-inline-end: 12px; top: 96px; max-height: calc(100% - 330px); flex-direction: column; padding: 6px; border-radius: 28px; transition: opacity .4s }
+.im-head { position: relative; width: 44px; height: 44px; flex: none; border: 0; padding: 0; background: none; border-radius: 50% }
+.im-head b, .im-head s { position: absolute; inset: 4px; border-radius: 50%; background-size: cover; background-position: center; box-shadow: 0 0 0 1.5px #fff, 0 2px 8px rgba(0,0,0,.35); transition: transform .5s cubic-bezier(.2,.9,.2,1), opacity .35s }
+.im-head s { background: rgba(255,255,255,.22); box-shadow: 0 0 0 1px rgba(255,255,255,.5) }
+.im-rail.shut .im-head s:nth-child(1) { transform: translate(0, 9px) scale(.8) }
+.im-rail.shut .im-head s:nth-child(2) { transform: translate(0, 5px) scale(.9) }
+.im-rail:not(.shut) .im-head s { opacity: 0 }
+.im-list { display: flex; flex-direction: column; align-items: center; gap: 10px; overflow-y: auto; scrollbar-width: none; max-height: 60vh; padding: 10px 0 6px; margin-top: 4px; border-top: 1px solid rgba(255,255,255,.22); transition: max-height .55s cubic-bezier(.2,.9,.2,1), padding .55s cubic-bezier(.2,.9,.2,1), margin .55s, border-color .4s }
+.im-list::-webkit-scrollbar { display: none }
+.im-rail.shut .im-list { max-height: 0; padding: 0; margin: 0; border-color: transparent; overflow: hidden }
+.im-list button { width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0; background-size: cover; background-position: center; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.3); transition: transform .5s cubic-bezier(.2,.9,.2,1), opacity .35s; transition-delay: calc(min(var(--i), 14) * 22ms) }
+.im-rail.shut .im-list button { transform: translateY(-26px) scale(.4); opacity: 0; transition-delay: calc((14 - min(var(--i), 14)) * 12ms) }
+.im-list button[aria-pressed=true] { box-shadow: 0 0 0 2px rgba(20,20,22,.95), 0 0 0 3.5px #fff }
+.im-list i { height: 1px; width: 26px; background: rgba(255,255,255,.3); flex: none }
+@media (prefers-reduced-motion: reduce) { .im-list, .im-list button, .im-head b, .im-head s { transition: none } }
+.im-bar { position: absolute; z-index: 7; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); border-radius: 26px; padding: 8px 6px; justify-content: space-around; transition: opacity .4s }
+.im-bar button { background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; padding: 6px 4px; min-width: 58px; opacity: .92 }
+.im-bar button[aria-pressed=true] svg { fill: #fff }
+.im-bar button.on { opacity: 1 }
+.im-bar button.on svg { stroke-width: 2.2 }
+.im-rooms { position: absolute; z-index: 7; left: 12px; right: 12px; bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 82px); border-radius: 20px; padding: 10px; gap: 10px; overflow-x: auto; scrollbar-width: none }
+body.imm .im-rooms[hidden] { display: none }
+.im-rooms button { flex: none; width: 92px; background: none; border: 0; padding: 0; font-size: 11px; display: flex; flex-direction: column; gap: 5px; align-items: center; opacity: .8 }
+.im-rooms button[aria-pressed=true] { opacity: 1 }
+.im-rooms img { width: 92px; height: 66px; object-fit: cover; border-radius: 10px; display: block }
+.im-rooms button[aria-pressed=true] img { box-shadow: 0 0 0 2px #fff }
+.im-dot { position: absolute; z-index: 5; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 1px solid rgba(255,255,255,.95); background: rgba(0,0,0,.22); align-items: center; justify-content: center; padding: 0; transition: opacity .4s }
+.im-dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fff }
+.im-dot::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); animation: imp 2.4s ease-out infinite }
+@keyframes imp { 0% { transform: scale(.7); opacity: 1 } 100% { transform: scale(1.25); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .im-dot::before { animation: none } }
+body.imm.idle .im-rail, body.imm.idle .im-bar, body.imm.idle .im-dot, body.imm.idle .im-rooms { opacity: 0; pointer-events: none }
+.im-lens { position: fixed; z-index: 3500; width: 176px; height: 176px; margin: -220px 0 0 -88px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 12px 40px rgba(0,0,0,.5); background-color: #888; background-repeat: repeat; pointer-events: none; display: none }
+.im-lens span { position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; padding: 5px 12px; border-radius: 14px; direction: ltr; letter-spacing: .06em }
+.im-toast { position: fixed; z-index: 4000; left: 50%; top: 76px; transform: translateX(-50%); padding: 10px 18px; border-radius: 20px; font-size: 13px; white-space: nowrap; opacity: 0; transition: opacity .3s; pointer-events: none }
+.im-toast.on { opacity: 1 }
+
+/* overlays: weave inspection + blind parts */
+.ov { position: fixed; inset: 0; z-index: 3000; background: #111; color: #fff; display: none; overflow: hidden; touch-action: none; font-family: inherit }
+.ov.on { display: block }
+.ov .lightbg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, #fffaf0, #f3dfb8) }
+.ov .tex { position: absolute; inset: 0; background-repeat: repeat; background-position: center }
+.ov .glow { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, rgba(255,244,214,.95), rgba(255,236,190,.35)); mix-blend-mode: screen; opacity: 0; pointer-events: none }
+.ov .pimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #9c9c9c }
+.ov .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.42) 0, rgba(0,0,0,0) 17%, rgba(0,0,0,0) 58%, rgba(0,0,0,.6) 100%); pointer-events: none }
+.ov .im-top { display: flex }
+.ov .card { position: absolute; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); border-radius: 26px; padding: 16px 18px 14px }
+.ov .card h3 { font-weight: 300; font-size: 24px; margin: 2px 0 0 }
+.ov .card h3 b { font-weight: 300; letter-spacing: .05em; direction: ltr; display: inline-block }
+.ov .card small { font-size: 12px; opacity: .72 }
+.ov .rowx { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+[dir=ltr] .ov .rowx .roundb svg { transform: scaleX(-1) }
+.ov .lt { display: flex; align-items: center; gap: 10px; font-size: 12px; margin-top: 14px }
+.ov .lt input { flex: 1; accent-color: #fff }
+.ov .sws { display: flex; gap: 9px; overflow-x: auto; margin-top: 14px; padding: 4px 2px; scrollbar-width: none; direction: ltr }
+.ov .sws button { width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 0; background-size: cover; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.3) }
+.ov .sws button[aria-pressed=true] { box-shadow: 0 0 0 2px rgba(20,20,22,.95), 0 0 0 3.5px #fff }
+.ov .acts2 { display: flex; gap: 8px; margin-top: 14px }
+.ov .acts2 > * { flex: 1; height: 46px; border-radius: 3px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; text-decoration: none; border: 1px solid rgba(255,255,255,.6); background: none; color: #fff }
+.ov .acts2 .solid { background: #fff; color: #161619; border-color: #fff }
+.ov .acts2 .ico { flex: 0 0 46px }
+.ov .acts2 [aria-pressed=true] svg { fill: #fff }
+.ov .chipsx { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap }
+.ov .chipsx button { font-size: 12.5px; padding: 8px 14px; border-radius: 18px; border: 1px solid rgba(255,255,255,.3); background: none; opacity: .8 }
+.ov .chipsx button[aria-pressed=true] { background: #fff; color: #161619; border-color: #fff; opacity: 1 }
+.ov svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none }
+@media (orientation: landscape) and (max-height: 520px) {
+  .ov .card { left: auto; inset-inline-end: 12px; width: 340px }
+  .im-bar { left: auto; right: auto; inset-inline-start: 12px; width: 360px }
+  .im-rooms { left: auto; right: auto; inset-inline-start: 12px; width: 360px }
+  .im-rail { top: 64px } .im-list { max-height: calc(100vh - 150px) }
+}
+/* dark "glass" skin for the viewer page (2026-12-04). Only colours, radius and spacing: no structure changes. */
+:root { --ink: #F4F2EE; --body: #E6E4DF; --muted: #9B9A96; --line: rgba(255,255,255,.14); --surface: #1C1C1F; --bg: #111113; --r: 12px; --on: #111113; color-scheme: dark }
+html { background: #111113 }
+.vh { background: rgba(17,17,19,.86) !important; border-bottom: 1px solid rgba(255,255,255,.1) !important; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); position: sticky; top: 0; z-index: 50 }
+.vh img { filter: invert(1) brightness(1.6) }
+.vh a { color: #E6E4DF !important }
+.vh button { background: none !important; color: #E6E4DF !important; border-color: rgba(255,255,255,.2) !important; border-radius: 18px !important }
+.hb { color: #E6E4DF !important }
+.hb i { background: #F4F2EE !important; color: #111113 !important }
+.sh b, .filebtn, .views button[aria-selected="true"], .seg button[aria-pressed="true"], .types button[aria-pressed="true"], .pal .mats button[aria-pressed="true"], .btn.solid { color: var(--on) !important }
+.filebtn.line { color: var(--ink) !important }
+.types button, .views button, .views a { border-radius: 22px !important; background: rgba(255,255,255,.05) !important }
+.types button[aria-pressed="true"], .views button[aria-selected="true"] { background: var(--ink) !important }
+.stage { border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.45) }
+.stage.full { border-radius: 0; box-shadow: none }
+.stage video, .stage > img { background: #1C1C1F !important }
+#favP, .zoomb button, #bfull, #grp button, #moves, #liveX, .onpic { background: rgba(22,22,25,.6) !important; color: #fff !important; -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3) }
+#favP, .zoomb button, #bfull, #liveX { border: 1px solid rgba(255,255,255,.16) !important; box-shadow: none !important }
+#grp button[aria-pressed="true"] { background: #F4F2EE !important; color: #111113 !important }
+.onpic .chip { background: none !important }
+.tag { background: rgba(22,22,25,.6) !important; color: #fff !important; border-color: rgba(255,255,255,.16) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px) }
+.tag.pk.on { background: #F4F2EE !important; color: #111113 !important }
+#mine { background: #18181B !important; color: #E6E4DF !important; border-radius: 22px 22px 0 0 !important }
+#mine .mh { background: #18181B !important; border-bottom-color: rgba(255,255,255,.12) !important }
+#mine .mh button { color: #9B9A96 !important }
+#mine .mh button[aria-selected="true"] { color: #fff !important; box-shadow: inset 0 -2px #fff !important }
+#mine .mh .x { color: #fff !important }
+#mine .ac button { background: none !important; color: #fff !important; border-color: rgba(255,255,255,.25) !important; border-radius: 22px !important }
+#bpart { background: #F4F2EE !important; color: #111113 !important }
+input[type="range"] { accent-color: #F4F2EE !important }
+.chip.fav::after { color: #fff !important; text-shadow: 0 0 3px #000, 0 0 3px #000 !important }
+.vf input { color: var(--body) }
+.btn, .filebtn { border-radius: 24px !important }
+.chip { border-radius: 14px !important }
+.rooms button { border-radius: 14px !important; overflow: hidden }
+#imGo { border: 1px solid rgba(255,255,255,.16) }
+</style>
+
+
+<div class="wrap">
+  <div class="top">
+    <h1 data-t="title"></h1>
+    <button class="lang" id="lang" type="button"></button>
+  </div>
+  <section class="step">
+    <div class="sh"><b>1</b><h2 data-t="s0"></h2><span class="code" id="typeName"></span></div>
+    <div class="types" id="types"></div>
+    <p class="note" id="shapeNote" hidden></p>
+    <details class="tinfo"><summary data-t="tMore"></summary><div id="tsecs"></div></details>
+  </section>
+  <section class="step" id="sFab">
+    <div class="sh"><b>2</b><h2 data-t="s1"></h2><span class="code" id="code"></span><button class="plain" id="fav" type="button" aria-pressed="false"></button><button class="plain" id="cmp" type="button" aria-pressed="false" style="margin-inline-start:12px"></button></div>
+    <div class="chips" id="chips"></div>
+    <p class="note" data-t="tmpFab"></p>
+  </section>
+  <section class="step">
+    <div class="sh"><b>3</b><h2 data-t="s2"></h2></div>
+    <div class="views" role="tablist" id="views">
+      <button role="tab" data-v="wall" type="button" id="v-wall"></button>
+      <button role="tab" data-v="room" type="button" id="v-room"></button>
+      <button role="tab" data-v="book" type="button" id="v-book"></button>
+      <button role="tab" data-v="yours" type="button" id="v-yours"></button>
+      <button role="tab" data-v="macro" type="button" id="v-macro"></button>
+      <button role="tab" data-v="film" type="button" id="v-film"></button>
+      <a id="v-tour" href="../tour/" data-t="tourT"></a>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="gl"></canvas>
+      <video id="film" muted loop playsinline hidden></video>
+      <img id="fallback" alt="" hidden>
+      <div id="book" hidden><div class="bw" id="bookWait"></div><div id="bpart" hidden></div><button id="bfull" type="button" aria-label="full screen">&#x26F6;</button></div>
+      <div class="hint" id="hint"><span></span></div>
+      <div class="wait" id="wait" hidden><span data-t="loading"></span></div>
+      <div id="corners" hidden></div>
+      <div class="drop" id="dropzone" hidden><p data-t="yoursHow"></p><label class="filebtn"><span data-t="choose"></span><input id="file1" type="file" accept="image/*"></label><button class="filebtn" id="live" type="button" data-t="live" style="border:0" hidden></button><p data-t="yoursPrivate"></p></div>
+      <div class="tag a" id="tagA"></div>
+      <div class="tag b" id="tagB" hidden></div>
+      <div class="seg big" id="moves" hidden></div><div id="grp" hidden></div><div class="chips onpic" id="pick" hidden></div><button id="favP" type="button" aria-pressed="false" hidden></button><div class="zoomb" id="zoomb" hidden><button type="button" data-z="1.4">+</button><button type="button" data-z="0.714">&minus;</button></div>
+      <button class="split" id="split" type="button" hidden></button><button id="liveX" type="button" aria-label="close" hidden>&times;</button>
+    </div>
+    <div class="tools" id="tools">
+      <div class="seg" id="styles" hidden></div>
+      <div class="seg" id="looks" hidden></div>
+      <div class="seg" id="extra" hidden></div>
+      <label id="lDrop" hidden><span data-t="bDrop"></span><input id="bdrop" type="range" min="2" max="100" value="55"></label>
+      <label id="lWallB" hidden><span data-t="wallC"></span><input id="bwall" type="range" min="0" max="90" value="0"><i id="bwallDot" style="flex:0 0 26px;height:26px;border-radius:50%;border:1px solid var(--line)"></i></label>
+      <label id="lFurnB" hidden><span data-t="furnC"></span><input id="bfurn" type="range" min="0" max="90" value="0"><i id="bfurnDot" style="flex:0 0 26px;height:26px;border-radius:50%;border:1px solid var(--line)"></i></label>
+      <label id="lZoom"><span data-t="zoom"></span><input id="zoom" type="range" min="0" max="100" value="30"></label>
+      <label id="lWidth" hidden><span data-t="width"></span><input id="width" type="range" min="60" max="400" step="10" value="160"><output id="widthOut" style="font-variant-numeric:tabular-nums"></output></label>
+      <label id="lBright" hidden><span data-t="bright"></span><input id="bright" type="range" min="20" max="100" value="62"></label>
+      <label class="filebtn line" id="again" hidden><span data-t="another"></span><input id="file2" type="file" accept="image/*"></label><button class="filebtn line" id="live2" type="button" data-t="live" hidden></button>
+    </div>
+    <p class="note" id="measTip" hidden data-t="measTip"></p>
+    <div class="rooms" id="rooms" hidden></div>
+    <div class="pal" id="pal" hidden></div>
+  </section>
+  <section class="step">
+    <div class="sh"><b>4</b><h2 data-t="s3"></h2></div>
+    <div class="acts"><button class="btn" id="share" type="button"></button><button class="btn" id="addC" type="button"></button><a class="btn solid" id="ask" target="_blank" rel="noopener"></a></div>
+    <details class="tinfo" id="visit"><summary data-t="visitT"></summary><div class="vf"><label><span data-t="vW"></span><input id="vw" type="number" inputmode="numeric" min="30" max="600"></label><label><span data-t="vH"></span><input id="vh" type="number" inputmode="numeric" min="30" max="600"></label><label class="wide"><span data-t="vArea"></span><input id="va" type="text" maxlength="60"></label><a class="btn solid" id="visitGo" target="_blank" rel="noopener" data-t="visitGo"></a></div></details>
+    <p class="note" data-t="note"></p>
+  </section>
+</div>
+<dialog id="mine"></dialog>
+
+<script>
+(() => {
+  const STR = {
+    ar: {
+      title: 'أقمشة Venecia', s1: 'اختر القماش', s2: 'اختر القماش وشوفه', s3: 'عجبك؟ اطلب عيّنة', wall: 'على الحائط', book: 'كتالوج 3D', gOpen: 'نسيج مفتوح', gClosed: 'نسيج مقفول', hBook: 'امسك الستارة وافتحها أو اقفلها، ودوس مرتين على أي جزء يقرّب', bookWait: 'جارٍ فتح الكتالوج…', bookFail: 'تعذّر تشغيل الكتالوج على هذا الجهاز.', bRoom: 'الغرفة كلها', bNear: 'قرّب', bTop: 'من فوق', zoom: 'التقريب', drop: 'إنزال الستارة', turn: 'لفّ الشرائح', mOpen: 'مفتوحة', mHalf: 'نصف', mClosed: 'مغلقة', loading: 'جارٍ تحميل الغرفة…', roller: 'رول', roman: 'رومان', vertical: 'رأسية', hVert: 'اسحب لأعلى أو لأسفل لتلف الشرائح', day: 'نهار', night: 'ليل', collection: 'المجموعة', weave: 'نوع النسيج', tone: 'درجة اللون',
+      filter: 'اختر النوع', none: 'لا توجد أقمشة بهذه المواصفات. غيّر الاختيار لتظهر أقمشة أخرى.', sample: 'اطلب عيّنة من', note: 'الألوان على الشاشة تقريبية. اطلب عيّنة لترى القماش بنفسك.',
+      macro: 'عن قرب', window: 'الشباك', room: 'في غرفة', tourT: 'جولة في الفيلا', yours: 'على شباكك', film: 'فيديو', choose: 'اختر صورة الشباك', another: 'صورة أخرى', measTip: 'للمقاس: قِس عرض الشباك بتطبيق «القياس» (Measure) في الآيفون أو بالمتر، وحرّك مؤشر العرض عليه، والارتفاع يُحسب تقريبيًا من الصورة. المقاس النهائي يؤخذ في المعاينة.', baT: 'قبل وبعد', before: 'قبل', hCmp: 'اختار «قبل» أو «بعد» ثم اللون', after: 'بعد', nightT: 'ليل', share: 'شارك هذا الشكل', copied: 'تم نسخ الرابط', favT: 'المفضلة', cartT: 'السلة', toCart: 'أضف للسلة', inCart: 'في السلة', seeCart: 'افتح السلة', favNone: 'مفيش مفضلة لسه. اضغط على القلب فوق الصورة.', cartNone: 'السلة فاضية.', seeIt: 'شوفه', rm: 'احذف', qty: 'العدد', szT: 'المقاس بالسم (اختياري):', wS: 'عرض', hS: 'ارتفاع', sendCart: 'أرسل الطلب على واتساب', cartMsg: 'مرحبًا، أود طلب:', allCart: 'أضف الكل للسلة', favAdd: '♡ مفضلة', favOn: '♥ في المفضلة', askFavs: 'اطلب عيّنات المفضلة', visitT: 'احجز معاينة ومقاسات', vW: 'عرض الشباك (سم)', vH: 'ارتفاع الشباك (سم)', vArea: 'المنطقة', visitGo: 'أرسل الطلب على واتساب', visitMsg: 'أريد حجز معاينة ومقاسات.', bDrop: 'افتح أو اقفل الستارة', pBracket: 'الحامل', pRoll: 'الرول', pCloth: 'القماش', pRail: 'الشريط السفلي', s0: 'اختر نوع الستارة', tMore: 'مواتير ومواسير وإمكانيات هذا النوع', secMotor: 'المواتير', secTube: 'المواسير والإكسسوارات', secOpt: 'الإمكانيات والمقاسات', soon: 'قريبًا', tmpFab: 'أقمشة تجريبية مؤقتة: نفس الأقمشة معروضة تحت كل الأنواع إلى أن تُضاف أقمشة كل نوع.', shape: 'شكل هذا النوع في التجربة ما زال يُعرض كستارة رول.', wallC: 'لون الحائط', wallT: 'نوع الحائط', m_orig: 'الأصلي', m_marble: 'رخام', m_wood: 'خشب', m_stone: 'حجر', m_plaster: 'دهان سادة', furnC: 'لون الفرش', orig: 'اللون الأصلي', live: 'كاميرا مباشرة', noLive: 'الكاميرا المباشرة تعمل من Safari أو Chrome على الرابط الآمن (https). افتح الرابط من المتصفح نفسه.', noCam: 'الكاميرا لم تفتح. اسمح بها من المتصفح أو اختر صورة.', width: 'عرض الشباك', bright: 'إضاءة الغرفة', cm: 'سم', hRoom: 'اسحب الستارة لأعلى أو لأسفل، وقرّب بإصبعين أو اضغط مرتين', hYours: 'حرّك النقاط الأربع إلى أركان الشباك', hFind: 'بندوّر على الشباك…', hAuto: 'ظبطناها على الشباك. لو محتاجة، حرّك النقاط', yoursHow: 'صوّر شباكك وشاهد القماش عليه. اختر الصورة والستارة تتظبط على الشباك لوحدها.', yoursPrivate: 'الصورة تبقى على جهازك ولا تُرسل إلى أي مكان.', corner: 'ركن الشباك', badPhoto: 'تعذّر فتح الصورة. جرّب صورة JPG أو PNG.', cmpOn: 'إنهاء المقارنة', cmpOff: 'قارن قماشين', colours: 'الأقمشة', pick: 'اختر القماش الثاني',
+      all: 'الكل', open: 'شبكي', closed: 'مغلق', light: 'فاتح', mid: 'متوسط', dark: 'غامق', openL: 'شبكي، يظهر ما وراءه', closedL: 'مغلق',
+      hMacro: 'حرّك لتغيير الضوء، واسحب لترى القماش كله', hWindow: 'اسحب الستارة لأعلى أو لأسفل', filmNone: 'فيديو هذا القماش قيد التجهيز', msg: 'مرحبًا، أود طلب عيّنة من القماش', lang: 'English', split: 'حرّك خط المقارنة'
+    },
+    en: {
+      title: 'Venecia fabrics', s1: 'Choose a fabric', s2: 'Pick a fabric and see it', s3: 'Like it? Request a sample', wall: 'On the wall', book: '3D catalogue', gOpen: 'Open weave', gClosed: 'Closed weave', hBook: 'Hold the blind to open or close it, double tap a part to come close', bookWait: 'Opening the catalogue…', bookFail: 'The catalogue could not start on this device.', bRoom: 'Whole room', bNear: 'Closer', bTop: 'From above', zoom: 'Zoom', drop: 'Lower the blind', turn: 'Turn the vanes', mOpen: 'Open', mHalf: 'Half', mClosed: 'Closed', loading: 'Loading the room…', roller: 'Roller', roman: 'Roman', vertical: 'Vertical', hVert: 'Drag up or down to turn the vanes', day: 'Day', night: 'Night', collection: 'Collection', weave: 'Weave', tone: 'Shade',
+      filter: 'Choose a type', none: 'No fabrics match. Change the choice to see others.', sample: 'Request a sample of', note: 'Colours on screen are approximate. Request a sample to see the fabric itself.',
+      macro: 'Close up', window: 'On window', room: 'In a room', tourT: 'Villa tour', yours: 'My window', film: 'Film', choose: 'Choose a window photo', another: 'Another photo', measTip: 'For the size: measure the window width with the iPhone Measure app or a tape, set the width slider to it, and the height is estimated from the picture. The final size is taken at the measuring visit.', baT: 'Before / after', before: 'Before', hCmp: 'Tap Before or After, then a colour', after: 'After', nightT: 'Night', share: 'Share this look', copied: 'Link copied', favT: 'Favourites', cartT: 'Basket', toCart: 'Add to basket', inCart: 'In basket', seeCart: 'Open the basket', favNone: 'No favourites yet. Tap the heart on the picture.', cartNone: 'The basket is empty.', seeIt: 'See it', rm: 'Remove', qty: 'Quantity', szT: 'Size in cm (optional):', wS: 'Width', hS: 'Height', sendCart: 'Send the order on WhatsApp', cartMsg: 'Hello, I would like to order:', allCart: 'Add all to basket', favAdd: '♡ Favourite', favOn: '♥ In favourites', askFavs: 'Request favourite samples', visitT: 'Book a measuring visit', vW: 'Window width (cm)', vH: 'Window height (cm)', vArea: 'Area', visitGo: 'Send the request on WhatsApp', visitMsg: 'I would like to book a measuring visit.', bDrop: 'Open or close the blind', pBracket: 'Bracket', pRoll: 'Roll', pCloth: 'Fabric', pRail: 'Bottom bar', s0: 'Choose the blind type', tMore: 'Motors, tubes and options of this type', secMotor: 'Motors', secTube: 'Tubes and accessories', secOpt: 'Options and sizes', soon: 'Coming soon', tmpFab: 'Trial fabrics: the same fabrics are listed under every type until each type gets its own.', shape: 'In the preview this type is still drawn as a roller blind.', wallC: 'Wall colour', wallT: 'Wall finish', m_orig: 'Original', m_marble: 'Marble', m_wood: 'Wood', m_stone: 'Stone', m_plaster: 'Plain paint', furnC: 'Furniture colour', orig: 'Original colour', live: 'Live camera', noLive: 'Live camera works in Safari or Chrome on the secure (https) link. Open the link in the browser itself.', noCam: 'The camera did not open. Allow it in the browser or choose a photo.', width: 'Window width', bright: 'Room light', cm: 'cm', hRoom: 'Drag the blind up or down, pinch or double tap to zoom', hYours: 'Move the four points to the window corners', hFind: 'Finding the window…', hAuto: 'Fitted to the window. Move the points if needed', yoursHow: 'Photograph your window and see the fabric on it. Choose the photo and the blind fits the window by itself.', yoursPrivate: 'The photo stays on your device and is not sent anywhere.', corner: 'Window corner', badPhoto: 'The photo could not be opened. Try a JPG or PNG.', cmpOn: 'End comparison', cmpOff: 'Compare two', colours: 'Fabrics', pick: 'Choose the second fabric',
+      all: 'All', open: 'Open', closed: 'Closed', light: 'Light', mid: 'Medium', dark: 'Dark', openL: 'Open, see-through', closedL: 'Closed',
+      hMacro: 'Move to change the light, drag to explore', hWindow: 'Drag the blind up or down', filmNone: 'The film of this fabric is being made', msg: 'Hello, I would like a sample of fabric', lang: 'العربية', split: 'Move the comparison line'
+    }
+  };
+  const $ = (id) => document.getElementById(id);
+  let lang = 'ar'; try { if (localStorage.getItem('venecia-lang') === 'en') lang = 'en'; } catch (e) {} let data = [], cur, second = null, comparing = false, view = 'wall';
+  let zoom = 1.45, pan = [0, 0], light = [.28, .7], drop = .72, splitX = .5, dirty = true, touched = false;
+  const t = (k) => STR[lang][k];
+
+  /* ---------- drawing ---------- */
+  const gl = $('gl').getContext('webgl2', { antialias: false, alpha: false, premultipliedAlpha: false });
+  const VS = '#version 300 es\nin vec2 p;out vec2 q;void main(){q=p*.5+.5;q.y=1.-q.y;gl_Position=vec4(p,0.,1.);}';
+  const COMMON = `#version 300 es
+precision highp float;in vec2 q;out vec4 o;uniform sampler2D A,B,D,N;uniform vec2 res,pan,light;uniform float zoom,split,cmp,openA,openB;
+vec3 lin(vec3 c){return pow(c,vec3(2.2));}vec3 srgb(vec3 c){return pow(max(c,0.),vec3(1./2.2));}
+bool second(){return cmp>.5&&q.x>split;}
+vec4 tex(vec2 u){vec4 a=texture(A,u),b=texture(B,u);return second()?b:a;}
+`;
+  const FS_MACRO = COMMON + `
+float fold(vec2 w){return .055*sin(2.9*w.x+1.25*w.y)+.022*sin(5.1*w.x-1.7*w.y+1.3);}
+float lum(vec2 u){vec4 c=tex(u);return dot(c.rgb,vec3(.3,.6,.1));}
+void main(){
+  vec2 s=(q-.5)*vec2(res.x/res.y,1.)/zoom; vec2 u=s+pan+.5; vec2 w=s+pan;
+  float e=1.2/1400.; vec4 c=tex(u); float a=c.a; vec3 col=lin(c.rgb/max(a,.02));
+  vec2 g=vec2(lum(u+vec2(e,0.))-lum(u-vec2(e,0.)),lum(u+vec2(0.,e))-lum(u-vec2(0.,e)));
+  float h=.01; vec2 f=vec2(fold(w+vec2(h,0.))-fold(w-vec2(h,0.)),fold(w+vec2(0.,h))-fold(w-vec2(0.,h)))/(2.*h);
+  vec3 n=normalize(vec3(-f*1.9-g*1.3,1.));
+  vec2 lp=(light-.5)*vec2(res.x/res.y,1.); vec3 L=normalize(vec3(lp-(q-.5)*vec2(res.x/res.y,1.)*.9,.62));
+  float d=max(dot(n,L),0.); float flat_=.62/length(vec3(lp*.5,.62));
+  vec3 H=normalize(L+vec3(0.,0.,1.)); float sp=pow(max(dot(n,H),0.),22.)*.05;
+  float k=.26+.92*d;
+  vec3 under=vec3(.80)*(.5+.5*d); vec3 fab=col*k+sp;
+  o=vec4(srgb(mix(under,fab,a)),1.);
+}`;
+  const FS_ROOM = `#version 300 es
+precision highp float;in vec2 q;out vec4 o;uniform sampler2D A,B,D,N;uniform vec4 crop;uniform vec2 lod,pxs;uniform float split,cmp,openA,openB,drop,tube,yours,gain,cx;
+uniform int nb,style;uniform mat3 H[4];uniform vec4 S[4],Z[4];uniform float VM[4];uniform vec3 front,back;uniform vec2 dims;uniform sampler2D CP,NP;uniform float rp;uniform vec3 nfr;uniform vec3 LT[6];uniform int nl;uniform sampler2D M,WM;uniform float tint,ba,night,wm;uniform vec3 wref;uniform vec3 tw,tf;uniform int sub;
+vec3 lin(vec3 c){return pow(c,vec3(2.2));}vec3 srgb(vec3 c){return pow(max(c,0.),vec3(1./2.2));}
+float aa(float e,float p){return clamp(e/p+.5,0.,1.);}
+vec3 wcol;vec3 tone(vec3 a,vec4 mk){if(tint>.5){if(wm>.5){float sh=clamp(dot(a,vec3(.3,.6,.1))/max(dot(wref,vec3(.3,.6,.1)),.02),0.,2.2);a=mix(a,wcol*mix(1.,sh,.85),mk.r);}a*=mix(vec3(1.),tw,mk.r)*mix(vec3(1.),tf,mk.g);}return a;}
+bool sec;float lo;vec4 cloth(vec2 m){vec2 t=m/.8;vec4 a=textureLod(A,t,max(0.,lo+log2(float(textureSize(A,0).x)/1400.))),b=textureLod(B,t,max(0.,lo+log2(float(textureSize(B,0).x)/1400.)));return sec?b:a;}
+void main(){
+  vec2 p=crop.xy+q*crop.zw; sec=cmp>.5&&q.x>split; float op=sec?openB:openA;
+  vec3 plate=lin(textureGrad(D,p,vec2(pxs.x,0.),vec2(0.,pxs.y)).rgb); vec4 mk=tint>.5?texture(M,p):vec4(0.); wcol=tint>.5&&wm>.5?lin(texture(WM,p).rgb):vec3(0.); plate=tone(plate,mk); vec3 pc2=plate,pn2=plate; if(rp>.5){if(night>.5)pn2=tone(lin(texture(NP,p).rgb),mk*vec4(.85));else pc2=tone(lin(texture(CP,p).rgb),mk);} vec3 c=plate; vec3 plN=night>.5?(rp>.5?pn2*.8:plate*vec3(.03,.035,.05)):plate; float dim=1.-(op>.5?dims.x:dims.y)*drop; dim=1.-(1.-dim)*2.5; float anyG=0.,anyO=0.; float dd[4];
+  vec3 over=vec3(0.); float cov=0.,shd=0.;
+  float bl=dot(lin(textureLod(D,p,rp>.5?4.2:5.).rgb),vec3(.3333)); vec3 bk=back*(.55+.45*clamp(bl,0.,1.))*(night>.5?.06:1.);
+  for(int i=0;i<4;i++){ if(i>=nb)break;
+    vec3 h=H[i]*vec3(p,1.); vec2 w=h.xy/h.z; float u=w.x,v=w.y; float wm=S[i].x,hm=S[i].y,fi=float(i);
+    vec3 jx=H[i][0],jy=H[i][1]; float pu=length(vec2((jx.x-u*jx.z)*pxs.x,(jy.x-u*jy.z)*pxs.y)/h.z)+1e-6,pv=length(vec2((jx.y-v*jx.z)*pxs.x,(jy.y-v*jy.z)*pxs.y)/h.z)+1e-6;
+    float d=clamp(drop,Z[i].x,Z[i].y);dd[i]=d;float tr=style==0?tube/hm:0.,fr=step(0.,h.z*S[i].z);
+    anyG=max(anyG,aa(u,pu)*aa(1.-u,pu)*aa(v+tr,pv)*aa(1.-v,pv)); anyO=max(anyO,aa(u-.021,pu)*aa(.979-u,pu)*aa(v-.052,pv)*aa(1.-v,pv));
+    float box=aa(u,pu)*aa(1.-u,pu)*fr,m=0.; lo=log2(max(pu*wm,pv*hm)*1750.)-.15;
+    float gx=mix(Z[i].z,Z[i].w,clamp(u,0.,1.)),top=1.-.20*exp(-max(v,0.)/.05),wave=1.+.020*sin(u*9.+fi*2.1)*sin(v*4.+fi)+.012*sin(u*23.+1.3*fi);
+    float inside=rp>.5?aa(u-.040,pu*7.)*aa(.960-u,pu*7.)*aa(v-.085,pv*8.)*aa(.985-v,pv*8.):aa(u-.035,pu*8.)*aa(.965-u,pu*8.)*aa(v-S[i].w,pv*8.),tk=op>.5?.42:.06; if(rp>.5){tk=op>.5?.62:.20;wave*=.93+.12*smoothstep(0.,1.,v)+.05*(u-.5);} vec3 F=(rp>.5&&night>.5?nfr:front)*gain,rc=vec3(.72,.72,.71)*F,k;
+    if(style==2){
+      float bot=VM[i],th=radians(8.+64.*(1.-drop)),cs=cos(th),sn=sin(th),tp=(p.x-cx)/.80,den=cs-sn*tp,x=u*wm,n=max(1.,floor(wm/.112+.5)),P=wm/n,VW=P*1.134;
+      float best=9.,T=0.,id=0.,hit=0.,dn=abs(den)<.05?.05:den,ph=pu*wm/abs(dn),gap=9.;
+      for(int j=-2;j<3;j++){float e=floor(x/P)+float(j);if(e<0.||e>=n)continue;float t=(x-(e+.5)*P)/dn,g=aa(VW*.5-abs(t),ph),z=t*sn;if(g>.5&&z<best){T=t;id=e;best=z;}hit=max(hit,g);}
+      for(int j=-2;j<3;j++){float e=floor(x/P)+float(j);if(e<0.||e>=n||e==id)continue;float t=(x-(e+.5)*P)/dn;if(t*sn<best+.02)gap=min(gap,max(abs(t)-VW*.5,0.)*abs(dn));}
+      m=hit*fr*aa(v-.030/hm,pv)*aa(bot-v,pv)*step(-.02,u)*step(u,1.02);
+      vec4 y=cloth(vec2(T+id*.317,v*hm)); vec3 f=lin(y.rgb/max(y.a,.02)); float ed=clamp(T/VW+.5,0.,1.);
+      vec3 E=F*wave*gx*top*(1.+.035*sin(id*12.9898+fi));
+      k=f*E*(.70+.30*cs+.10*(1.-ed))+f*bk*(tk*inside+.34*sn*ed+.10*sn); k*=1.-.34*exp(-gap/.007); k*=1.-.16*exp(-pow((v-(bot-.045/hm))/pv,2.));
+      k=mix(plN,k,op>.5?y.a:1.);
+      float hr=box*aa(v+.012/hm,pv)*aa(.034/hm-v,pv); k=mix(k,rc*(.90-.34*clamp((v*hm+.012)/.046,0.,1.))*gx,hr); m=max(m,hr);
+    } else if(style==1){
+      m=box*aa(v,pv)*aa(d-v,pv); float f=.23/hm,n=max(1.-d,0.)/f,lip=.030/hm,big=min(f*.92,d*.6),pa[4],sum=0.; for(int j=0;j<4;j++){pa[j]=clamp(n-float(j),0.,1.);sum+=pa[j]*lip;}
+      float s0=max(d-sum-big,0.),ph=fract(v/f),ne=min(ph,1.-ph)*f; bool fl=v<s0; float seam=fl&&v>f*.3?exp(-pow(ne/(pv*1.2),2.)):0.,sh=fl?1.04-.14*pow(ph,1.5)-.10*exp(-ph/.06):1.,g=clamp((v-s0)/max(big,1e-6),0.,1.),tv=v,e=s0+big;
+      if(!fl&&g<1.)sh=1.07-.12*g*g-.20*exp(-g/.05);
+      for(int j=0;j<4;j++){float r=pa[j]*lip;if(r>1e-6){float l=(v-e)/r;if(l>=0.&&l<1.){sh=(.97-.06*float(j))*(.52+.48*clamp(l/.6,0.,1.));tv=v+(float(j)+1.)*f*.8;}}e+=r;}
+      sh*=(1.+.010*sin(u*5.+fi))*(1.-.20*exp(-max(d-v,0.)*hm/.005));
+      vec4 y=cloth(vec2(u*wm,tv*hm)); vec3 x=lin(y.rgb/max(y.a,.02)); k=x*F*gx*top*sh+x*bk*tk*.8*(.35+.65*inside)*(fl?1.:.35)*sh; k*=1.-.20*seam;
+      float al=fl?1.-(1.-y.a)*(1.-.6*seam):1.-(1.-y.a)*.12; k=mix(plN,k,op>.5?al:1.);
+    } else {
+      m=box*aa(v+tr,pv)*aa(d-v,pv); vec4 y=cloth(vec2(u*wm,(v-d)*hm)); vec3 f=lin(y.rgb/max(y.a,.02)); vec3 E=F*wave*gx*top;
+      k=f*E+f*bk*tk*(.35+.65*inside); k=mix(plN,k,op>.5?y.a:1.);
+      if(sub==1){float zb=fract((v-d)*hm/.15+.5*d*hm/.15),sheer=smoothstep(.50,.52,zb)*(1.-smoothstep(.97,.99,zb));k=mix(k,mix(plate*.94,f*E,.16),sheer*aa(v,pv));} // zebra: solid and sheer bands
+      if(sub==2){float sl=fract(v*hm/.05),gp=smoothstep(.80,.84,sl)*(1.-smoothstep(.985,1.,sl));vec3 wd=f*E*(.74+.34*pow(sl/.82,.7))*(1.-.25*exp(-sl/.05));k=mix(wd,plate*.86,gp*aa(v,pv));} // wooden: slats with a gap
+      if(tr>0.&&v<tr){float r=clamp((v+tr)/(2.*tr),.03,.97);k=rp>.5?f*E*(.30+.62*pow(sin(3.14159*pow(r,.80)),.9)+.26*exp(-pow((r-.34)/.13,2.))):f*E*(.34+.66*pow(sin(3.14159*r),.8));}else if(rp>.5){k*=1.-.42*exp(-(v-tr)*hm/.045);}
+      float rh=.030/hm,rl=aa(v-(d-rh),pv)*aa(d-v,pv),rr=clamp((v-(d-rh))/rh,.05,.95);
+      k=mix(k,rc*(.62+.38*sin(3.14159*rr))*wave*gx,rl); if(rp>.5&&tr>0.){float bw=.020/wm,bk2=(aa(-u,pu)*aa(u+bw,pu)+aa(u-1.,pu)*aa(1.+bw-u,pu))*aa(v+tr*1.12,pv)*aa(tr*1.05-v,pv)*fr,by=clamp((v+tr)/(2.*tr),0.,1.);k=mix(k,rc*(.95-.30*by)*(u<0.?.86:1.),bk2);m=max(m,bk2);} k*=1.-.30*exp(-pow((v-(d-rh))/(pv*.9),2.));
+    }
+    if(style!=2){vec2 f=vec2(max(max(-u,u-1.),0.)*wm,max(max(-tr-v,v-d),0.)*hm);shd=max(shd,exp(-dot(f,f)/.0012)*fr);}
+    over=mix(over,k,m); cov=max(cov,m);
+  }
+  vec3 nt=vec3(.46,.42,.40),ng=vec3(.012,.018,.04); vec3 nlit=vec3(1.); if(night>.5&&rp<.5){float L=dot(plate,vec3(.3,.6,.1)),gl=0.,core=0.;for(int i=0;i<6;i++){if(i>=nl)break;vec2 dl=(p-LT[i].xy)*vec2(1.77,1.);float rr=LT[i].z*LT[i].z,d2=dot(dl,dl);gl+=1.5*exp(-d2/(rr*26.))+.80*exp(-d2/(rr*240.));core+=exp(-d2/(rr*1.6));}gl=min(gl,2.1);vec3 warm=vec3(1.,.76,.48);nlit=vec3(.19,.172,.165)+warm*gl*.62;vec3 ins=c*nlit+plate*warm*(L*1.3*min(core,1.)+L*.10*min(gl,1.));vec2 gc=p*vec2(190.,107.),gf=fract(gc)-.5;float hs=fract(sin(dot(floor(gc),vec2(127.1,311.7)))*43758.5453),lt=step(.978,hs)*smoothstep(.42,.08,length(gf))*smoothstep(.40,.16,L)*smoothstep(.02,.10,L);vec3 outs=mix(vec3(.002,.003,.004),vec3(.009,.012,.020),pow(L,1.2))+lt*mix(vec3(1.,.70,.36),vec3(.8,.88,1.),step(.993,hs))*.6;c=mix(ins,outs,anyG);}else if(rp<.5)c*=mix(dim,1.,anyG); if(rp>.5)c=night>.5?pn2:mix(mix(plate,pc2,pow(drop,2.0)*(op>.5?.86:1.))*(1.-(op>.5?.04:.16)*drop),plate,anyO); vec3 rmp=c;
+  if(yours<.5&&night<.5&&rp<.5){ // sun shafts: walk back from this point against the light and count how much open window it passes
+    vec2 sv=vec2(.026,.066); float jt=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453),sh=0.,tf=op>.5?.20:.02;
+    for(int j=0;j<4;j++){ if(j>=nb){break;}
+      for(int n=0;n<10;n++){ vec2 pp=p-sv*(float(n)+jt); vec3 g=H[j]*vec3(pp,1.); if(g.z*S[j].z<=0.)continue; vec2 e=g.xy/g.z;
+        float inx=smoothstep(0.,.03,e.x)*smoothstep(1.,.97,e.x)*step(0.,e.y)*step(e.y,1.); sh+=inx*mix(tf,1.,smoothstep(dd[j]-.01,dd[j]+.01,e.y))*pow(1.-float(n)/10.,1.4); } }
+    float pc=dot(p,vec2(sv.y,-sv.x))*17.; float ray=.42+.58*sin(pc*61.)*sin(pc*23.+1.7); sh=min(sh*.55,1.)*ray*(1.-anyG);
+    vec3 sun=vec3(1.,.93,.80); c=c*(1.+1.55*sh*sun)+.20*sh*sun; }
+  c*=1.-.20*shd*(1.-.55*anyG); c=mix(c,over*(night>.5&&rp<.5?mix(nlit,vec3(dot(nlit,vec3(.3333))),.55)*1.25:vec3(1.)),cov); c=mix(c,rp>.5?(night>.5?pn2:mix(plate,pc2,pow(drop,2.0)*(op>.5?.86:1.))*(1.-(op>.5?.04:.16)*drop)):plate*(night>.5?nt:vec3(dim)),texture(N,p).r*(1.-yours)); if(ba>.5&&q.x<split)c=night>.5?(rp>.5?pn2:mix(plate*vec3(.50,.42,.34),ng*.5,anyG)):plate; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)c=vec3(.896);
+  o=vec4(srgb(c),1.);
+}`;
+  let PM, PR, tex = {}, plates = {};
+  let rooms = [], walls = [], room = null, sel = null, style = 'roller', rv = { z: 1, x: .5, y: .5 }, dropTo = null, rvTo = null;
+  const own = { tx: null, w: 0, h: 0, quad: [[.3, .22], [.7, .22], [.7, .78], [.3, .78]], cm: 160, gain: .62, touched: false };
+  const inv = (q) => { // picture point -> blind (u, v), by solving the four corner pairs
+    const M = [], uv = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    q.forEach(([x, y], i) => { const [u, v] = uv[i]; M.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u], [0, 0, 0, x, y, 1, -v * x, -v * y, v]); });
+    for (let i = 0; i < 8; i++) {
+      let k = i; for (let j = i + 1; j < 8; j++) if (Math.abs(M[j][i]) > Math.abs(M[k][i])) k = j;
+      [M[i], M[k]] = [M[k], M[i]]; if (Math.abs(M[i][i]) < 1e-12) return null;
+      for (let j = 0; j < 8; j++) if (j !== i) { const g = M[j][i] / M[i][i]; for (let l = i; l < 9; l++) M[j][l] -= g * M[i][l]; }
+    }
+    return [...M.map((r, i) => r[8] / r[i]), 1];
+  };
+  const STY = ['roller', 'roman', 'vertical'];
+  const isRoom = () => view === 'room' || view === 'wall' || view === 'yours';
+  const pickWall = () => { const e = $('stage'), n = e.clientWidth / Math.max(1, e.clientHeight) < 1.2; return walls.find((w) => w.narrow === n) || walls[0]; };
+  function cropOf(w, h) { // part of the picture on the stage
+    const pa = view === 'yours' ? own.w / own.h : room.w / room.h, sa = w / h; let cw, ch;
+    if (view === 'yours') { if (sa > pa) { ch = 1; cw = sa / pa; } else { cw = 1; ch = pa / sa; } cw /= rv.z; ch /= rv.z; }
+    else { if (sa > pa) { cw = 1; ch = pa / sa; } else { ch = 1; cw = sa / pa; } cw /= rv.z; ch /= rv.z; }
+    const lim = (c, s) => s >= 1 ? .5 : Math.min(1 - s / 2, Math.max(s / 2, c));
+    rv.x = lim(rv.x, cw); rv.y = lim(rv.y, ch); return [rv.x - cw / 2, rv.y - ch / 2, cw, ch];
+  }
+  let crop = [0, 0, 1, 1];
+  function loadRoom(r) { // small picture first (phones keep it), the other rooms follow in the background
+    if (r.img) return; r.img = texture('rooms/' + r.id + '_s.webp');
+    if (r.tiny) { r.pre = texture(r.tiny); }
+    r.img.after = () => { const n = view === 'wall' ? null : rooms.find((x) => !x.img); if (n) setTimeout(() => loadRoom(n), 150); };
+  }
+  function drawRoom(w, h) {
+    const P = PR, u = P.u, y = view === 'yours', r = room; crop = cropOf(w, h); const b = comparing && second ? second : cur;
+    if (!y) { loadRoom(r); const pic = r.img.ready ? r.img : r.pre && r.pre.ready ? r.pre : null; $('wait').hidden = !!pic; if (!pic) { gl.clearColor(.925, .925, .92, 1); gl.clear(gl.COLOR_BUFFER_BIT); return; } if ((w > 1500 || rv.z > 1.4) && !r.big) { r.big = texture('rooms/' + r.id + '.webp'); r.big.after = () => { r.img = r.big; }; } r.msk ||= r.occ ? texture('rooms/' + r.id + '_occ.png') : plates.zero; if (r.rp) { const k = night ? 'np' : 'cp'; if (!r[k]) { r[k] = texture('rooms/' + r.id + (night ? '_n' : '_c') + '.webp'); r[k].after = () => { dirty = true; const o = night ? 'cp' : 'np'; if (!r[o]) { r[o] = texture('rooms/' + r.id + (night ? '_c' : '_n') + '.webp'); r[o].after = () => { dirty = true; }; } }; } } }
+    gl.useProgram(P.p);
+    [[getTex(cur, 'room'), 'A'], [getTex(b, 'room'), 'B'], [y ? own.tx : r.img.ready ? r.img : r.pre, 'D'], [y ? plates.zero : r.msk, 'N']].forEach(([x, n], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x.tx); gl.uniform1i(u[n], i); });
+    { const tn = !y && tints[r.id], wmt = tn && wallMat && tn.wall, wc = tn && wallCol && tn.wall, fc = tn && furnCol && tn.furn; if ((wc || fc || wmt) && !r.mk) { r.mk = texture('rooms/' + r.id + '_m.png'); r.mk.after = () => { dirty = true; }; } const mt = wmt ? (mats[wallMat] ||= Object.assign(texture('rooms/wall_' + wallMat + '.jpg'), { after: () => { dirty = true; } })) : null; const on = !!((wc || fc || wmt) && r.mk.ready);
+      const gain = (hex, ref) => [1, 3, 5].map((i, n) => Math.max(.05, (Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 2.2) / Math.max(ref[n], .01)))).map((v, i, a) => v * Math.min(1, 3.6 / Math.max(...a)));
+      gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, (on ? r.mk : plates.zero).tx); gl.uniform1i(u.M, 4); gl.uniform1f(u.tint, on ? 1 : 0); gl.uniform3fv(u.tw, on && wc ? (wmt ? gain(wallCol, MATMEAN[wallMat]).map((v, i) => Math.min(14, Math.pow(parseInt(wallCol.slice(1 + i * 2, 3 + i * 2), 16) / 255, 2.2) / MATMEAN[wallMat][i])) : gain(wallCol, tn.wall)) : [1, 1, 1]); gl.uniform3fv(u.tf, on && fc ? gain(furnCol, tn.furn) : [1, 1, 1]); const mo = !!(on && mt && mt.ready); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, (mo ? mt : plates.zero).tx); if (u.WM) { gl.uniform1i(u.WM, 5); gl.uniform1f(u.wm, mo ? 1 : 0); gl.uniform3fv(u.wref, mo ? tn.wall : [1, 1, 1]); } }
+    { const cpOn = !y && r.rp && r[night ? 'np' : 'cp'] && r[night ? 'np' : 'cp'].ready; [['CP', r && r.cp], ['NP', r && r.np]].forEach(([n, x], i) => { gl.activeTexture(gl.TEXTURE6 + i); gl.bindTexture(gl.TEXTURE_2D, (cpOn && x && x.ready ? x : plates.zero).tx); if (u[n]) gl.uniform1i(u[n], 6 + i); }); if (u.rp) gl.uniform1f(u.rp, cpOn ? 1 : 0); if (u.nfr) gl.uniform3fv(u.nfr, (r && r.light && r.light.night) || [.2, .18, .16]); }
+    const bl = y ? [{ q: own.quad, size: null }] : r.blinds.map((x) => ({ ...x, q: x.quad.map(([a, c]) => [a / r.w, c / r.h]) }));
+    const Hs = [], Ss = [], Zs = [], Vs = [];
+    bl.forEach((x) => {
+      const H = inv(x.q) || [1, 0, 0, 0, 1, 0, 0, 0, 1], cx = x.q.reduce((a, c) => a + c[0], 0) / 4, cy = x.q.reduce((a, c) => a + c[1], 0) / 4;
+      Hs.push(H[0], H[3], H[6], H[1], H[4], H[7], H[2], H[5], H[8]); let size = x.size;
+      if (y) { const L = (a, c) => Math.hypot((x.q[a][0] - x.q[c][0]) * own.w, (x.q[a][1] - x.q[c][1]) * own.h), W = own.cm / 100; size = [W, W * (L(0, 3) + L(1, 2)) / Math.max(1, L(0, 1) + L(3, 2))]; }
+      Ss.push(size[0], size[1], Math.sign(H[6] * cx + H[7] * cy + 1) || 1, x.gt ?? .04); Zs.push(x.min ?? (y ? .03 : 0), x.max ?? 1, ...(x.gx || [1, 1])); Vs.push(x.vmax ?? x.max ?? 1);
+    });
+    gl.uniform1i(u.nb, bl.length); gl.uniformMatrix3fv(u['H[0]'], false, Hs); gl.uniform4fv(u['S[0]'], Ss); gl.uniform4fv(u['Z[0]'], Zs); gl.uniform1fv(u['VM[0]'], Vs); gl.uniform1i(u.style, STY.indexOf(style)); gl.uniform1f(u.cx, y ? .5 : r.cx ?? .5);
+    gl.uniform4f(u.crop, ...crop); gl.uniform2f(u.pxs, crop[2] / w, crop[3] / h); gl.uniform3fv(u.front, y ? own.front : r.light.front); gl.uniform3fv(u.back, y ? own.back : r.light.back);
+    gl.uniform2f(u.dims, y ? .06 : r.light.dim_see, y ? .14 : r.light.dim_opq);
+    const f1 = (n, v) => u[n] && gl.uniform1f(u[n], v);
+    f1('ba', ba && !y && !(comparing && second) ? 1 : 0); f1('night', night && !y ? 1 : 0); if (u['LT[0]']) { const L = (!y && r.lights) || [[.5, .06, .08]]; gl.uniform3fv(u['LT[0]'], new Float32Array(18).map((_, i) => (i % 3 === 2 ? Math.max(.058, (L[Math.floor(i / 3)] || [0, 0, 1])[2]) : (L[Math.floor(i / 3)] || [0, 0, 1])[i % 3]))); gl.uniform1i(u.nl, Math.min(6, L.length)); } if (u.sub) gl.uniform1i(u.sub, btype[4] || 0);
+    f1('split', splitX); f1('cmp', comparing && second ? 1 : 0); f1('openA', cur.open ? 1 : 0); f1('openB', b.open ? 1 : 0); f1('drop', drop); f1('tube', y ? .035 : r.tube ?? .035); f1('yours', y ? 1 : 0); f1('gain', y ? own.gain : 1);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (y) placeCorners();
+  }
+  function placeCorners() { [...$('corners').children].forEach((e, i) => { e.style.left = (own.quad[i][0] - crop[0]) / crop[2] * 100 + '%'; e.style.top = (own.quad[i][1] - crop[1]) / crop[3] * 100 + '%'; }); }
+  const limits = () => style === 'vertical' ? [0, 1] : view === 'yours' ? [.03, 1] : [Math.max(...room.blinds.map((b) => b.min ?? 0)), Math.max(...room.blinds.map((b) => b.max ?? 1))];
+  function setDrop(v) { const [a, b] = isRoom() ? limits() : [0, 1]; drop = Math.max(a, Math.min(b, v)); dirty = true; }
+  const goal = () => style === 'vertical' ? room.vdrop ?? .55 : room.drop;
+  function enterRoom() { if (view === 'yours') { setDrop(style === 'vertical' ? .5 : .6); return; } if (!(room.styles || ['roller']).includes(style)) style = 'roller'; rv = { z: 1, x: .5, y: room.fy ?? .5 }; rvTo = null; if (view === 'wall') rv.x = room.focus ?? .5; const a = limits()[0]; if (still) { setDrop(goal()); dropTo = null; } else { setDrop(a); dropTo = goal(); dropAt = performance.now() + 450; dropFrom = drop; } }
+  const moveTo = (v) => { if (still) { setDrop(v); return; } dropFrom = drop; dropTo = v; dropAt = performance.now(); dirty = true; };
+  let dropAt = 0, dropFrom = 0;
+  async function openPhoto(file) {
+    if (!file || !gl) return; stopLive();
+    let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { $('dropzone').firstElementChild.textContent = t('badPhoto'); return; }
+    const k = Math.min(1, 2600 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0, c.width, c.height); own.w = c.width; own.h = c.height;
+    if (own.tx) gl.deleteTexture(own.tx.tx); own.tx = textureFrom(c);
+    const s = document.createElement('canvas'); s.width = s.height = 48; const sg = s.getContext('2d'); sg.drawImage(c, 0, 0, 48, 48); const d = sg.getImageData(0, 0, 48, 48).data; let sum = [0, 0, 0];
+    for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) sum[j] += Math.pow(d[i + j] / 255, 2.2);
+    const m = sum.map((x) => x / (d.length / 4)), l = (m[0] + m[1] + m[2]) / 3 || .2; own.front = m.map((x) => 1 + (x / l - 1) * .45); own.back = own.front.map((x) => x * .9);
+    own.gain = Math.max(.34, Math.min(.85, .30 + l * 1.1)); $('bright').value = Math.round(own.gain * 100);
+    own.quad = [[.28, .18], [.72, .18], [.72, .74], [.28, .74]]; rv = { z: 1, x: .5, y: .5 }; touched = false; render(); setDrop(.62); autoFit(c);
+  }
+  /* Finds the window (glass + any blind already on it) in the photo and puts the four points on its corners. The model runs on the device; the photo is not sent anywhere. */
+  let ba = false, side = 'b', night = false, favs = []; try { favs = JSON.parse(localStorage.getItem('venecia-favs') || '[]'); } catch (e) {}
+  const TYPES = [['roller', 'رول', 'Roller', 'roller'], ['roman', 'رومان', 'Roman', 'roman'], ['zebra', 'زيبرا', 'Zebra', 'roller', 1], ['sunscreen', 'صن سكرين', 'Sunscreen', 'roller'], ['sunlight', 'صن لايت', 'Sunlight', 'roller'], ['blackout', 'بلاك أوت', 'Blackout', 'roller'], ['wooden', 'خشب', 'Wooden', 'roller', 2], ['dream', 'دريم', 'Dream'], ['bamboo', 'بامبو', 'Bamboo'], ['vertical', 'رأسية', 'Vertical', 'vertical'], ['zip', 'زيب سكرين', 'Zipscreen']]; let btype = TYPES[0];
+  let tints = {}, wallCol = null, furnCol = null, wallMat = null; const MATMEAN = { marble: [.636, .629, .608], wood: [.0544, .0291, .0224], stone: [.801, .697, .573], plaster: [.444, .408, .369] }, mats = {}, MATS = ['plaster', 'marble', 'stone', 'wood'], WALLS = ['#F2F0EA', '#E6DCCB', '#D2CBBF', '#BFC6B4', '#B8C5CE', '#E3CBC0', '#D9C4A1', '#8C8A86', '#5B5C5E'], FURNS = ['#EEE8DB', '#CDBBA1', '#A3A29E', '#55565A', '#7D8363', '#44536A', '#B8745B', '#6C4F3B', '#8E3B46'];
+  let segm = null, fitJob = 0, cam = null; const canLive = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext);
+  const seg = () => { segm ||= import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2').then((m) => m.pipeline('image-segmentation', 'Xenova/segformer-b0-finetuned-ade-512-512')); segm.catch(() => { segm = null; }); return segm; };
+  let segW = null, segN = 0; const segWait = new Map();
+  function segWorker() { if (segW !== null) return segW; try { const src = "let p; const get = () => p || (p = import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2').then(async (m) => ({ m, run: await m.pipeline('image-segmentation', 'Xenova/segformer-b0-finetuned-ade-512-512') }))); onmessage = async (e) => { const { id, data, w, h } = e.data; try { const { m, run } = await get(), a = new Uint8ClampedArray(data), b = new Uint8ClampedArray(w * h * 3); for (let i = 0, j = 0; i < a.length; i += 4, j += 3) { b[j] = a[i]; b[j + 1] = a[i + 1]; b[j + 2] = a[i + 2]; } const out = await run(new m.RawImage(b, w, h, 3)); postMessage({ id, res: out.map((o) => ({ label: o.label, mask: { width: o.mask.width, height: o.mask.height, channels: o.mask.channels || 1, data: o.mask.data } })) }); } catch (err) { postMessage({ id, err: String(err) }); } };";
+      segW = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), { type: 'module' }); segW.onmessage = (e) => { const f = segWait.get(e.data.id); if (f) { segWait.delete(e.data.id); f(e.data); } }; segW.onerror = () => { segW = false; for (const f of segWait.values()) f({ err: 'worker' }); segWait.clear(); }; } catch (e) { segW = false; } return segW; }
+  async function segRun(cv) { const w = segWorker(); if (w) { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height), id = ++segN, res = await new Promise((ok) => { segWait.set(id, ok); w.postMessage({ id, data: d.data.buffer, w: cv.width, h: cv.height }, [d.data.buffer]); setTimeout(() => { if (segWait.delete(id)) ok({ err: 'slow' }); }, 60000); }); if (!res.err) return res.res; segW = false; window.__segErr = res.err; } const run = await seg(); return run(cv.toDataURL('image/jpeg', .85)); }
+  function stopLive() { if (cam) { cam.s.getTracks().forEach((x) => x.stop()); cam.v.remove(); cam = null; $('stage').classList.remove('full'); $('liveX').hidden = true; document.documentElement.style.overflow = ''; dirty = true; } }
+  async function startLive() {
+    if (!gl) return; let st; if (!canLive) { $('dropzone').firstElementChild.textContent = t('noLive'); return; }
+    const say = (m) => { $('dropzone').firstElementChild.textContent = m; };
+    try { st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 960 }, height: { ideal: 540 } }, audio: false }); } catch (e) { say(t('noCam') + ' (' + (e && e.name || e) + ')'); return; }
+    const v = document.createElement('video'); v.muted = true; v.autoplay = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none'; document.body.append(v); v.srcObject = st;
+    try { await v.play(); } catch (e) {} for (let n = 0; n < 50 && !v.videoWidth; n++) await new Promise((ok) => setTimeout(ok, 100));
+    if (!v.videoWidth) { st.getTracks().forEach((x) => x.stop()); v.remove(); say(t('noCam') + ' (no picture)'); return; }
+    stopLive(); fitJob++; cam = { v, s: st, busy: false, goal: null, hold: false };
+    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+    own.w = c.width; own.h = c.height; if (own.tx) gl.deleteTexture(own.tx.tx); own.tx = textureFrom(c); gl.bindTexture(gl.TEXTURE_2D, own.tx.tx); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); $('stage').classList.add('full'); $('liveX').hidden = false; document.documentElement.style.overflow = 'hidden'; own.front = [1, 1, 1]; own.back = [.9, .9, .9]; own.gain = .62; $('bright').value = 62;
+    own.quad = [[.28, .18], [.72, .18], [.72, .74], [.28, .74]]; own.auto = 'busy'; rv = { z: 1, x: .5, y: .5 }; touched = false; render(); setDrop(.55);
+  }
+  async function liveFit() { // look for the window again on the newest camera picture
+    const c0 = cam; c0.busy = true;
+    try { const v = c0.v, k = 384 / Math.max(v.videoWidth, v.videoHeight), sc = document.createElement('canvas'); sc.width = Math.round(v.videoWidth * k); sc.height = Math.round(v.videoHeight * k); sc.getContext('2d').drawImage(v, 0, 0, sc.width, sc.height);
+      const q = quadOf(await segRun(sc)); if (cam === c0) { if (q && !(c0.goal && q.every((c, i) => Math.hypot(c[0] - c0.goal[i][0], c[1] - c0.goal[i][1]) < .012))) c0.goal = q; const a = q ? 'ok' : c0.goal ? 'ok' : 'no'; if (a !== own.auto) { own.auto = a; render(); } }
+    } catch (e) { if (cam === c0 && own.auto === 'busy') { own.auto = 'no'; render(); } await new Promise((ok) => setTimeout(ok, 1500)); }
+    await new Promise((ok) => setTimeout(ok, 450)); c0.busy = false;
+  }
+  function liveFrame() {
+    const v = cam.v; if (v.readyState < 2 || !v.videoWidth) return; if (v.currentTime === cam.t && own.w === v.videoWidth) { if (cam.goal && !cam.hold) { own.quad = own.quad.map((c, i) => [c[0] + (cam.goal[i][0] - c[0]) * .22, c[1] + (cam.goal[i][1] - c[1]) * .22]); dirty = true; } if (!cam.busy) liveFit(); return; } cam.t = v.currentTime; if (own.w !== v.videoWidth || own.h !== v.videoHeight) { own.w = v.videoWidth; own.h = v.videoHeight; }
+    gl.bindTexture(gl.TEXTURE_2D, own.tx.tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); } catch (e) { return; }
+    if (cam.goal && !cam.hold) own.quad = own.quad.map((c, i) => [c[0] + (cam.goal[i][0] - c[0]) * .22, c[1] + (cam.goal[i][1] - c[1]) * .22]); if (!cam.busy) liveFit(); dirty = true;
+  }
+  async function autoFit(c) {
+    const n = ++fitJob; own.auto = 'busy'; render();
+    try {
+      const k = 512 / Math.max(c.width, c.height), sc = document.createElement('canvas'); sc.width = Math.round(c.width * k); sc.height = Math.round(c.height * k); sc.getContext('2d').drawImage(c, 0, 0, sc.width, sc.height);
+      const out = await segRun(sc); if (n !== fitJob) return;
+      const q = quadOf(out); own.auto = q ? 'ok' : 'no'; if (q && !touched) own.quad = q;
+    } catch (e) { if (n !== fitJob) return; own.auto = 'no'; }
+    render();
+  }
+  function quadOf(out) {
+    const sure = /^(windowpane|blind|sky|tree|sea|water|grass|mountain|hill|building|house|skyscraper|field|river|palm)/, maybe = /^(door|painting|mirror|plant|screen)/;
+    const ms = out.filter((o) => sure.test(o.label) || maybe.test(o.label)); if (!out.some((o) => sure.test(o.label))) return null;
+    const W = ms[0].mask.width, H = ms[0].mask.height, ch = ms[0].mask.channels || 1, M = new Uint8Array(W * H); for (const o of ms) { const v = sure.test(o.label) ? 2 : 1, d = o.mask.data; for (let i = 0; i < W * H; i++) if (d[i * ch] > 127) M[i] = v; }
+    // a curtain or old blind in the same opening joins the window when it touches it
+    const cu = out.find((o) => /^curtain/.test(o.label)); const C = cu && cu.mask.data;
+    let best = null; const seen = new Uint8Array(W * H), st = new Int32Array(W * H);
+    for (let i0 = 0; i0 < W * H; i0++) {
+      if (!M[i0] || seen[i0]) continue; let top = 0, cnt = 0, sx = 0, sy = 0, real = 0; const px = []; st[top++] = i0; seen[i0] = 1;
+      while (top) { const i = st[--top], x = i % W, y = (i - x) / W; cnt++; sx += x; sy += y; px.push(i); if (M[i] === 2) real++; for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1]) if (j >= 0 && M[j] && !seen[j]) { seen[j] = 1; st[top++] = j; } }
+      const dx = sx / cnt / W - .5, dy = sy / cnt / H - .5, score = cnt * (1 - Math.min(.8, Math.hypot(dx, dy) * 1.2)); if (real < cnt * .08) continue; if (!best || score > best.score) best = { score, cnt, px };
+    }
+    if (!best || best.cnt < W * H * .012) return null;
+    let x0 = W, x1 = 0, y0 = H, y1 = 0; for (const i of best.px) { const x = i % W, y = (i - x) / W; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const px = best.px; if (C) { const cw = cu.mask.channels || 1; for (let y = Math.max(0, y0 - Math.round((y1 - y0) * .5)); y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * W + x; if (!M[i] && C[i * cw] > 127) px.push(i); } }
+    // each side is a straight line fitted to the outermost points of that side: things standing in front of the window only hide it, so the true edge is the outer one
+    const lo = [new Int32Array(W).fill(1e6), new Int32Array(H).fill(1e6)], hi = [new Int32Array(W).fill(-1), new Int32Array(H).fill(-1)], col = new Int32Array(W), row = new Int32Array(H);
+    for (const i of px) { const x = i % W, y = (i - x) / W; col[x]++; row[y]++; if (y < lo[0][x]) lo[0][x] = y; if (y > hi[0][x]) hi[0][x] = y; if (x < lo[1][y]) lo[1][y] = x; if (x > hi[1][y]) hi[1][y] = x; }
+    x0 = W; x1 = 0; y0 = H; y1 = 0; const cm = Math.max(...col) * .25, rm = Math.max(...row) * .25; for (let x = 0; x < W; x++) if (col[x] >= cm) { if (x < x0) x0 = x; if (x > x1) x1 = x; } for (let y = 0; y < H; y++) if (row[y] >= rm) { if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const line = (arr, cnt, min, t0, t1, sg, max, def) => { // v = a t + b
+      const P = [], m = (t1 - t0) * .08; for (let t = Math.ceil(t0 + m); t <= t1 - m; t++) if (cnt[t] >= min) P.push([t, arr[t]]); if (P.length < 6) return [0, def];
+      const fit = (Q) => { let st = 0, sv = 0, stt = 0, stv = 0; for (const [t, v] of Q) { st += t; sv += v; stt += t * t; stv += t * v; } const N = Q.length, d = N * stt - st * st, A = d ? Math.max(-max, Math.min(max, (N * stv - st * sv) / d)) : 0; return [A, (sv - A * st) / N]; };
+      let [A, B] = fit(P); const res = P.map(([t, v]) => sg * (v - A * t - B)).sort((x, y) => x - y), mid = res[res.length >> 1], Q = P.filter(([t, v]) => sg * (v - A * t - B) >= mid); if (Q.length >= 6) [A] = fit(Q);
+      const off = P.map(([t, v]) => sg * (v - A * t)).sort((x, y) => x - y); return [A, sg * off[Math.floor(off.length * .85)]];
+    };
+    let Bo; const L = line(lo[1], row, rm, y0, y1, -1, .15, x0), R = line(hi[1], row, rm, y0, y1, 1, .15, x1), T = line(lo[0], col, cm, x0, x1, -1, .2, y0); Bo = line(hi[0], col, cm, x0, x1, 1, Math.max(.03, Math.abs(T[0]) * 1.2), y1); // furniture hides the sill, so the bottom may not lean more than the top does
+    { const xc = (x0 + x1) / 2, yt = T[0] * xc + T[1], yb = Bo[0] * xc + Bo[1], den = H / 2 - yt, k = Math.max(-2.5, Math.min(2.5, Math.abs(den) > H * .06 ? (H / 2 - yb) / den : 1)), A = T[0] * k; Bo = [A, yb - A * xc]; } // a rectangle seen in perspective: the bottom edge runs to the same vanishing point as the top one, on the horizon
+    const meet = (S, U) => { const x = (S[0] * U[1] + S[1]) / (1 - S[0] * U[0]); return [(x + .5) / W, (U[0] * x + U[1] + .5) / H]; }, box = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => [(x + .5) / W, (y + .5) / H]); let q = [meet(L, T), meet(R, T), meet(R, Bo), meet(L, Bo)];
+    if (q.some((c, i) => !isFinite(c[0] + c[1]) || Math.hypot(c[0] - box[i][0], c[1] - box[i][1]) > .22)) q = box; // a fit that wanders far from the plain box is not trusted
+    return (q[1][0] - q[0][0]) > .06 && (q[3][1] - q[0][1]) > .06 ? q : null;
+  }
+  function prog(fs) {
+    const p = gl.createProgram();
+    for (const [ty, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
+      const sh = gl.createShader(ty); gl.shaderSource(sh, s); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+      gl.attachShader(p, sh);
+    }
+    gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
+    const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i).name; u[a] = gl.getUniformLocation(p, a); }
+    return { p, u };
+  }
+  function texture(url, premul, first) {
+    const tx = gl.createTexture(), rec = { tx, ready: false };
+    gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(first ? [...first, 255] : [226, 226, 226, 255]));
+    const im = new Image();
+    im.onload = () => {
+      gl.bindTexture(gl.TEXTURE_2D, tx);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!premul);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      const wrap = premul ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE;
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+      const an = gl.getExtension('EXT_texture_filter_anisotropic');
+      if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+      rec.size = im.naturalWidth; rec.ready = true; dirty = true; if (rec.after) rec.after();
+    };
+    let tries = 0; im.onerror = () => { if (++tries < 5) setTimeout(() => { im.src = url + '?r=' + tries; }, 700 * tries); else { rec.failed = true; dirty = true; } };
+    im.src = url; return rec;
+  }
+  function textureFrom(src) {
+    const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return { tx, ready: true };
+  }
+  const SMALL = Math.min(innerWidth, 900) * Math.min(devicePixelRatio || 1, 2) < 1300 && innerWidth < 861;
+  const getTex = (f, kind) => {
+    const k = f.code + kind; if (tex[k]) return tex[k];
+    const rec = tex[k] = texture('tex/' + f.code + '-' + kind + (kind === 'room' && SMALL ? '_s' : '') + '.webp', true, f.rgb); if (kind !== 'room') return rec;
+    // far away the weave must melt into its colour: replace the small mip levels by a smoothed picture, else the threads make moire
+    const far = new Image(), put = () => {
+      if (!rec.ready || !far.naturalWidth) return;
+      gl.bindTexture(gl.TEXTURE_2D, rec.tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); const L0 = rec.size > 1000 ? 2 : 1; gl.texImage2D(gl.TEXTURE_2D, L0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, far);
+      let src = far, n = 350; for (let l = L0 + 1; n > 1; l++) { n = Math.floor(n / 2); const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, n, n); gl.texImage2D(gl.TEXTURE_2D, l, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); src = c; }
+      dirty = true;
+    };
+    rec.after = put; far.onload = put; far.src = 'tex/' + f.code + '-far.webp'; return rec;
+  };
+  function draw() {
+    const cv = $('gl'), dpr = Math.min(devicePixelRatio || 1, cam ? 1.25 : 2), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+    if (!w || !h) return;
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    gl.viewport(0, 0, w, h);
+    if (view === 'wall') room = pickWall();
+    if (isRoom()) { if (view === 'yours' ? own.tx : room) drawRoom(w, h); return; }
+    const P = PM, u = P.u, kind = 'macro', b = comparing && second ? second : cur;
+    gl.useProgram(P.p);
+    [[getTex(cur, kind), 'A'], [getTex(b, kind), 'B']].forEach(([r, n], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, r.tx); if (u[n]) gl.uniform1i(u[n], i); });
+    const f1 = (n, v) => u[n] && gl.uniform1f(u[n], v), f2 = (n, v) => u[n] && gl.uniform2f(u[n], v[0], v[1]);
+    f2('res', [w, h]); f2('pan', pan); f2('light', light); f1('zoom', zoom); f1('split', splitX); f1('cmp', comparing && second ? 1 : 0);
+    f1('openA', cur.open ? 1 : 0); f1('openB', b.open ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function loop(ms) {
+    if (view === 'macro' && !touched && !still) { light = [.5 + .34 * Math.sin(ms / 2600), .34 + .16 * Math.cos(ms / 3400)]; dirty = true; }
+    if (rvTo && isRoom()) { const k = still ? 1 : .14; let e = 0; for (const a of ['z', 'x', 'y']) { const d = rvTo[a] - rv[a]; e = Math.max(e, Math.abs(d)); rv[a] += d * k; } crop = cropOf(st.clientWidth, st.clientHeight); if (e < .002) { Object.assign(rv, rvTo); rvTo = null; } dirty = true; }
+    if (dropTo !== null && ms > dropAt) { const k = Math.min(1, (ms - dropAt) / 2200), e = k * k * k * (k * (6 * k - 15) + 10); if (view !== 'yours' && isRoom() && !(room.img && (room.img.ready || room.pre && room.pre.ready))) { dropAt = ms + 250; dirty = true; } else { setDrop(dropFrom + (dropTo - dropFrom) * e); if (k >= 1) dropTo = null; } }
+    if (cam) { if (view !== 'yours') stopLive(); else liveFrame(); }
+    if (dirty && view !== 'film' && view !== 'book' && cur && PM && !document.hidden) { dirty = false; draw(); }
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- page state ---------- */
+  /* the pop-up catalogue: its 3D library is only fetched when somebody opens it */
+  let book = null, bookGo = null;
+  const script = (u) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = u; e.onload = ok; e.onerror = no; document.head.append(e); });
+  function openBook() {
+    if (book) { book.resume(); book.choose(cur.code); return; } if (bookGo) return; $('bookWait').textContent = t('bookWait');
+    bookGo = (async () => { try { if (!window.THREE) await script('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'); if (!window.VeneciaBook) await script('cat/catalogue.js?v=12'); book = VeneciaBook.mount($('book'), { data, base: 'cat/', still, onTouch: firstTouch, onDrop: (d) => { $('bdrop').value = Math.round(d * 100); }, onPick: (c) => { const f = data.find((x) => x.code === c); if (f && f !== cur) pick(f); }, onPart: (n) => { $('bpart').hidden = !n; $('bpart').textContent = n ? t({ bracket: 'pBracket', roll: 'pRoll', cloth: 'pCloth', rail: 'pRail' }[n]) : ''; } }); book.choose(cur.code); if (view !== 'book') book.pause(); await book.ready; $('bookWait').textContent = ''; } catch (e) { bookGo = null; $('bookWait').textContent = t('bookFail'); } })();
+  }
+  function render() {
+    document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t(e.dataset.t); });
+    $('lang').textContent = t('lang'); $('lang').lang = lang === 'ar' ? 'en' : 'ar';
+    for (const v of ['wall', 'room', 'book', 'yours', 'macro', 'film']) { const b = $('v-' + v); b.textContent = t(v); b.setAttribute('aria-selected', view === v); }
+    if (!cur) return;
+    $('v-film').disabled = !cur.video; $('v-film').title = cur.video ? '' : t('filmNone');
+    if (view === 'film' && !cur.video) { view = 'wall'; return render(); }
+    $('code').textContent = cur.code; $('ask').textContent = t('sample') + ' ⁦' + cur.code + '⁩'; const list = data, x0 = $('chips').scrollLeft;
+    $('chips').replaceChildren(...list.flatMap((f, i) => {
+      const b = document.createElement('button'), im = document.createElement('img');
+      b.type = 'button'; b.className = 'chip' + (comparing && second === f ? ' second' : '') + (favs.includes(f.code) ? ' fav' : ''); b.setAttribute('aria-pressed', f === cur); b.dir = 'ltr';
+      im.src = 'tex/' + f.code + '-chip.jpg'; im.alt = ''; b.append(im, f.code); b.onclick = () => pick(f); return i && list[i - 1].collection !== f.collection ? [document.createElement('span'), b] : [b];
+    })); $('chips').scrollLeft = x0; { const e = $('chips').querySelector('[aria-pressed="true"]'), c = $('chips'), x = e.offsetLeft - c.offsetLeft; if (x < c.scrollLeft || x + 80 > c.scrollLeft + c.clientWidth) c.scrollLeft = x - c.clientWidth / 2 + 40; }
+    const c2 = comparing && second && view !== 'film' && view !== 'book';
+    $('cmp').textContent = t(comparing ? 'cmpOn' : 'cmpOff'); $('cmp').setAttribute('aria-pressed', comparing);
+    $('tagB').hidden = $('split').hidden = !c2; for (const [k, f, sd] of [['tagA', cur, 'a'], ['tagB', second, 'b']]) { const e = $(k); e.classList.toggle('pk', !!c2); e.classList.toggle('on', !!c2 && side === sd); if (c2) { e.innerHTML = '<small></small><span></span>'; e.firstChild.textContent = t(sd === 'a' ? 'before' : 'after'); e.lastChild.textContent = f.code; e.setAttribute('role', 'button'); e.setAttribute('aria-pressed', side === sd); } else { e.textContent = cur.code; e.removeAttribute('role'); e.removeAttribute('aria-pressed'); } }
+    $('split').style.left = splitX * 100 + '%'; $('split').setAttribute('aria-label', t('split'));
+    $('lZoom').hidden = view !== 'macro'; const noPhoto = view === 'yours' && !own.tx; 
+    $('lWidth').hidden = $('lBright').hidden = $('again').hidden = $('corners').hidden = view !== 'yours' || noPhoto; $('live').hidden = false; $('live2').hidden = view !== 'yours' || noPhoto || !!cam; $('dropzone').hidden = !noPhoto; showSize(); $('stage').classList.toggle('room', view === 'room' || view === 'wall'); $('stage').classList.toggle('wall', view === 'wall');
+    $('styles').hidden = !isRoom() || noPhoto;
+    $('sFab').hidden = view !== 'film'; $('moves').hidden = true; $('pick').hidden = $('zoomb').hidden = !(isRoom() || view === 'book') || noPhoto;
+    { const tn = (x) => x[lang === 'ar' ? 1 : 2]; $('typeName').textContent = tn(btype); $('shapeNote').hidden = !!btype[3]; $('shapeNote').textContent = t('shape');
+      $('types').replaceChildren(...TYPES.map((x) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = tn(x); b.setAttribute('aria-pressed', x === btype); b.onclick = () => { btype = x; style = x[3] || 'roller'; if (style === 'vertical' && view === 'wall') { view = 'room'; room = sel; } touched = false; if (isRoom()) enterRoom(); render(); }; return b; }));
+      $('tsecs').replaceChildren(...['secMotor', 'secTube', 'secOpt'].map((k) => { const d = document.createElement('div'), a = document.createElement('span'), i = document.createElement('i'); a.textContent = t(k); i.textContent = t('soon'); d.append(a, i); return d; })); }
+    { const x1 = $('pick').scrollLeft; const bk = view === 'book'; lastOf[cur.collection] = cur; $('pick').classList.toggle('one', bk); $('grp').hidden = !bk; if (bk) $('grp').replaceChildren(...[...new Set(data.map((f) => f.collection))].map((c) => { const L = data.filter((f) => f.collection === c), b = document.createElement('button'), n = document.createElement('b'); b.type = 'button'; n.textContent = c; b.append(n, t(L[0].open ? 'gOpen' : 'gClosed') + ' (' + L.length + ')'); b.setAttribute('aria-pressed', c === cur.collection); b.onclick = () => { if (c !== cur.collection) pick(lastOf[c] || L[0]); }; return b; })); $('pick').replaceChildren(...data.filter((f) => !bk || f.collection === cur.collection).map((f) => { const b = document.createElement('button'), im = document.createElement('img'); b.type = 'button'; b.className = 'chip' + (favs.includes(f.code) ? ' fav' : ''); b.dir = 'ltr'; b.setAttribute('aria-pressed', f === cur); im.src = 'tex/' + f.code + '-chip.jpg'; im.alt = ''; b.append(im, f.code); b.onclick = () => pick(f); return b; })); const pk = $('pick'); pk.scrollLeft = x1; if (bk) { const e = pk.querySelector('[aria-pressed="true"]'), x = e ? e.offsetLeft : 0; if (e && (x < pk.scrollLeft || x + 60 > pk.scrollLeft + pk.clientWidth)) pk.scrollLeft = x - pk.clientWidth / 2 + 28; } }
+    { const tn = (view === 'wall' || view === 'room') && room && tints[room.id]; $('pal').hidden = !tn; if (tn) $('pal').replaceChildren(...[['wallC', WALLS, wallCol, (c) => { wallCol = c; }, tn.wall], ['furnC', FURNS, furnCol, (c) => { furnCol = c; }, tn.furn]].filter((x) => x[4]).map(([k, list, now, set]) => { const d = document.createElement('div'), sp = document.createElement('span'); sp.textContent = t(k); d.append(sp, ...[null, ...list].map((c) => { const b = document.createElement('button'); b.type = 'button'; if (c) b.style.background = c; else b.className = 'orig'; b.setAttribute('aria-pressed', c === now); b.setAttribute('aria-label', c || t('orig')); b.onclick = () => { set(c); dirty = true; render(); }; return b; })); return d; })); if (tn && tn.wall) { const d = document.createElement('div'), sp = document.createElement('span'); sp.textContent = t('wallT'); d.className = 'mats'; d.append(sp, ...[null, ...MATS].map((m) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t('m_' + (m || 'orig')); b.setAttribute('aria-pressed', m === wallMat); b.onclick = () => { wallMat = m; dirty = true; render(); }; return b; })); $('pal').prepend(d); } } $('looks').hidden = view !== 'book'; $('looks').replaceChildren(...[['bRoom', ''], ['pBracket', 'bracket'], ['pRoll', 'roll'], ['pCloth', 'cloth'], ['pRail', 'rail']].map(([k, v]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t(k); b.onclick = () => { if (!book) return; if (v) book.focus(v); else { book.focus(''); book.view(.30, .36, 1); } }; return b; }));
+    $('lDrop').hidden = true; $('lWallB').hidden = $('lFurnB').hidden = view !== 'book';
+    $('moves').replaceChildren(...[['mOpen', 0], ['mHalf', .5], ['mClosed', 1]].map(([k, f]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t(k); b.onclick = () => { if (view === 'book') { if (book) book.move([.02, .5, 1][f * 2]); return; } const [a, c] = limits(); firstTouch(); moveTo(a + (c - a) * f); }; return b; }));
+    $('styles').replaceChildren(...STY.map((x) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t(x); b.hidden = view !== 'yours' && !(room.styles || ['roller']).includes(x); b.setAttribute('aria-pressed', x === style); b.onclick = () => { style = x; touched = false; enterRoom(); render(); }; return b; }));
+    if (view !== 'book' && $('bfull').innerHTML === '×') $('bfull').click(); $('book').hidden = view !== 'book'; if (view === 'book') openBook(); else if (book) book.pause();
+    $('wait').hidden = true; $('rooms').hidden = view !== 'room'; $('rooms').replaceChildren(...rooms.map((r) => { const b = document.createElement('button'), i = document.createElement('img'); b.type = 'button'; i.src = 'rooms/' + r.id + '_t.jpg'; i.alt = ''; b.append(i, r[lang]); b.setAttribute('aria-pressed', r === room); b.onclick = () => { room = sel = r; enterRoom(); render(); }; return b; }));
+    [...$('corners').children].forEach((e, i) => e.setAttribute('aria-label', t('corner') + ' ' + (i + 1)));
+    $('hint').hidden = (touched && !c2) || view === 'film' || noPhoto; $('hint').style.top = c2 ? '62px' : ''; $('hint').firstElementChild.textContent = c2 ? t('hCmp') : t({ book: 'hBook', wall: style === 'vertical' ? 'hVert' : 'hRoom', room: style === 'vertical' ? 'hVert' : 'hRoom', yours: own.auto === 'busy' ? 'hFind' : own.auto === 'ok' ? 'hAuto' : 'hYours' }[view] || 'hMacro'); $('tagA').hidden = !c2;
+    $('ask').href = 'https://wa.me/201061946666?text=' + encodeURIComponent(t('msg') + ' ' + cur.code + ' (' + btype[2] + ')');
+    { const rm = view === 'wall' || view === 'room', bo = false; $('extra').hidden = !rm; $('extra').replaceChildren(...[['baT', comparing, () => { $('cmp').click(); }], ['nightT', night, () => { night = !night; }]].map(([k, on, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t(k); b.setAttribute('aria-pressed', on); b.onclick = () => { fn(); dirty = true; render(); }; return b; }));
+      if (bo) { $('split').hidden = $('tagA').hidden = $('tagB').hidden = false; $('tagA').textContent = t('before'); $('tagB').textContent = t('after'); $('hint').hidden = true; }
+      const isFav = favs.includes(cur.code); $('fav').textContent = t(isFav ? 'favOn' : 'favAdd'); $('fav').setAttribute('aria-pressed', isFav); $('share').textContent = t('share');
+      basketUi();
+      visitLink(); }
+    const film = $('film'); film.hidden = view !== 'film'; $('gl').hidden = view === 'film' || view === 'book' || !gl;
+    if (view === 'film') { const s = 'video/' + cur.code + '.mp4'; if (film.getAttribute('src') !== s) { film.poster = 'video/' + cur.code + '.jpg'; film.src = s; } film.play().catch(() => {}); } else film.pause();
+    if (!gl || !PM) { const i = $('fallback'); i.hidden = view === 'film' || view === 'book'; i.src = 'tex/' + cur.code + '-macro.webp'; i.alt = cur.code; }
+    dirty = true; if (window.__v && window.__v.onRender) window.__v.onRender();
+  }
+  const lastOf = {};
+  function pick(f) { if (view === 'book') firstTouch();
+    if (comparing) { if (side === 'b' && f !== cur) second = f; else if (side === 'a' && f !== second) { cur = f; try { history.replaceState(null, '', '#' + f.code); } catch (e) {} } } else { cur = f; try { history.replaceState(null, '', '#' + f.code); } catch (e) {} }
+    render();
+  }
+  $('cmp').onclick = () => {
+    comparing = !comparing;
+    if (comparing) { if (view === 'film' || view === 'book') goView('wall'); second = data.find((f) => f.collection !== cur.collection && f.tone === cur.tone) || data.find((f) => f !== cur); side = 'b'; let sx = .5; try { if (isRoom() && crop) sx = (midWin()[0] - crop[0]) / crop[2]; } catch (e) {} moveSplit(sx > .1 && sx < .9 ? sx : .5); } else second = null;
+    render();
+  };
+  const setLang = (l) => { lang = l; try { localStorage.setItem('venecia-lang', l); } catch (e) {} render(); }; window.__setLang = setLang; $('lang').onclick = () => setLang(lang === 'ar' ? 'en' : 'ar');
+  function goView(v) { view = v; touched = false; dropTo = null; if (v === 'room') room = sel; if (v === 'wall') { room = pickWall(); if (style === 'vertical') style = 'roller'; } if (isRoom()) enterRoom(); }
+  document.querySelectorAll('#views button').forEach((b) => { b.onclick = () => { $('stage').classList.toggle('room', b.dataset.v === 'room' || b.dataset.v === 'wall'); $('stage').classList.toggle('wall', b.dataset.v === 'wall'); goView(b.dataset.v); render(); }; });
+  const setZoom = (z) => { zoom = Math.min(6, Math.max(.85, z)); $('zoom').value = Math.round(Math.log(zoom / .85) / Math.log(6 / .85) * 100); dirty = true; };
+  $('zoom').oninput = (e) => { zoom = .85 * Math.pow(6 / .85, e.target.value / 100); dirty = true; };
+  $('width').oninput = (e) => { own.cm = +e.target.value; showSize(); dirty = true; };
+  $('bright').oninput = (e) => { own.gain = e.target.value / 100; dirty = true; };
+  $('live').onclick = $('live2').onclick = startLive; $('liveX').onclick = () => { stopLive(); render(); };
+  window.__live = () => cam && { w: cam.v.videoWidth, t: cam.v.currentTime, goal: cam.goal, auto: own.auto, quad: own.quad };
+  for (const k of ['pick', 'grp']) $(k).addEventListener('pointerdown', (e) => e.stopPropagation());
+  fetch('tint.json').then((x) => x.json()).then((j) => { for (const k in j) if (j[k].furn_share < .06) j[k].furn = null; tints = j; if (cur) render(); }).catch(() => {});
+  const visitLink = () => { if (view === 'yours' && own.tx && !$('vw').value && !$('vh').value) { $('vw').value = own.cm; $('vh').value = own.hcm || ''; } const w = $('vw').value, h = $('vh').value, a = $('va').value.trim(); $('visitGo').href = 'https://wa.me/201061946666?text=' + encodeURIComponent(t('visitMsg') + ' ' + btype[2] + ', ' + cur.code + (w && h ? ', ' + w + ' x ' + h + ' cm' : '') + (a ? ', ' + a : '')); };
+  for (const i of ['vw', 'vh', 'va']) $(i).oninput = visitLink;
+  let cart = []; try { cart = JSON.parse(localStorage.getItem('venecia-cart') || '[]').filter((x) => x && x.code); } catch (e) {}
+  const keep = () => { try { localStorage.setItem('venecia-favs', JSON.stringify(favs)); localStorage.setItem('venecia-cart', JSON.stringify(cart)); } catch (e) {} };
+  const tname = (id) => { const x = TYPES.find((q) => q[0] === id); return x ? (lang === 'ar' ? x[1] : x[2]) : ''; }, inCart = (code, ty) => cart.find((x) => x.code === code && x.type === ty), cartN = () => cart.reduce((a, x) => a + x.n, 0);
+  const addCart = (code, ty) => { if (!inCart(code, ty)) cart.push({ code, type: ty, n: 1, w: '', h: '' }); keep(); render(); };
+  const togFav = (code) => { favs = favs.includes(code) ? favs.filter((x) => x !== code) : [...favs, code]; keep(); render(); };
+  const HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.6c0 6.2-8.5 11.3-8.5 11.3z"/></svg>', BAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 8h14l-1 12.5H6L5 8zM8.5 8V7a3.5 3.5 0 0 1 7 0v1"/></svg>';
+  const hbs = ['fav', 'cart'].map((k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'hb'; b.id = 'h' + k; b.onclick = () => openMine(k); return b; }); { const nav = document.querySelector('.vh nav'); if (nav) nav.prepend(...hbs); else document.querySelector('.top').append(...hbs); }
+  let tabM = 'fav';
+  function basketUi() {
+    const on = favs.includes(cur.code); $('favP').hidden = $('pick').hidden; $('favP').textContent = on ? '\u2665' : '\u2661'; $('favP').setAttribute('aria-pressed', on); $('favP').setAttribute('aria-label', t('favT') + ' ' + cur.code);
+    $('addC').textContent = inCart(cur.code, btype[0]) ? t('inCart') + ' \u2713 ' + t('seeCart') : t('toCart') + ' ' + cur.code;
+    hbs.forEach((b, i) => { const n = i ? cartN() : favs.length; b.innerHTML = (i ? BAG : HEART) + (n ? '<i>' + n + '</i>' : ''); b.setAttribute('aria-label', t(i ? 'cartT' : 'favT') + ' ' + n); });
+    if ($('mine').open) drawMine();
+  }
+  const el = (tag, cls, txt, fn) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; if (fn) e.onclick = fn; if (tag === 'button') e.type = 'button'; return e; };
+  const openMine = (k) => { tabM = k; drawMine(); if (!$('mine').open) $('mine').showModal(); };
+  const orderLink = () => 'https://wa.me/201061946666?text=' + encodeURIComponent(t('cartMsg') + '\n' + cart.map((x, i) => (i + 1) + '. ' + tname(x.type) + ' ' + x.code + (x.w && x.h ? ' - ' + x.w + ' x ' + x.h + ' cm' : '') + ' (' + t('qty') + ': ' + x.n + ')').join('\n'));
+  function drawMine() {
+    const m = $('mine'), top = m.scrollTop, mh = el('div', 'mh'), mb = el('div', 'mb'); for (const k of ['fav', 'cart']) { const b = el('button', '', t(k + 'T') + ' (' + (k === 'fav' ? favs.length : cartN()) + ')', () => { tabM = k; drawMine(); }); b.setAttribute('aria-selected', tabM === k); mh.append(b); } { const x = el('button', 'x', '\u00d7', () => m.close()); x.setAttribute('aria-label', 'close'); mh.append(x); }
+    const row = (code, sub) => { const d = el('div', 'it'), im = el('img'), n = el('div'); im.src = 'tex/' + code + '-chip.jpg'; im.alt = ''; n.append(el('b', '', code), el('small', '', sub)); const ac = el('div', 'ac'); d.append(im, n, ac); return [d, ac]; };
+    if (tabM === 'fav') { for (const c of favs) { const f = data.find((x) => x.code === c); if (!f) continue; const [d, ac] = row(c, t(f.open ? 'openL' : 'closedL')), q = inCart(c, btype[0]), h = el('button', 'end', '\u2665', () => togFav(c)); h.style.color = '#c0182b'; h.setAttribute('aria-label', t('rm') + ' ' + c); ac.append(el('button', '', t('seeIt'), () => { m.close(); if (f !== cur) pick(f); $('stage').scrollIntoView({ block: 'center' }); }), el('button', '', q ? t('inCart') + ' \u2713' : t('toCart'), () => { if (!q) addCart(c, btype[0]); }), h); mb.append(d); }
+      if (!favs.length) mb.append(el('p', 'none', t('favNone'))); else if (favs.length > 1) mb.append(el('button', 'btn solid', t('allCart'), () => { for (const c of favs) if (!inCart(c, btype[0])) cart.push({ code: c, type: btype[0], n: 1, w: '', h: '' }); keep(); tabM = 'cart'; render(); })); }
+    else { cart.forEach((x) => { const [d, ac] = row(x.code, tname(x.type)), q = (n) => { x.n = Math.max(1, x.n + n); keep(); render(); }, minus = el('button', '', '\u2212', () => q(-1)), plus = el('button', '', '+', () => q(1)); minus.setAttribute('aria-label', t('qty') + ' -'); plus.setAttribute('aria-label', t('qty') + ' +'); ac.append(minus, el('span', '', x.n), plus, el('button', 'end', t('rm'), () => { cart = cart.filter((y) => y !== x); keep(); render(); }));
+        const sz = el('div', 'sz'); sz.append(el('span', '', t('szT'))); for (const [k, l] of [['w', 'wS'], ['h', 'hS']]) { const i = el('input'); i.type = 'number'; i.inputMode = 'numeric'; i.min = 30; i.max = 600; i.placeholder = t(l); i.setAttribute('aria-label', t(l)); i.value = x[k]; i.oninput = () => { x[k] = i.value; keep(); const a = $('cartGo'); if (a) a.href = orderLink(); }; sz.append(i); } d.append(sz); mb.append(d); });
+      if (!cart.length) mb.append(el('p', 'none', t('cartNone'))); else { const a = el('a', 'btn solid', t('sendCart')); a.id = 'cartGo'; a.target = '_blank'; a.rel = 'noopener'; a.href = orderLink(); mb.append(a); } }
+    m.replaceChildren(mh, mb); m.scrollTop = top;
+  }
+  $('mine').addEventListener('click', (e) => { if (e.target === $('mine')) $('mine').close(); });
+  $('favP').addEventListener('pointerdown', (e) => e.stopPropagation()); $('favP').onclick = () => togFav(cur.code); $('addC').onclick = () => { if (inCart(cur.code, btype[0])) openMine('cart'); else addCart(cur.code, btype[0]); };
+  $('fav').onclick = () => { favs = favs.includes(cur.code) ? favs.filter((x) => x !== cur.code) : [...favs, cur.code]; try { localStorage.setItem('venecia-favs', JSON.stringify(favs)); } catch (e) {} render(); };
+  const lookNow = () => [btype[0], cur.code, view === 'book' ? view : 'room', sel ? sel.id : '', (wallCol || '').slice(1), (furnCol || '').slice(1), night ? 1 : 0, wallMat || ''].join('~');
+  $('share').onclick = async () => { const url = location.origin + location.pathname + '?s=' + encodeURIComponent(lookNow()); try { if (navigator.share) { await navigator.share({ title: 'Venecia', url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(url); $('share').textContent = t('copied'); } catch (e) { $('share').textContent = url; } };
+  { const q = new URLSearchParams(location.search).get('s'); if (q) { const go = () => { if (!cur || !rooms.length) return setTimeout(go, 120); const [ty, code, v, rid, w, f, n, m] = q.split('~'); if (MATS.includes(m)) wallMat = m; btype = TYPES.find((x) => x[0] === ty) || btype; style = btype[3] || 'roller'; cur = data.find((x) => x.code === code) || cur; sel = rooms.find((x) => x.id === rid) || sel; if (/^[0-9a-f]{6}$/i.test(w || '')) wallCol = '#' + w; if (/^[0-9a-f]{6}$/i.test(f || '')) furnCol = '#' + f; night = n === '1'; goView(v === 'book' ? v : 'room'); render(); }; go(); } }
+  window.__look = (o) => { Object.assign({}, o); if ('ba' in o) ba = o.ba; if ('drop' in o) { dropTo = null; setDrop(o.drop); } if ('night' in o) night = o.night; if (o.type) { btype = TYPES.find((x) => x[0] === o.type); style = btype[3] || 'roller'; } dirty = true; render(); };
+  function showSize() { const q = own.quad, L = (a, b) => Math.hypot((q[a][0] - q[b][0]) * (own.w || 1), (q[a][1] - q[b][1]) * (own.h || 1)), hh = Math.round(own.cm * (L(0, 3) + L(1, 2)) / Math.max(1, L(0, 1) + L(3, 2)) / 5) * 5; own.hcm = hh; $('widthOut').textContent = own.tx ? own.cm + ' × ~' + hh + ' ' + t('cm') : own.cm + ' ' + t('cm'); $('measTip').hidden = view !== 'yours' || !own.tx; }
+  window.__book = () => book;
+  window.__mat = (m) => { wallMat = m; dirty = true; render(); }; window.__tint = (w, f) => { wallCol = w; furnCol = f; dirty = true; render(); };
+  window.__photo = (u) => fetch(u).then((x) => x.blob()).then(openPhoto).then(() => new Promise((ok) => { const w = () => own.auto === 'busy' ? setTimeout(w, 200) : ok([own.auto, own.quad]); w(); }));
+  for (const i of ['file1', 'file2']) $(i).onchange = (e) => { openPhoto(e.target.files[0]); e.target.value = ''; };
+  const stg = $('stage');
+  stg.addEventListener('dragover', (e) => { if (view === 'yours') e.preventDefault(); });
+  stg.addEventListener('drop', (e) => { if (view === 'yours') { e.preventDefault(); openPhoto(e.dataTransfer.files[0]); } });
+  for (let i = 0; i < 4; i++) {
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'corner'; $('corners').append(c); let on = false;
+    const put = (x, y) => { own.quad[i] = [Math.max(-.2, Math.min(1.2, x)), Math.max(-.2, Math.min(1.2, y))]; firstTouch(); if (cam) cam.hold = true; dirty = true; };
+    c.addEventListener('pointerdown', (e) => { on = true; c.setPointerCapture(e.pointerId); e.stopPropagation(); });
+    c.addEventListener('pointermove', (e) => { if (!on) return; e.stopPropagation(); const r = stg.getBoundingClientRect(); put(crop[0] + (e.clientX - r.left) / r.width * crop[2], crop[1] + (e.clientY - r.top) / r.height * crop[3]); });
+    c.addEventListener('pointerup', () => { on = false; }); c.addEventListener('pointercancel', () => { on = false; });
+    c.addEventListener('keydown', (e) => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (k) { e.preventDefault(); put(own.quad[i][0] + k[0] * .005, own.quad[i][1] + k[1] * .005); } });
+  }
+
+  /* ---------- touch and mouse on the cloth ---------- */
+  const st = $('stage'), pts = new Map(); let dist = 0;
+  for (const [k, sd] of [['tagA', 'a'], ['tagB', 'b']]) { const e = $(k); e.addEventListener('pointerdown', (ev) => { if (e.classList.contains('pk')) ev.stopPropagation(); }); e.onclick = () => { if (!e.classList.contains('pk')) return; side = sd; render(); }; }
+  let gm = '', gacc = [0, 0]; const zoomRoom = (f, p) => { rvTo = null; const z = Math.max(1, Math.min(4, rv.z * f)), k = rv.z / z; if (p) { rv.x = crop[0] + p[0] * crop[2] + (.5 - p[0]) * crop[2] * k; rv.y = crop[1] + p[1] * crop[3] + (.5 - p[1]) * crop[3] * k; } rv.z = z; dirty = true; };
+  const midWin = () => { const q = view === 'yours' ? own.quad : room.blinds[0].quad.map(([a, b]) => [a / room.w, b / room.h]), m = (i) => q.reduce((a, c) => a + c[i], 0) / 4; return [m(0), m(1)]; };
+  const inBlind = (x, y) => { if (view === 'yours') return true; const X = crop[0] + x * crop[2], Y = crop[1] + y * crop[3]; return room.blinds.some((b) => { const q = b.quad.map(([a, c]) => [a / room.w, c / room.h]), xs = q.map((p) => p[0]), ys = q.map((p) => p[1]); return X > Math.min(...xs) - .02 && X < Math.max(...xs) + .02 && Y > Math.min(...ys) - .02 && Y < Math.max(...ys) + .02; }); };
+  const zoomStep = (f) => { const t0 = rvTo || rv, z = Math.max(1, Math.min(4, t0.z * f)), c = t0.z < 1.05 && f > 1 ? midWin() : [t0.x, t0.y]; rvTo = { z, x: c[0], y: c[1] }; dirty = true; };
+  const tapZoom = (x, y) => { if (rv.z > 1.15) rvTo = { z: 1, x: .5, y: room.fy ?? .5 }; else { const c = inBlind(x, y) ? midWin() : [crop[0] + x * crop[2], crop[1] + y * crop[3]]; rvTo = { z: 2, x: c[0], y: c[1] }; } dirty = true; };
+  let tapAt = 0, tapP = [0, 0], downP = [0, 0], mids = null;
+  $('zoomb').addEventListener('pointerdown', (e) => e.stopPropagation()); for (const b of $('zoomb').children) b.onclick = () => { firstTouch(); if (view === 'book') { if (book) book.zoomBy(1 / +b.dataset.z); } else if (view === 'yours') zoomRoom(+b.dataset.z); else zoomStep(+b.dataset.z); };
+  $('bfull').onclick = () => { const on = $('stage').classList.toggle('full'); $('bfull').innerHTML = on ? '&times;' : '&#x26F6;'; };
+  $('bdrop').oninput = () => { if (book) book.drop($('bdrop').value / 100); };
+  const wallAt = (v, L = WALLS) => { if (v < 1) return null; const k = (v - 1) / 89 * (L.length - 1), i = Math.min(L.length - 2, Math.floor(k)), f = k - i, c = (h, n) => parseInt(h.slice(n, n + 2), 16); return '#' + [1, 3, 5].map((n) => Math.round(c(L[i], n) + (c(L[i + 1], n) - c(L[i], n)) * f).toString(16).padStart(2, '0')).join(''); };
+  $('bfurn').oninput = () => { const c = wallAt(+$('bfurn').value, FURNS); $('bfurnDot').style.background = c || 'linear-gradient(135deg, #fff 45%, #b33 46%, #b33 54%, #fff 55%)'; if (book) book.furn(c); }; $('bfurnDot').style.background = 'linear-gradient(135deg, #fff 45%, #b33 46%, #b33 54%, #fff 55%)';
+  $('bwall').oninput = () => { const c = wallAt(+$('bwall').value); $('bwallDot').style.background = c || 'linear-gradient(135deg, #fff 45%, #b33 46%, #b33 54%, #fff 55%)'; if (book) book.wall(c); }; $('bwallDot').style.background = 'linear-gradient(135deg, #fff 45%, #b33 46%, #b33 54%, #fff 55%)';
+  const clampPan = () => { pan = pan.map((v) => Math.max(-.9, Math.min(.9, v))); };
+  const firstTouch = () => { if (!touched) { touched = true; $('hint').hidden = true; } };
+  st.addEventListener('pointerdown', (e) => { if (e.target === $('split') || view === 'film' || view === 'book') return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) { gm = ''; gacc = [0, 0]; downP = [e.clientX, e.clientY]; } mids = null; if (isRoom()) rvTo = null; try { st.setPointerCapture(e.pointerId); } catch (_) {} firstTouch(); });
+  st.addEventListener('pointermove', (e) => {
+    if (view === 'film' || view === 'book') return;
+    const r = st.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    if (view === 'macro' && e.pointerType === 'mouse') { touched = touched || false; light = [x, y]; if (pts.size === 0) firstTouch(); dirty = true; }
+    const o = pts.get(e.pointerId); if (!o) return;
+    const dx = e.clientX - o[0], dy = e.clientY - o[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (isRoom()) {
+      if (view === 'yours' && !own.tx) return;
+      if (pts.size === 2) { const a = [...pts.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); const mx = ((a[0][0] + a[1][0]) / 2 - r.left) / r.width, my = ((a[0][1] + a[1][1]) / 2 - r.top) / r.height; if (dist) { zoomRoom(d / dist, [mx, my]); crop = cropOf(st.clientWidth, st.clientHeight); } if (mids) { rv.x -= (mx - mids[0]) * crop[2]; rv.y -= (my - mids[1]) * crop[3]; crop = cropOf(st.clientWidth, st.clientHeight); } mids = [mx, my]; dist = d; gm = 'pan'; }
+      else if (pts.size === 1) { if (!gm) { gacc[0] += dx; gacc[1] += dy; if (Math.hypot(gacc[0], gacc[1]) > 7) gm = Math.abs(gacc[0]) > Math.abs(gacc[1]) * 1.2 || (rv.z > 1.15 && !inBlind(x, y)) ? 'pan' : 'blind'; }
+        if (gm === 'pan') { rv.x -= dx / r.width * crop[2]; if (rv.z > 1.05) rv.y -= dy / r.height * crop[3]; } else if (gm === 'blind') { dropTo = null; setDrop(drop + dy / r.height * crop[3] * 2.2); } }
+    }
+    else if (pts.size === 2) { const a = [...pts.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (dist) setZoom(zoom * d / dist); dist = d; }
+    else { pan = [pan[0] - dx / r.height / zoom, pan[1] - dy / r.height / zoom]; clampPan(); if (e.pointerType !== 'mouse') light = [x, y]; }
+    dirty = true;
+  });
+  const up = (e) => { const was = pts.delete(e.pointerId); dist = 0; mids = null; if (!was || pts.size || e.type !== 'pointerup' || !(view === 'room' || view === 'wall') || gm) return; const n = performance.now(), d = Math.hypot(e.clientX - tapP[0], e.clientY - tapP[1]); if (n - tapAt < 340 && d < 40) { const b = st.getBoundingClientRect(); tapAt = 0; tapZoom((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height); } else { tapAt = n; tapP = [e.clientX, e.clientY]; } };
+  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  st.addEventListener('wheel', (e) => { if (isRoom() && (view !== 'yours' || own.tx)) { e.preventDefault(); firstTouch(); { const b = st.getBoundingClientRect(); zoomRoom(Math.exp(-e.deltaY * .0015), [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]); } return; } if (view !== 'macro') return; e.preventDefault(); firstTouch(); setZoom(zoom * Math.exp(-e.deltaY * .0015)); }, { passive: false });
+  const sp = $('split'); let sd = false;
+  const moveSplit = (v) => { splitX = Math.max(.06, Math.min(.94, v)); sp.style.left = splitX * 100 + '%'; dirty = true; };
+  sp.addEventListener('pointerdown', (e) => { sd = true; sp.setPointerCapture(e.pointerId); e.stopPropagation(); });
+  sp.addEventListener('pointermove', (e) => { if (!sd) return; e.stopPropagation(); const r = st.getBoundingClientRect(); moveSplit((e.clientX - r.left) / r.width); });
+  sp.addEventListener('pointerup', () => { sd = false; });
+  sp.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') moveSplit(splitX - .03); if (e.key === 'ArrowRight') moveSplit(splitX + .03); });
+  new ResizeObserver(() => { dirty = true; }).observe(st);
+
+  $('gl').addEventListener('webglcontextlost', (e) => { e.preventDefault(); }); $('gl').addEventListener('webglcontextrestored', () => location.reload());
+
+  /* ---------- start ---------- */
+  if (gl) {
+    try {
+      PM = prog(FS_MACRO); PR = prog(FS_ROOM);
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      plates = { zero: { tx: gl.createTexture(), ready: true } };
+      gl.bindTexture(gl.TEXTURE_2D, plates.zero.tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    } catch (e) { console.error(e); PM = null; }
+  }
+  const fromHash = () => { const f = data.find((x) => '#' + x.code === location.hash); if (f) { cur = f; render(); } else if (location.hash === '#room') $('v-room').click(); else if (location.hash === '#your-home') $('v-yours').click(); else if (location.hash === '#catalogue') $('v-book').click(); else if (location.hash === '#wall') $('v-wall').click(); else if (location.hash === '#film') $('v-film').click(); else if (!location.hash && !fromHash.done && !new URLSearchParams(location.search).get('s')) $('v-room').click(); fromHash.done = 1; };
+  window.__v = { get cur() { return cur; }, get room() { return room; }, get crop() { return crop; }, get view() { return view; }, get drop() { return drop; }, get data() { return data; }, get favs() { return favs; }, get lang() { return lang; }, get rooms() { return rooms; }, get night() { return night; }, get style() { return style; },
+    pick, togFav, inBlind, focusWin: () => { if (!isRoom() || view === 'yours') return; const m = midWin(); rvTo = { z: 1, x: m[0], y: room.fy ?? .5 }; dirty = true; }, redraw: () => { dirty = true; }, goView: (v) => { goView(v); render(); }, toggleNight: () => { night = !night; dirty = true; render(); }, setRoom: (r) => { room = sel = r; enterRoom(); render(); },
+    inCart: () => inCart(cur.code, btype[0]), addCart: () => { addCart(cur.code, btype[0]); render(); }, onRender: null };
+  addEventListener('hashchange', fromHash);
+  render();
+  Promise.all(['data.json', 'rooms.json'].map((u) => fetch(u).then((r) => r.json()))).then(([d, rj]) => { data = d; rooms = rj.rooms; walls = rj.walls; sel = rooms[0]; room = pickWall(); cur = data.find((f) => f.code === '35100-03') || data[0]; $('stage').classList.add('room', 'wall'); if (gl && PR) { room = pickWall(); enterRoom(); } fromHash(); render(); requestAnimationFrame(loop); });
+})();
+</script>
+
+<script>(() => { // one language for every page, kept on this device
+  let l = 'ar'; try { if (localStorage.getItem('venecia-lang') === 'en') l = 'en'; } catch (e) {}
+  const b = document.getElementById('vlang'), put = () => { document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; document.querySelector('.vh').style.direction = l === 'ar' ? 'rtl' : 'ltr'; b.textContent = l === 'ar' ? 'English' : 'العربية'; document.querySelectorAll('[data-en]').forEach((e) => { e.dataset.ar ??= e.textContent; e.textContent = l === 'en' ? e.dataset.en : e.dataset.ar; }); };
+  b.onclick = () => { l = l === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('venecia-lang', l); } catch (e) {} put(); if (window.__setLang) window.__setLang(l); }; put();
+})();</script>
+<script>
+(() => { // test page: "inside the place" mode. Uses the hooks in window.__v added by make_lab.py
+  const V = window.__v, st = document.getElementById('stage'), $ = (i) => document.getElementById(i);
+  if (!V || !st) return;
+  const ar = () => V.lang === 'ar';
+  const S = {
+    full: ['ملء الشاشة', 'Full screen'], back: ['رجوع', 'Back'], room: ['الغرفة', 'Room'], home: ['الرئيسية', 'Home'],
+    fav: ['مفضلة', 'Favourite'], add: ['أضف للطلب', 'Add to order'], weave: ['عاين الخامة', 'Inspect weave'], night: ['ليل', 'Night'], day: ['نهار', 'Day'], rooms: ['الغرف', 'Rooms'],
+    favOn: ['أُضيف للمفضلة', 'Added to favourites'], favOff: ['حُذف من المفضلة', 'Removed from favourites'], added: ['أُضيف للطلب', 'Added to your order'], inOrder: ['في الطلب ✓', 'In your order ✓'],
+    hold: ['اضغط مطوّلًا على الستارة لترى النسيج', 'Press and hold the blind to see the weave'],
+    front: ['ضوء أمامي', 'Front light'], backl: ['ضوء خلفي', 'Back light'], approx: ['محاكاة تقريبية للضوء', 'Approximate light simulation'],
+    open: ['نسيج مفتوح', 'Open weave'], closed: ['نسيج مقفول', 'Closed weave'], sample: ['اطلب عينة', 'Order a sample'],
+    bracket: ['الحامل', 'Bracket'], roll: ['الماسورة', 'Tube'], rail: ['القاعدة', 'Bottom rail'], cloth: ['القماش', 'Fabric'],
+    dBracket: ['حامل جانبي يثبّت الستارة في الحائط أو السقف.', 'Side bracket that fixes the blind to the wall or ceiling.'],
+    dRoll: ['القماش ملفوف على الماسورة، ويُفرد ويُلفّ منها.', 'The fabric is rolled on the tube.'],
+    dRail: ['قاعدة سفلية تشدّ القماش وتحفظ استقامته.', 'Bottom rail that keeps the fabric straight.'],
+  };
+  const s = (k) => S[k][ar() ? 0 : 1];
+  const IC = {
+    arr: '<svg class="arr" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+    home: '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
+    full: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+    bag: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2M12 12v4M10 14h4"/></svg>',
+    lens: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5"/></svg>',
+    moon: '<svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/></svg>',
+    rooms: '<svg viewBox="0 0 24 24"><path d="M4 5h7v7H4zM13 5h7v4h-7zM13 11h7v8h-7zM4 14h7v5H4z"/></svg>',
+    prev: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  };
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (tag === 'button') e.type = 'button'; return e; };
+  const stop = (e) => e.stopPropagation();
+
+  // ---------- levels and history: 0 page, 1 inside the room, 2 weave / part
+  let lvl = 0, over = null, goingHome = false;
+  const fixHash = () => { try { history.replaceState(null, '', '#' + V.cur.code); } catch (e) {} };
+  const up = () => { try { history.pushState({ lv: lvl }, '', location.hash); } catch (e) {} };
+  const back = () => history.back();
+  const home = () => { if (!lvl) return; goingHome = true; history.go(-lvl); };
+  addEventListener('popstate', () => {
+    if (goingHome) { goingHome = false; closeOver(); leave(); lvl = 0; scrollTo({ top: 0 }); }
+    else if (lvl === 2) { closeOver(); lvl = 1; }
+    else if (lvl === 1) { leave(); lvl = 0; }
+    fixHash();
+  });
+
+  // ---------- the layer inside the stage
+  const go = el('button', '', IC.full + '<span></span>'); go.id = 'imGo'; st.append(go);
+  const top = el('div', 'im im-top'), bBack = el('button', 'glass pillb', ''), bHome = el('button', 'glass roundb', IC.home), code = el('div', 'glass im-code');
+  top.append(bBack, code, bHome); st.append(top);
+  // fabric palette: gathered into one button (the chosen cloth on a small stack); a tap spreads it, a choice or a tap elsewhere gathers it again
+  const rail = el('div', 'im im-rail glass shut'), head = el('button', 'im-head'), list = el('div', 'im-list'); head.innerHTML = '<s></s><s></s><b></b>'; rail.append(head, list); st.append(rail);
+  let shutT = 0; const spread = (on) => { clearTimeout(shutT); rail.classList.toggle('shut', !on); head.setAttribute('aria-expanded', on); if (on) { const p = list.querySelector('[aria-pressed=true]'); if (p) list.scrollTop = Math.max(0, p.offsetTop - list.clientHeight / 2); } };
+  head.onclick = () => spread(rail.classList.contains('shut')); st.addEventListener('pointerdown', (e) => { if (!rail.contains(e.target)) spread(false); }, true);
+  const bar = el('div', 'im im-bar glass'); st.append(bar);
+  const roomsBox = el('div', 'im im-rooms glass'); roomsBox.hidden = true; st.append(roomsBox);
+  const mk = (ic, k) => { const b = el('button', '', IC[ic] + '<span></span>'); b.dataset.k = k; bar.append(b); return b; };
+  const bFav = mk('heart', 'fav'), bAdd = mk('bag', 'add'), bWeave = mk('lens', 'weave'), bNight = mk('moon', 'night'), bRooms = mk('rooms', 'rooms');
+  const dots = ['bracket', 'cloth', 'rail'].map((k) => { const d = el('button', 'im im-dot'); d.dataset.k = k; st.append(d); return d; });
+  const lens = el('div', 'im-lens', '<span class="glass"></span>'); document.body.append(lens);
+  const toastE = el('div', 'im-toast glass'); document.body.append(toastE);
+  let toastT = 0; const toast = (m, ms = 1800) => { toastE.textContent = m; toastE.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastE.classList.remove('on'), ms); };
+  for (const e of [go, top, rail, bar, roomsBox, ...dots]) for (const ev of ['pointerdown', 'pointerup', 'click', 'dblclick']) e.addEventListener(ev, stop);
+
+  let idleT = 0; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); if (lvl === 1) idleT = setTimeout(() => { if (lvl === 1 && roomsBox.hidden) document.body.classList.add('idle'); }, 7000); };
+  document.addEventListener('pointerdown', wake, true);
+
+  function enter() {
+    if (lvl) return; if (V.view !== 'room' && V.view !== 'wall') V.goView('room');
+    lvl = 1; up(); st.classList.add('full'); document.body.classList.add('imm'); document.documentElement.style.overflow = 'hidden'; V.redraw(); V.focusWin(); paint(); wake();
+    let seen = false; try { seen = sessionStorage.getItem('venecia-hold') === '1'; sessionStorage.setItem('venecia-hold', '1'); } catch (e) {}
+    if (!seen) setTimeout(() => { if (lvl === 1) toast(s('hold'), 3800); }, 900);
+  }
+  function leave() { st.classList.remove('full'); document.body.classList.remove('imm', 'idle'); document.documentElement.style.overflow = ''; roomsBox.hidden = true; lens.style.display = 'none'; V.redraw(); }
+  go.onclick = enter; bBack.onclick = back; bHome.onclick = home;
+
+  const doFav = () => { const was = V.favs.includes(V.cur.code); V.togFav(V.cur.code); toast(s(was ? 'favOff' : 'favOn')); };
+  const doAdd = () => { if (V.inCart()) toast(s('inOrder')); else { V.addCart(); toast(s('added')); } paint(); };
+  bFav.onclick = doFav; bAdd.onclick = doAdd; bWeave.onclick = () => openWeave(); bNight.onclick = () => V.toggleNight();
+  bRooms.onclick = () => { if (V.view !== 'room') V.goView('room'); roomsBox.hidden = !roomsBox.hidden; paint(); };
+
+  function paint() {
+    const c = V.cur; if (!c) return;
+    go.lastChild.textContent = s('full'); go.hidden = !(V.view === 'room' || V.view === 'wall');
+    bBack.innerHTML = IC.arr + '<span>' + s('back') + '</span>'; bHome.setAttribute('aria-label', s('home'));
+    code.innerHTML = '<b></b><span></span>'; code.firstChild.textContent = c.code; code.lastChild.textContent = s(c.open ? 'open' : 'closed');
+    const fav = V.favs.includes(c.code);
+    for (const b of bar.children) b.lastChild.textContent = s(b.dataset.k === 'night' ? (V.night ? 'day' : 'night') : b.dataset.k);
+    bFav.setAttribute('aria-pressed', fav); bAdd.classList.toggle('on', V.inCart()); bNight.classList.toggle('on', V.night); bRooms.classList.toggle('on', !roomsBox.hidden);
+    let last = null, n = 0; head.querySelector('b').style.backgroundImage = 'url(tex/' + c.code + '-chip.jpg)'; head.setAttribute('aria-label', (V.lang === 'en' ? 'Fabrics, now ' : 'الأقمشة، الحالي ') + c.code); list.replaceChildren(...V.data.flatMap((f) => { const b = el('button'); b.style.setProperty('--i', n++); b.style.backgroundImage = 'url(tex/' + f.code + '-chip.jpg)'; b.setAttribute('aria-label', f.code); b.setAttribute('aria-pressed', f === c); b.onclick = () => { V.pick(f); clearTimeout(shutT); shutT = setTimeout(() => spread(false), 1400); }; const out = last && last !== f.collection ? [el('i'), b] : [b]; last = f.collection; return out; }));
+    roomsBox.replaceChildren(...V.rooms.map((r) => { const b = el('button'), i = el('img'); i.src = 'rooms/' + r.id + '_t.jpg'; i.alt = ''; b.append(i, r[V.lang]); b.setAttribute('aria-pressed', r === V.room); b.onclick = () => { V.setRoom(r); V.focusWin(); roomsBox.hidden = true; paint(); }; return b; }));
+    if (over) over.paint();
+  }
+  V.onRender = paint;
+
+  // ---------- points on the blind
+  const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  function place() {
+    requestAnimationFrame(place); if (lvl !== 1) return;
+    const r = V.room, c = V.crop; if (!r || !r.blinds || !c) return;
+    const q = r.blinds[0].quad.map(([x, y]) => [x / r.w, y / r.h]), d = Math.max(.08, Math.min(1, V.drop)), W = st.clientWidth, H = st.clientHeight;
+    const at = (u, v) => { const a = lerp(q[0], q[1], u), b = lerp(q[3], q[2], u), p = lerp(a, b, v); return [(p[0] - c[0]) / c[2] * W, (p[1] - c[1]) / c[3] * H]; };
+    const P = { bracket: at(.965, .012), cloth: at(.5, d * .5), rail: at(.3, d - .012) }, roller = V.style === 'roller';
+    for (const e of dots) { const p = P[e.dataset.k], ok = (roller || e.dataset.k === 'cloth') && p[0] > 20 && p[0] < W - 20 && p[1] > 70 && p[1] < H - 110; e.style.display = ok ? '' : 'none'; e.style.left = p[0] + 'px'; e.style.top = p[1] + 'px'; }
+  }
+  requestAnimationFrame(place);
+  dots.forEach((e) => { e.onclick = () => (e.dataset.k === 'cloth' ? openWeave() : openPart(e.dataset.k)); });
+
+  // ---------- the lens: press and hold on the blind
+  let hold = 0, lensOn = false, hp = null;
+  const lensAt = (x, y) => { lens.style.left = x + 'px'; lens.style.top = Math.max(230, y) + 'px'; lens.style.backgroundImage = 'url(tex/' + V.cur.code + '-macro.webp)'; lens.style.backgroundSize = '620px'; lens.style.backgroundPosition = (-x * 1.9) + 'px ' + (-y * 1.9) + 'px'; lens.firstChild.textContent = V.cur.code; };
+  document.addEventListener('pointerdown', (e) => {
+    if (lvl !== 1 || !e.isPrimary || e.target !== $('gl')) return;
+    const r = st.getBoundingClientRect(); if (!V.inBlind((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height)) return;
+    hp = [e.clientX, e.clientY]; clearTimeout(hold); hold = setTimeout(() => { lensOn = true; lens.style.display = 'block'; lensAt(hp[0], hp[1]); if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {} }, 430);
+  }, true);
+  document.addEventListener('pointermove', (e) => {
+    if (lensOn) { e.stopPropagation(); lensAt(e.clientX, e.clientY); return; }
+    if (hp && Math.hypot(e.clientX - hp[0], e.clientY - hp[1]) > 9) { clearTimeout(hold); hp = null; }
+  }, true);
+  const endLens = () => { clearTimeout(hold); hp = null; if (lensOn) { lensOn = false; lens.style.display = 'none'; } };
+  document.addEventListener('pointerup', endLens, true); document.addEventListener('pointercancel', endLens, true);
+  st.addEventListener('contextmenu', (e) => { if (lvl) e.preventDefault(); });
+
+  // ---------- overlays
+  const ovTop = (label) => { const t = el('div', 'im-top'), b = el('button', 'glass pillb', IC.arr + '<span></span>'), h = el('button', 'glass roundb', IC.home); b.lastChild.textContent = label; b.onclick = back; h.onclick = home; t.append(b, el('span'), h); return t; };
+  function closeOver() { if (over) { over.root.remove(); over = null; } }
+  const actions = () => { const d = el('div', 'acts2'), f = el('button', 'ico', IC.heart), a = el('button', '', IC.bag + '<span></span>'), o = el('a', 'solid'); f.onclick = doFav; a.onclick = doAdd; o.target = '_blank'; o.rel = 'noopener'; d.append(f, a, o); d.paint = () => { f.setAttribute('aria-pressed', V.favs.includes(V.cur.code)); f.setAttribute('aria-label', s('fav')); a.lastChild.textContent = s(V.inCart() ? 'inOrder' : 'add'); o.textContent = s('sample'); o.href = $('ask').href; }; return d; };
+
+  function openWeave() {
+    if (lvl !== 1) return; lvl = 2; up();
+    const root = el('div', 'ov on'), lb = el('div', 'lightbg'), tex = el('div', 'tex'), glow = el('div', 'glow'), shade = el('div', 'shade'), card = el('div', 'card glass');
+    const head = el('div', 'rowx', '<div><small></small><h3><b></b></h3></div><small class="ap"></small>'), lt = el('label', 'lt', '<span></span><input type="range" min="0" max="100" value="0"><span></span>'), sws = el('div', 'sws'), act = actions();
+    card.append(head, lt, sws, act); root.append(lb, tex, glow, shade, ovTop(s('room')), card); document.body.append(root);
+    let z = 1, px = 0, py = 0; const pts = new Map(); let dist = 0, tap = 0;
+    const base = () => Math.max(innerWidth, innerHeight) * .9;
+    const put = () => { const k = +lt.children[1].value / 100, op = V.cur.open; tex.style.backgroundSize = base() * z + 'px'; tex.style.backgroundPosition = 'calc(50% + ' + px + 'px) calc(50% + ' + py + 'px)'; tex.style.mixBlendMode = k > 0 ? 'multiply' : 'normal'; lb.style.opacity = k; tex.style.filter = 'contrast(' + (1 + k * (op ? .9 : .25)) + ') brightness(' + (1 + k * (op ? .12 : -.32)) + ')'; glow.style.opacity = k * (op ? .5 : .04); };
+    lt.children[1].oninput = put;
+    root.addEventListener('wheel', (e) => { e.preventDefault(); z = Math.max(1, Math.min(4, z * (e.deltaY < 0 ? 1.12 : .89))); put(); }, { passive: false });
+    tex.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, [e.clientX, e.clientY]); dist = 0; try { tex.setPointerCapture(e.pointerId); } catch (_) {} const n = performance.now(); if (pts.size === 1 && n - tap < 320) { z = z > 1.6 ? 1 : 2.6; if (z === 1) px = py = 0; put(); } tap = n; });
+    tex.addEventListener('pointermove', (e) => { const o = pts.get(e.pointerId); if (!o) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) { px += e.clientX - o[0]; py += e.clientY - o[1]; } else if (pts.size === 2) { const a = [...pts.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (dist) z = Math.max(1, Math.min(4, z * d / dist)); dist = d; } put(); });
+    for (const k of ['pointerup', 'pointercancel']) tex.addEventListener(k, (e) => { pts.delete(e.pointerId); dist = 0; });
+    over = { root, paint: () => { const c = V.cur; head.querySelector('small').textContent = s(c.open ? 'open' : 'closed') + ' · ' + c.collection; head.querySelector('b').textContent = c.code; head.querySelector('.ap').textContent = s('approx'); lt.children[0].textContent = s('front'); lt.children[2].textContent = s('backl'); tex.style.backgroundImage = 'url(tex/' + c.code + '-macro.webp)'; root.querySelector('.pillb span').textContent = s('room');
+      sws.replaceChildren(...V.data.map((f) => { const b = el('button'); b.style.backgroundImage = 'url(tex/' + f.code + '-chip.jpg)'; b.setAttribute('aria-label', f.code); b.setAttribute('aria-pressed', f === c); b.onclick = () => V.pick(f); return b; })); act.paint(); put(); } };
+    over.paint();
+  }
+
+  const PARTS = ['bracket', 'roll', 'rail'];
+  function openPart(k) {
+    if (lvl !== 1) return; lvl = 2; up(); let i = Math.max(0, PARTS.indexOf(k));
+    const root = el('div', 'ov on'), img = el('img', 'pimg'), shade = el('div', 'shade'), card = el('div', 'card glass');
+    const head = el('div', 'rowx', '<div><small></small><h3></h3></div><div style="display:flex;gap:8px"></div>'), desc = el('small'), chips = el('div', 'chipsx'), act = actions();
+    const nx = el('button', 'glass roundb', IC.arr), pv = el('button', 'glass roundb', IC.prev); head.lastChild.append(pv, nx);
+    const step = (d) => { i = (i + d + PARTS.length) % PARTS.length; over.paint(); }; nx.onclick = () => step(1); pv.onclick = () => step(-1);
+    desc.style.cssText = 'display:block;margin-top:8px;line-height:1.7;font-size:13px'; img.alt = '';
+    card.append(head, desc, chips, act); root.append(img, shade, ovTop(s('room')), card); document.body.append(root);
+    over = { root, paint: () => { const p = PARTS[i], c = V.cur; img.src = 'parts/' + c.code + '-' + p + '.jpg'; { const sm = head.querySelector('small'); sm.dir = 'ltr'; sm.style.cssText = 'display:block;text-align:start;letter-spacing:.08em'; sm.textContent = c.code + '  ·  0' + (i + 1) + ' / 0' + PARTS.length; } head.querySelector('h3').textContent = s(p); desc.textContent = s('d' + p[0].toUpperCase() + p.slice(1)); root.querySelector('.pillb span').textContent = s('room');
+      chips.replaceChildren(...[...PARTS, 'cloth'].map((x) => { const b = el('button'); b.textContent = s(x); b.setAttribute('aria-pressed', x === p); b.onclick = () => { if (x === 'cloth') { closeOver(); lvl = 1; history.replaceState({ lv: 1 }, '', location.hash); openWeaveSame(); } else { i = PARTS.indexOf(x); over.paint(); } }; return b; })); act.paint(); } };
+    over.paint();
+  }
+  // from a part to the weave without adding a history step: Back still returns to the room
+  function openWeaveSame() { const u = up; lvl = 1; const h = history.pushState; history.pushState = () => {}; try { openWeave(); } finally { history.pushState = h; } }
+  paint();
+})();
+</script>
+</body>
+</html>
