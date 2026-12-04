@@ -455,6 +455,19 @@ body.bk-full .bk-dot { display: block; position: absolute; z-index: 5; width: 26
 .bk-dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: rgba(255,255,255,.88); box-shadow: 0 0 6px rgba(255,255,255,.6); animation: imcore 2.6s ease-in-out infinite; animation-delay: inherit }
 @media (prefers-reduced-motion: reduce) { .bk-dot, .bk-dot::after { animation: none } }
 .bk-bar svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
+
+/* tidy-up: no duplicated controls */
+#styles { display: none !important }                        /* the blind type is chosen once, in step 1 */
+.im-bar button[data-k="weave"] { display: none !important } /* the pulsing point on the fabric opens the weave */
+@media (pointer: coarse) { #zoomb { display: none !important } } /* phones: pinch and double tap already zoom */
+.pal-btns { flex-wrap: wrap; align-items: center }
+.pal-btns #extra.in-row { margin: 0; margin-inline-start: auto; border-radius: 18px; overflow: hidden; border-color: rgba(255,255,255,.16) }
+.pal-btns #extra.in-row button { min-height: 34px; padding: 4px 12px; font-size: 13px }
+.pal-btns #extra[hidden] { display: none }
+#hint { transition: opacity .6s }
+#hint.gone { opacity: 0 }
+#stage:not(.full) #hint { top: 64px; left: 64px; right: 14px }
+@media (pointer: coarse) { #stage:not(.full) #hint { left: 14px } }
 /* dark "glass" skin for the viewer page (2026-12-04). Only colours, radius and spacing: no structure changes. */
 :root { --ink: #F4F2EE; --body: #E6E4DF; --muted: #9B9A96; --line: rgba(255,255,255,.14); --surface: #1C1C1F; --bg: #111113; --r: 12px; --on: #111113; color-scheme: dark }
 html { background: #111113 }
@@ -1364,7 +1377,7 @@ void main(){
   const ic = document.querySelector('.im-bar button[data-k="colors"] svg');
   btn.innerHTML = (ic ? ic.outerHTML : '') + '<span></span><i></i>';
   wrap.append(btn, pal);
-  const label = () => { btn.querySelector('span').textContent = en() ? 'Wall & furniture colours' : 'ألوان الحيطة والفرش'; };
+  const label = () => { btn.querySelector('span').textContent = en() ? 'Colours' : 'الألوان'; };
   const short = () => { for (const row of pal.children) { const sp = row.querySelector('span'); if (!sp) continue; const k = row.classList.contains('mats') ? (en() ? 'Finish' : 'الخامة') : /فرش|urn/.test(sp.textContent + (sp.dataset.k || '')) ? (en() ? 'Furniture' : 'الفرش') : (en() ? 'Walls' : 'الحيطة'); if (!sp.dataset.k) sp.dataset.k = sp.textContent; if (sp.textContent !== k) sp.textContent = k; } };
   new MutationObserver(() => { short(); label(); }).observe(pal, { childList: true });
   btn.onclick = () => { const open = !wrap.classList.contains('open'); wrap.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); if (open) setTimeout(() => { pal.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); document.querySelectorAll('#pal > div:not(.mats)').forEach((r) => { const f = r.querySelector('.focus'); if (f && r.scrollWidth > r.clientWidth) { const rr = r.getBoundingClientRect(), br = f.getBoundingClientRect(); r.scrollBy({ left: br.left + br.width / 2 - (rr.left + rr.width / 2) }); } }); }, 60); };
@@ -1381,7 +1394,7 @@ void main(){
   wrap.append(btn, box); (document.querySelector('.pal-wrap') || document.getElementById('tools')).after(wrap);
   const now = { w: 0, f: 0 };
   const row = (k, L, input) => { const d = document.createElement('div'), sp = document.createElement('span'); sp.textContent = k === 'w' ? (en() ? 'Walls' : 'الحيطة') : (en() ? 'Furniture' : 'الفرش'); d.append(sp, ...[null, ...L].map((c, i) => { const b = document.createElement('button'); b.type = 'button'; if (c) b.style.background = c; else b.className = 'orig'; b.setAttribute('aria-label', c || (en() ? 'Original' : 'الأصلي')); b.setAttribute('aria-pressed', now[k] === i); b.onclick = () => { now[k] = i; input.value = i ? Math.round(1 + (i - 1) / Math.max(1, L.length - 1) * 89) : 0; input.dispatchEvent(new Event('input', { bubbles: true })); draw(); }; return b; })); return d; };
-  const draw = () => { box.replaceChildren(row('w', V.WALLS || [], document.getElementById('bwall')), row('f', V.FURNS || [], document.getElementById('bfurn'))); btn.querySelector('span').textContent = en() ? 'Wall & furniture colours' : 'ألوان الحيطة والفرش'; };
+  const draw = () => { box.replaceChildren(row('w', V.WALLS || [], document.getElementById('bwall')), row('f', V.FURNS || [], document.getElementById('bfurn'))); btn.querySelector('span').textContent = en() ? 'Colours' : 'الألوان'; };
   const sync = () => { const on = !lw.hidden; wrap.hidden = !on; document.body.classList.toggle('book-on', on); if (on && !box.children.length) draw(); };
   new MutationObserver(sync).observe(lw, { attributes: true, attributeFilter: ['hidden'] });
   btn.onclick = () => { if (!box.children.length) draw(); const o = !wrap.classList.contains('open'); wrap.classList.toggle('open', o); btn.setAttribute('aria-expanded', o); };
@@ -1558,6 +1571,20 @@ void main(){
     for (const d of dots) { const [x, y] = P[d.dataset.k]; v3.set(x, y, z).project(p.cam); const sx = (v3.x + 1) / 2 * W, sy = (1 - v3.y) / 2 * H, ok = v3.z < 1 && sx > 20 && sx < W - 20 && sy > 70 && sy < H - 170; d.style.display = ok ? '' : 'none'; d.style.left = sx + 'px'; d.style.top = sy + 'px'; }
   }
   requestAnimationFrame(place);
+})();
+
+(() => { // tidy-up (2026-12-04): one place for each control, steps numbered as seen, short-lived hint
+  const V = window.__v, $ = (i) => document.getElementById(i); if (!V) return;
+  // "before / after" and "night" join the same row as the rooms and colours buttons instead of a row of their own
+  const ex = $('extra'), row = document.querySelector('.pal-btns'); if (ex && row) { ex.classList.add('in-row'); row.append(ex); }
+  // steps: number only the ones on screen (1, 2, 3, ...)
+  const renum = () => { let n = 0; document.querySelectorAll('.step').forEach((s) => { const b = s.querySelector('.sh b'); if (!b) return; if (s.offsetParent || getComputedStyle(s).display !== 'none') { n++; if (b.textContent !== String(n)) b.textContent = n; } }); };
+  // the hint on the picture fades after a few seconds and comes back only when the view changes
+  const hint = $('hint'); let hv = null, ht = 0; const showHint = () => { if (!hint) return; hint.classList.remove('gone'); clearTimeout(ht); ht = setTimeout(() => hint.classList.add('gone'), 5500); };
+  const viewH = () => { const f = $('sFab'), h = document.querySelector('h2[data-t="s2"]'); if (!f || !h) return; const sep = getComputedStyle(f).display !== 'none' && !f.hidden; if (sep) { const t = V.lang === 'en' ? 'Now see it' : 'شوفه بالطريقة اللي تحبها'; if (h.textContent !== t) { h.textContent = t; h.dataset.sw = '1'; } } else if (h.dataset.sw) { delete h.dataset.sw; h.textContent = V.lang === 'en' ? 'Pick a fabric and see it' : 'اختر القماش وشوفه'; } };
+  setInterval(() => { renum(); viewH(); if (V.view !== hv) { hv = V.view; showHint(); } }, 400);
+  if (hint) ['pointerdown', 'wheel'].forEach((k) => $('stage') && $('stage').addEventListener(k, () => { clearTimeout(ht); ht = setTimeout(() => hint.classList.add('gone'), 1200); }, { passive: true }));
+  renum();
 })();
 </script>
 </body>
